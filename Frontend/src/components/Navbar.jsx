@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom"
+import { Link, NavLink } from "react-router-dom"
 import { useAuth } from "../context/useAuth.js"
 import ProfileDropdown from "./ProfileDropdown.jsx"
 import "../styles/Navbar.css"
@@ -14,7 +14,11 @@ function Navbar() {
 
             <div className="Top-Bar-Right">
                 <nav className="Top-Bar-Links" aria-label="Main navigation">
-                    <Link to="/favourites">Favourites</Link>
+                    <NavLink to="/movies" end className="Nav-Hide-Small">
+                        Movies
+                    </NavLink>
+                    <NavLink to="/movies/top-rated">Top Rated</NavLink>
+                    <NavLink to="/favourites">Favourites</NavLink>
                 </nav>
 
                 <div className="Top-Bar-Actions">

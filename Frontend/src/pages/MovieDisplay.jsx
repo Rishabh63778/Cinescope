@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { useNavigate, useParams } from "react-router-dom"
+import { Link, useNavigate, useParams } from "react-router-dom"
 import api from "../api/axios.js"
 import MovieCard from "../components/MovieCard.jsx"
 import getInitials from "../utils/initials.js"
@@ -247,9 +247,13 @@ function MovieDisplay() {
                                 <div className="Genre-List">
                                     {
                                         movie.genres.map((genre) => (
-                                            <span className="Genre-Chip" key={genre.id}>
+                                            <Link
+                                                className="Genre-Chip"
+                                                key={genre.id}
+                                                to={`/movies/genre/${genre.id}`}
+                                            >
                                                 {genre.name}
-                                            </span>
+                                            </Link>
                                         ))
                                     }
                                 </div>

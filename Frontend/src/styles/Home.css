@@ -141,6 +141,27 @@
     color: #ff6b6b;
 }
 
+.Home-Retry {
+    margin-top: 16px;
+    padding: 10px 18px;
+
+    background: #e50914;
+    border: none;
+    border-radius: 8px;
+
+    color: white;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+
+    transition: background 0.25s ease;
+}
+
+.Home-Retry:hover {
+    background: #c40812;
+}
+
 .Tmdb-Attribution {
     padding: 10px 60px 35px;
     color: #777777;

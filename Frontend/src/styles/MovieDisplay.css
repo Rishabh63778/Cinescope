@@ -115,6 +115,14 @@
     color: #ffb3b3;
     font-size: 13px;
     font-weight: 600;
+    text-decoration: none;
+    transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+a.Genre-Chip:hover,
+a.Genre-Chip:focus-visible {
+    background: rgba(255, 60, 60, 0.26);
+    border-color: rgba(255, 60, 60, 0.7);
 }
 
 .MovieDetails {

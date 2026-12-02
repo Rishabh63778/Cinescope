@@ -1,41 +1,71 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import api from "../api/axios.js"
+import { fetchGenres } from "../api/movieMetadata.js"
 import MovieCard from "../components/MovieCard.jsx"
+import MovieRow from "../components/MovieRow.jsx"
 import Navbar from "../components/Navbar.jsx"
 import PersonCard from "../components/PersonCard.jsx"
 import TvCard from "../components/TvCard.jsx"
+import { FEATURED_GENRE_NAMES } from "../constants/movieLists.js"
 import "../styles/Home.css"
+import "../styles/MovieRow.css"
 
 const HOME_SECTIONS = [
     {
         key: "trending",
-        title: "Trending Movies",
-        params: { category: "trending" }
-    },
-    {
-        key: "popular",
-        title: "Popular Movies",
-        params: { category: "popular" }
+        title: "Trending This Week",
+        subtitle: "The movies everyone is talking about right now.",
+        params: { category: "trending" },
+        viewAll: "/movies/trending"
     },
     {
         key: "top_rated",
         title: "Top Rated Movies",
-        params: { category: "top_rated" }
+        subtitle: "Ranked by TMDB user ratings — not IMDb's Top 250.",
+        params: { category: "top_rated" },
+        viewAll: "/movies/top-rated"
     },
     {
-        key: "action",
-        title: "Action Movies",
-        params: { genre: "Action" }
+        key: "popular",
+        title: "Popular Movies",
+        subtitle: "The films drawing the most attention on TMDB.",
+        params: { category: "popular" },
+        viewAll: "/movies/popular"
+    },
+    {
+        key: "now_playing",
+        title: "Now Playing",
+        subtitle: "Recent and current theatrical releases.",
+        params: { category: "now_playing" },
+        viewAll: "/movies/now-playing"
+    },
+    {
+        key: "upcoming",
+        title: "Upcoming Movies",
+        subtitle: "A look at what is coming to theatres next.",
+        params: { category: "upcoming" },
+        viewAll: "/movies/upcoming"
     }
 ]
+
+const DEFAULT_GENRE_ID = 28
 
 function Home() {
     const navigate = useNavigate()
 
     const [rows, setRows] = useState({})
+    const [sectionErrors, setSectionErrors] = useState({})
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
+    const [homeReloadToken, setHomeReloadToken] = useState(0)
+
+    const [genres, setGenres] = useState([])
+    const [selectedGenreId, setSelectedGenreId] = useState(DEFAULT_GENRE_ID)
+    const [genreMovies, setGenreMovies] = useState([])
+    const [genreLoading, setGenreLoading] = useState(true)
+    const [genreError, setGenreError] = useState("")
+    const [genreReloadToken, setGenreReloadToken] = useState(0)
 
     const [searchInput, setSearchInput] = useState("")
     const [searchQuery, setSearchQuery] = useState("")
@@ -52,6 +82,7 @@ function Home() {
         const fetchhome = async () => {
             setLoading(true)
             setError("")
+            setSectionErrors({})
 
             const responses = await Promise.allSettled(
                 HOME_SECTIONS.map((section) => (
@@ -62,16 +93,25 @@ function Home() {
             if (cancelled) return
 
             const nextRows = {}
+            const nextErrors = {}
             let successfulRequests = 0
 
             responses.forEach((response, index) => {
+                const section = HOME_SECTIONS[index]
+
                 if (response.status === "fulfilled") {
                     successfulRequests += 1
-                    nextRows[HOME_SECTIONS[index].key] = response.value.data.data.results
+                    nextRows[section.key] = response.value.data?.data?.results || []
+                } else {
+                    nextErrors[section.key] = (
+                        response.reason?.response?.data?.message
+                        || "Unable to load this section right now."
+                    )
                 }
             })
 
             setRows(nextRows)
+            setSectionErrors(nextErrors)
 
             if (successfulRequests === 0) {
                 setError("Unable to load movies right now. Please try again.")
@@ -85,7 +125,97 @@ function Home() {
         return () => {
             cancelled = true
         }
+    }, [homeReloadToken])
+
+    useEffect(() => {
+        let cancelled = false
+
+        fetchGenres()
+            .then((result) => {
+                if (!cancelled) {
+                    setGenres(result)
+                }
+            })
+            .catch(() => {
+                // The genre row can still load its default genre without labels.
+            })
+
+        return () => {
+            cancelled = true
+        }
     }, [])
+
+    useEffect(() => {
+        let cancelled = false
+        const controller = new AbortController()
+
+        const fetchGenreMovies = async () => {
+            setGenreLoading(true)
+            setGenreError("")
+
+            try {
+                const response = await api.get("/movies", {
+                    params: {
+                        category: "top_rated",
+                        genre: selectedGenreId,
+                        sortBy: "rating"
+                    },
+                    signal: controller.signal
+                })
+
+                if (!cancelled) {
+                    setGenreMovies(response.data?.data?.results || [])
+                }
+            } catch (err) {
+                if (cancelled) return
+
+                if (err.code === "ERR_CANCELED" || err.name === "CanceledError") {
+                    return
+                }
+
+                setGenreMovies([])
+                setGenreError(
+                    err.response?.data?.message
+                    || "Unable to load genre rankings right now."
+                )
+            } finally {
+                if (!cancelled) {
+                    setGenreLoading(false)
+                }
+            }
+        }
+
+        fetchGenreMovies()
+
+        return () => {
+            cancelled = true
+            controller.abort()
+        }
+    }, [selectedGenreId, genreReloadToken])
+
+    const retrySection = async (section) => {
+        setSectionErrors((current) => ({
+            ...current,
+            [section.key]: ""
+        }))
+
+        try {
+            const response = await api.get("/movies", { params: section.params })
+
+            setRows((current) => ({
+                ...current,
+                [section.key]: response.data?.data?.results || []
+            }))
+        } catch (err) {
+            setSectionErrors((current) => ({
+                ...current,
+                [section.key]: (
+                    err.response?.data?.message
+                    || "Unable to load this section right now."
+                )
+            }))
+        }
+    }
 
     const performSearch = useCallback(async (rawQuery) => {
         const query = rawQuery.trim()
@@ -220,6 +350,10 @@ function Home() {
     }
 
     const featured = rows.trending?.[0]
+    const selectedGenre = genres.find(
+        (genre) => String(genre.id) === String(selectedGenreId)
+    )
+    const selectedGenreName = selectedGenre?.name || "Action"
 
     const heroStyle = featured?.backdrop?.url
         ? {
@@ -233,6 +367,42 @@ function Home() {
         people: 0,
         total: 0
     }
+
+    const genreQuickFilters = (
+        <div
+            className="Genre-Quick-Filters"
+            role="group"
+            aria-label="Choose a genre for highest rated movies"
+        >
+            {
+                FEATURED_GENRE_NAMES.map((name) => {
+                    const genre = genres.find(
+                        (item) => item.name.toLowerCase() === name.toLowerCase()
+                    )
+
+                    if (!genre) return null
+
+                    const active = String(genre.id) === String(selectedGenreId)
+
+                    return (
+                        <button
+                            type="button"
+                            key={genre.id}
+                            className={`Genre-Quick-Filter ${active ? "Active" : ""}`}
+                            onClick={() => setSelectedGenreId(genre.id)}
+                            aria-pressed={active}
+                        >
+                            {genre.name}
+                        </button>
+                    )
+                })
+            }
+
+            <Link to="/genres" className="Genre-All-Link">
+                All genres <span aria-hidden="true">→</span>
+            </Link>
+        </div>
+    )
 
     return (
         <div className="Home">
@@ -430,33 +600,64 @@ function Home() {
 
                     </section>
                 ) : loading ? (
-                    <section className="Movies-Section">
-                        <p className="Loading">Loading movies...</p>
-                    </section>
+                    <>
+                        {
+                            HOME_SECTIONS.map((section) => (
+                                <MovieRow
+                                    key={section.key}
+                                    title={section.title}
+                                    subtitle={section.subtitle}
+                                    viewAllTo={section.viewAll}
+                                    loading
+                                />
+                            ))
+                        }
+                        <MovieRow
+                            title="Highest Rated by Genre"
+                            subtitle="Top-rated movies in the genres you love."
+                            viewAllTo={`/movies/genre/${selectedGenreId}`}
+                            loading
+                        />
+                    </>
                 ) : error ? (
                     <section className="Movies-Section">
                         <p className="Error">{error}</p>
+                        <button
+                            type="button"
+                            className="Home-Retry"
+                            onClick={() => setHomeReloadToken((current) => current + 1)}
+                        >
+                            Try again
+                        </button>
                     </section>
                 ) : (
-                    HOME_SECTIONS.map((section) => (
-                        <section className="Movies-Section" key={section.key}>
-                            <h2>{section.title}</h2>
+                    <>
+                        {
+                            HOME_SECTIONS.map((section) => (
+                                <MovieRow
+                                    key={section.key}
+                                    title={section.title}
+                                    subtitle={section.subtitle}
+                                    movies={rows[section.key] || []}
+                                    viewAllTo={section.viewAll}
+                                    error={sectionErrors[section.key] || ""}
+                                    onRetry={() => retrySection(section)}
+                                />
+                            ))
+                        }
 
-                            {
-                                rows[section.key]?.length > 0 ? (
-                                    <div className="Movie-Grid">
-                                        {
-                                            rows[section.key].map((movie) => (
-                                                <MovieCard key={movie.id} movie={movie} />
-                                            ))
-                                        }
-                                    </div>
-                                ) : (
-                                    <p className="No-Movies">No movies available</p>
-                                )
-                            }
-                        </section>
-                    ))
+                        <MovieRow
+                            title="Highest Rated by Genre"
+                            subtitle={`Top-rated ${selectedGenreName} movies, ranked by TMDB user scores.`}
+                            movies={genreMovies}
+                            viewAllTo={`/movies/genre/${selectedGenreId}`}
+                            loading={genreLoading}
+                            error={genreError}
+                            onRetry={() => setGenreReloadToken((current) => current + 1)}
+                        >
+                            {genreQuickFilters}
+                        </MovieRow>
+                    </>
                 )
             }
 

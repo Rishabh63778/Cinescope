@@ -19,9 +19,24 @@ const MOVIE_CATEGORIES = {
     now_playing: "/movie/now_playing"
 }
 
+const SORT_BY_OPTIONS = {
+    popularity: "popularity.desc",
+    rating: "vote_average.desc",
+    release_date: "primary_release_date.desc",
+    "popularity.desc": "popularity.desc",
+    "vote_average.desc": "vote_average.desc",
+    "primary_release_date.desc": "primary_release_date.desc"
+}
+
+const RATING_SORT_MIN_VOTES = 100
+const RATING_FILTER_MIN_VOTES = 25
+const NOW_PLAYING_WINDOW_DAYS = 45
+
 const responseCache = new Map()
+const pendingRequests = new Map()
 let genreCache = null
 let tvGenreCache = null
+let languageCache = null
 
 const getAccessToken = () => {
     const token = process.env.TMDB_ACCESS_TOKEN
@@ -81,68 +96,84 @@ const requestTmdb = async (path, params = {}, ttl = LIST_TTL_MS) => {
 
     if (cached) return cached
 
-    const accessToken = getAccessToken()
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+    // React StrictMode and parallel page loads can request the same TMDB
+    // resource at once. Share the in-flight promise instead of duplicating it.
+    const pending = pendingRequests.get(cacheKey)
 
-    let response
+    if (pending) return pending
+
+    const request = (async () => {
+        const accessToken = getAccessToken()
+        const controller = new AbortController()
+        const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+
+        let response
+
+        try {
+            response = await fetch(`${TMDB_API_BASE}${path}?${query}`, {
+                headers: {
+                    Accept: "application/json",
+                    Authorization: `Bearer ${accessToken}`
+                },
+                signal: controller.signal
+            })
+        } catch (error) {
+            if (error instanceof ApiError) {
+                throw error
+            }
+
+            if (error.name === "AbortError") {
+                throw new ApiError(504, "TMDB request timed out")
+            }
+
+            throw new ApiError(502, "Unable to connect to TMDB")
+        } finally {
+            clearTimeout(timeout)
+        }
+
+        let payload = null
+
+        try {
+            payload = await response.json()
+        } catch {
+            payload = null
+        }
+
+        if (!response.ok) {
+            if (response.status === 404) {
+                throw new ApiError(404, "Movie not found")
+            }
+
+            if (response.status === 401) {
+                throw new ApiError(502, "TMDB authentication failed. Check TMDB_ACCESS_TOKEN")
+            }
+
+            if (response.status === 429) {
+                throw new ApiError(503, "TMDB rate limit reached. Please try again shortly")
+            }
+
+            throw new ApiError(
+                response.status >= 500 ? 502 : response.status,
+                payload?.status_message || `TMDB request failed with status ${response.status}`
+            )
+        }
+
+        if (!payload) {
+            throw new ApiError(502, "TMDB returned an invalid response")
+        }
+
+        setCached(cacheKey, payload, ttl)
+
+        return payload
+    })()
+
+    pendingRequests.set(cacheKey, request)
 
     try {
-        response = await fetch(`${TMDB_API_BASE}${path}?${query}`, {
-            headers: {
-                Accept: "application/json",
-                Authorization: `Bearer ${accessToken}`
-            },
-            signal: controller.signal
-        })
-    } catch (error) {
-        if (error instanceof ApiError) {
-            throw error
-        }
-
-        if (error.name === "AbortError") {
-            throw new ApiError(504, "TMDB request timed out")
-        }
-
-        throw new ApiError(502, "Unable to connect to TMDB")
+        return await request
     } finally {
-        clearTimeout(timeout)
+        pendingRequests.delete(cacheKey)
     }
-
-    let payload = null
-
-    try {
-        payload = await response.json()
-    } catch {
-        payload = null
-    }
-
-    if (!response.ok) {
-        if (response.status === 404) {
-            throw new ApiError(404, "Movie not found")
-        }
-
-        if (response.status === 401) {
-            throw new ApiError(502, "TMDB authentication failed. Check TMDB_ACCESS_TOKEN")
-        }
-
-        if (response.status === 429) {
-            throw new ApiError(503, "TMDB rate limit reached. Please try again shortly")
-        }
-
-        throw new ApiError(
-            response.status >= 500 ? 502 : response.status,
-            payload?.status_message || `TMDB request failed with status ${response.status}`
-        )
-    }
-
-    if (!payload) {
-        throw new ApiError(502, "TMDB returned an invalid response")
-    }
-
-    setCached(cacheKey, payload, ttl)
-
-    return payload
 }
 
 const getImage = (path, size) => {
@@ -160,6 +191,17 @@ const getYear = (releaseDate) => {
     const year = Number(releaseDate.slice(0, 4))
 
     return Number.isFinite(year) ? year : null
+}
+
+const toDateString = (date) => date.toISOString().slice(0, 10)
+
+const getToday = () => toDateString(new Date())
+
+const getDaysAgo = (days) => {
+    const date = new Date()
+    date.setDate(date.getDate() - days)
+
+    return toDateString(date)
 }
 
 const getRating = (rating) => {
@@ -303,6 +345,40 @@ const getGenres = async () => {
     return Array.from(genreMap.entries()).map(([id, name]) => ({ id, name }))
 }
 
+const getLanguages = async () => {
+    if (languageCache && languageCache.expiresAt > Date.now()) {
+        return languageCache.data
+    }
+
+    const payload = await requestTmdb("/configuration/languages", {}, GENRE_TTL_MS)
+    const seen = new Set()
+
+    const languages = (Array.isArray(payload) ? payload : [])
+        .filter((language) => {
+            const code = language?.iso_639_1
+
+            if (!code || !/^[a-z]{2,3}$/i.test(code) || seen.has(code)) {
+                return false
+            }
+
+            seen.add(code)
+            return true
+        })
+        .map((language) => ({
+            code: language.iso_639_1.toLowerCase(),
+            name: language.english_name || language.name
+        }))
+        .filter((language) => language.name)
+        .sort((a, b) => a.name.localeCompare(b.name))
+
+    languageCache = {
+        data: languages,
+        expiresAt: Date.now() + GENRE_TTL_MS
+    }
+
+    return languages
+}
+
 const resolveGenreId = async (genre) => {
     const value = String(genre || "").trim()
 
@@ -381,25 +457,114 @@ const searchMovies = async (query, page) => {
     }
 }
 
-const discoverMoviesByGenre = async (genreId, page) => {
+const resolveSortBy = (sortBy, category) => {
+    const requested = String(sortBy || "").trim()
+
+    if (!requested) {
+        return category === "top_rated"
+            ? SORT_BY_OPTIONS.rating
+            : SORT_BY_OPTIONS.popularity
+    }
+
+    const resolved = SORT_BY_OPTIONS[requested]
+
+    if (!resolved) {
+        throw new ApiError(
+            400,
+            "Invalid sort option. Use popularity, rating or release_date"
+        )
+    }
+
+    return resolved
+}
+
+const getCategoryReleaseConstraints = (category) => {
+    if (category === "upcoming") {
+        return {
+            "primary_release_date.gte": getToday()
+        }
+    }
+
+    if (category === "now_playing") {
+        return {
+            "primary_release_date.gte": getDaysAgo(NOW_PLAYING_WINDOW_DAYS),
+            "primary_release_date.lte": getToday()
+        }
+    }
+
+    return {}
+}
+
+const discoverMovies = async ({
+    category,
+    genreId,
+    year,
+    minRating,
+    language,
+    sortBy,
+    page
+} = {}) => {
+    const resolvedSort = resolveSortBy(sortBy, category)
+    const params = {
+        sort_by: resolvedSort,
+        include_adult: false,
+        include_video: false,
+        page
+    }
+
+    if (genreId) {
+        params.with_genres = genreId
+    }
+
+    if (year) {
+        params.primary_release_year = year
+    }
+
+    if (language) {
+        params.with_original_language = language
+    }
+
+    if (minRating) {
+        params["vote_average.gte"] = minRating
+    }
+
+    // Keep category pages meaningful when the user combines them with filters.
+    // An explicit year filter replaces the category's release-date window.
+    if (!year) {
+        Object.assign(params, getCategoryReleaseConstraints(category))
+    }
+
+    if (resolvedSort === SORT_BY_OPTIONS.rating) {
+        params["vote_count.gte"] = RATING_SORT_MIN_VOTES
+    } else if (minRating) {
+        params["vote_count.gte"] = RATING_FILTER_MIN_VOTES
+    }
+
     const [payload, genreMap] = await Promise.all([
-        requestTmdb(
-            "/discover/movie",
-            {
-                with_genres: genreId,
-                sort_by: "popularity.desc",
-                include_adult: false,
-                page
-            },
-            LIST_TTL_MS
-        ),
+        requestTmdb("/discover/movie", params, LIST_TTL_MS),
         getGenreMap()
     ])
 
     return {
         ...normalizeList(payload, genreMap),
-        genreId
+        category: category || null,
+        filters: {
+            genreId: genreId || null,
+            year: year || null,
+            minRating: minRating || null,
+            language: language || null,
+            sortBy: resolvedSort
+        },
+        ranked: resolvedSort === SORT_BY_OPTIONS.rating
     }
+}
+
+const discoverMoviesByGenre = async (genreId, page) => {
+    return discoverMovies({
+        genreId,
+        sortBy: "rating",
+        page
+    })
 }
 
 const normalizePersonSummary = (raw = {}) => {
@@ -1090,11 +1255,14 @@ const getPersonAwards = async (personId) => {
 
 export {
     MOVIE_CATEGORIES,
+    SORT_BY_OPTIONS,
     getGenres,
+    getLanguages,
     resolveGenreId,
     getMoviesByCategory,
     searchMovies,
     searchMulti,
+    discoverMovies,
     discoverMoviesByGenre,
     getMovieDetails,
     getMovieSummary,
