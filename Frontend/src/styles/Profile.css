@@ -1,72 +1,135 @@
+/* Member profile */
+
 .Profile-Page {
     min-height: 100vh;
-
+    overflow-x: clip;
     background:
-        radial-gradient(circle at 85% 0%, rgba(229, 9, 20, 0.16), transparent 34%),
-        radial-gradient(circle at 0% 90%, rgba(255, 60, 60, 0.06), transparent 30%),
-        #0f0f0f;
-
-    color: white;
+        radial-gradient(circle at 88% 8%, rgba(232, 178, 92, 0.055), transparent 26%),
+        radial-gradient(circle at 4% 88%, rgba(255, 113, 134, 0.035), transparent 26%),
+        var(--bg);
 }
 
 .Profile-Main {
-    width: 100%;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 44px 24px 80px;
+    width: min(100% - (var(--gutter) * 2), 1100px);
+    margin-inline: auto;
+
+    padding-block: clamp(1.25rem, 3vw, 2.25rem) clamp(3rem, 6vw, 5rem);
 }
 
 .Profile-Back {
-    display: inline-block;
-    margin-bottom: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
 
-    color: #cccccc;
-    text-decoration: none;
-    font-size: 15px;
-    transition: color 0.25s ease;
+    min-height: 36px;
+    margin-bottom: clamp(1rem, 2.5vw, 1.75rem);
+
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    font-weight: 650;
+
+    transition: color var(--transition-fast);
+}
+
+.Profile-Back svg {
+    width: 15px;
+    height: 15px;
+    transition: transform var(--transition-fast);
 }
 
 .Profile-Back:hover {
-    color: #ff3c3c;
+    color: var(--accent);
+}
+
+.Profile-Back:hover svg {
+    transform: translateX(-2px);
 }
 
 .Profile-Card {
     overflow: hidden;
 
-    background: linear-gradient(160deg, rgba(33, 33, 33, 0.96), rgba(17, 17, 17, 0.98));
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 20px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
 
-    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--shadow-md);
 }
 
+/* ------------------------------------------------------------
+   Hero
+   ------------------------------------------------------------ */
+
 .Profile-Card-Hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
     display: flex;
     align-items: center;
-    gap: 30px;
+    gap: clamp(1.5rem, 4vw, 3rem);
 
-    padding: 44px;
+    padding: clamp(1.5rem, 4.5vw, 3.25rem);
 
     background:
-        linear-gradient(120deg, rgba(229, 9, 20, 0.17), transparent 58%),
-        rgba(255, 255, 255, 0.015);
+        radial-gradient(circle at 12% 10%, rgba(232, 178, 92, 0.13), transparent 34%),
+        radial-gradient(circle at 94% 90%, rgba(255, 113, 134, 0.06), transparent 35%),
+        linear-gradient(135deg, var(--surface-2), var(--surface-1) 58%, var(--bg-elevated));
+    border-bottom: 1px solid var(--border-subtle);
+}
 
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+.Profile-Card-Hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background-image:
+        linear-gradient(90deg, transparent 49.85%, rgba(255, 255, 255, 0.025) 50%, transparent 50.15%),
+        linear-gradient(0deg, transparent 49.85%, rgba(255, 255, 255, 0.02) 50%, transparent 50.15%);
+
+    background-size: 84px 84px;
+
+    mask-image: radial-gradient(circle at 86% 10%, black, transparent 56%);
+    -webkit-mask-image: radial-gradient(circle at 86% 10%, black, transparent 56%);
+
+    pointer-events: none;
 }
 
 .Profile-Avatar-Editor {
+    position: relative;
+    flex: 0 0 auto;
+
     display: flex;
     flex-direction: column;
     align-items: center;
-    flex: 0 0 auto;
-    gap: 12px;
+    gap: 0.8rem;
+
+    width: min(220px, 100%);
+}
+
+.Profile-Avatar-Halo {
+    position: absolute;
+    top: -17px;
+    left: 50%;
+
+    width: 146px;
+    height: 146px;
+
+    transform: translateX(-50%);
+
+    background: radial-gradient(circle, rgba(232, 178, 92, 0.22), transparent 66%);
+    border-radius: 50%;
+
+    pointer-events: none;
 }
 
 .Profile-Avatar-Actions {
+    position: relative;
+
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 7px;
+    gap: 0.4rem;
 
     max-width: 220px;
 }
@@ -75,45 +138,43 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: 0.4rem;
 
-    padding: 9px 16px;
+    min-height: 38px;
+    padding: 0.45rem 0.9rem;
 
-    background: rgba(229, 9, 20, 0.14);
-    border: 1px solid rgba(229, 9, 20, 0.45);
-    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-pill);
 
-    color: #ffd7d7;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    color: var(--accent-strong);
+    font-size: 0.72rem;
+    font-weight: 700;
 
-    cursor: pointer;
     transition:
-        background 0.25s ease,
-        border-color 0.25s ease,
-        color 0.25s ease;
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .Profile-Avatar-Button:hover:not(:disabled) {
-    background: rgba(229, 9, 20, 0.26);
-    border-color: rgba(255, 90, 90, 0.7);
-    color: #ffffff;
+    background: rgba(232, 178, 92, 0.2);
+    border-color: var(--accent);
+    color: var(--text);
 }
 
 .Profile-Avatar-Button:focus-visible {
-    outline: 2px solid #ff5a5a;
-    outline-offset: 3px;
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
 }
 
 .Profile-Avatar-Button:disabled {
     opacity: 0.65;
-    cursor: wait;
 }
 
 .Profile-Avatar-Button-Icon {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
 }
 
 .Profile-Avatar-Input {
@@ -121,83 +182,140 @@
 }
 
 .Profile-Avatar-Hint {
-    color: #8d8d8d;
-    font-size: 11.5px;
-    line-height: 1.4;
+    color: var(--text-dim);
+    font-size: 0.64rem;
+    line-height: 1.5;
     text-align: center;
 }
 
 .Profile-Avatar-Message {
-    font-size: 12.5px;
+    font-size: 0.7rem;
     line-height: 1.5;
     text-align: center;
 }
 
 .Profile-Avatar-Message--error {
-    color: #ff9b9b;
+    color: var(--danger);
 }
 
 .Profile-Avatar-Message--success {
-    color: #8ee6a8;
+    color: var(--success);
 }
 
 .Profile-Identity {
     min-width: 0;
 }
 
-.Profile-Eyebrow {
-    margin-bottom: 9px;
-
-    color: #ff8b8b;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-}
-
 .Profile-Identity h1 {
-    margin-bottom: 8px;
+    margin-top: 0.65rem;
 
-    font-size: 42px;
-    line-height: 1.1;
+    font-size: clamp(2.2rem, 4.4vw, 3.9rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.048em;
     overflow-wrap: anywhere;
 }
 
 .Profile-Email {
-    color: #b9b9b9;
-    font-size: 16px;
+    margin-top: var(--space-3);
+
+    color: var(--text-muted);
+    font-size: clamp(0.88rem, 1vw, 1rem);
     line-height: 1.5;
     overflow-wrap: anywhere;
 }
 
-.Profile-Details {
-    padding: 34px 44px 40px;
+.Profile-Hero-Actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+
+    margin-top: clamp(1.15rem, 2.5vw, 1.6rem);
 }
 
-.Profile-Details h2 {
-    margin-bottom: 24px;
+.Profile-Hero-Actions .Button {
+    min-height: 42px;
+}
 
-    font-size: 24px;
-    line-height: 1.2;
+/* ------------------------------------------------------------
+   Account details
+   ------------------------------------------------------------ */
+
+.Profile-Details {
+    padding: clamp(1.35rem, 3.5vw, 2.5rem);
+}
+
+.Profile-Details-Header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+
+    margin-bottom: clamp(1rem, 2vw, 1.4rem);
+}
+
+.Profile-Details-Header h2 {
+    margin-top: 0.3rem;
+
+    font-size: var(--text-xl);
+    letter-spacing: -0.03em;
+}
+
+.Profile-Browse-Link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+
+    min-height: 34px;
+    padding: 0 0.75rem;
+
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-weight: 650;
+
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.Profile-Browse-Link svg {
+    width: 13px;
+    height: 13px;
+    transition: transform var(--transition-fast);
+}
+
+.Profile-Browse-Link:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--text);
+}
+
+.Profile-Browse-Link:hover svg {
+    transform: translateX(2px);
 }
 
 .Profile-Details-Grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.75rem;
 }
 
 .Profile-Detail {
     display: flex;
     align-items: flex-start;
-    gap: 14px;
+    gap: 0.75rem;
 
     min-width: 0;
-    padding: 18px;
+    padding: 1rem;
 
     background: rgba(255, 255, 255, 0.025);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 13px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
 }
 
 .Profile-Detail-Icon {
@@ -206,87 +324,66 @@
     justify-content: center;
     flex: 0 0 auto;
 
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
 
-    background: rgba(229, 9, 20, 0.13);
-    border: 1px solid rgba(229, 9, 20, 0.24);
-    border-radius: 10px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-sm);
 
-    color: #ff7b7b;
+    color: var(--accent);
 }
 
 .Profile-Detail-Icon svg {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
 }
 
 .Profile-Detail > div {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 0.22rem;
+
     min-width: 0;
 }
 
 .Profile-Detail-Label {
-    color: #9f9f9f;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.6px;
+    color: var(--text-dim);
+    font-size: 0.62rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
     text-transform: uppercase;
 }
 
 .Profile-Detail-Value {
-    color: #f1f1f1;
-    font-size: 15px;
-    line-height: 1.45;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.5;
     overflow-wrap: anywhere;
 }
 
 .Profile-Note {
-    margin-top: 26px;
-    padding-top: 22px;
+    margin-top: clamp(1.25rem, 3vw, 1.8rem);
+    padding-top: clamp(1rem, 2vw, 1.35rem);
 
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    border-top: 1px solid var(--border-subtle);
 
-    color: #858585;
-    font-size: 13px;
+    color: var(--text-dim);
+    font-size: 0.72rem;
     line-height: 1.6;
 }
 
-@media (max-width: 800px) {
-    .Profile-Card-Hero {
-        padding: 30px 24px;
-    }
+/* ------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------ */
 
-    .Profile-Identity h1 {
-        font-size: 34px;
-    }
-
-    .Profile-Details {
-        padding: 28px 24px 32px;
-    }
-
-    .Profile-Details-Grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 600px) {
-    .Profile-Main {
-        padding: 28px 16px 60px;
-    }
-
-    .Profile-Card {
-        border-radius: 16px;
-    }
-
+@media (max-width: 760px) {
     .Profile-Card-Hero {
         flex-direction: column;
         align-items: flex-start;
-        gap: 22px;
-
-        padding: 28px 20px;
+        gap: 1.5rem;
     }
 
     .Profile-Avatar-Editor,
@@ -299,19 +396,76 @@
         text-align: left;
     }
 
+    .Profile-Avatar-Halo {
+        left: 56px;
+    }
+}
+
+@media (max-width: 600px) {
+    .Profile-Main {
+        padding-block: 0.85rem 2.5rem;
+    }
+
+    .Profile-Card {
+        border-radius: var(--radius-lg);
+    }
+
+    .Profile-Card-Hero {
+        padding: 1.35rem 1rem;
+    }
+
     .Profile-Identity h1 {
-        font-size: 29px;
+        font-size: clamp(2rem, 10vw, 2.7rem);
+        letter-spacing: -0.04em;
+    }
+
+    .Profile-Hero-Actions {
+        width: 100%;
+    }
+
+    .Profile-Hero-Actions .Button {
+        flex: 1 1 auto;
     }
 
     .Profile-Details {
-        padding: 24px 20px 28px;
+        padding: 1.15rem 1rem 1.35rem;
     }
 
-    .Profile-Details h2 {
-        font-size: 21px;
+    .Profile-Details-Header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.65rem;
+    }
+
+    .Profile-Details-Grid {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .Profile-Detail {
-        padding: 15px;
+        padding: 0.85rem;
+    }
+
+    .Profile-Avatar-Halo {
+        width: 120px;
+        height: 120px;
+        left: 44px;
+        top: -12px;
+    }
+}
+
+@media (max-width: 380px) {
+    .Profile-Hero-Actions {
+        flex-direction: column;
+    }
+
+    .Profile-Hero-Actions .Button {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Profile-Back:hover svg,
+    .Profile-Browse-Link:hover svg {
+        transform: none;
     }
 }

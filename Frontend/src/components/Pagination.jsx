@@ -40,7 +40,13 @@ const buildPageItems = (currentPage, totalPages) => {
     }, [])
 }
 
-function Pagination({ page, totalPages, onChange, disabled = false }) {
+function Pagination({
+    page,
+    totalPages,
+    onChange,
+    disabled = false,
+    ariaLabel = "Movie list pages"
+}) {
     if (!Number.isFinite(totalPages) || totalPages <= 1) return null
 
     const currentPage = Math.min(Math.max(page, 1), totalPages)
@@ -57,7 +63,7 @@ function Pagination({ page, totalPages, onChange, disabled = false }) {
     }
 
     return (
-        <nav className="Pagination" aria-label="Movie list pages">
+        <nav className="Pagination" aria-label={ariaLabel}>
             <button
                 type="button"
                 className="Pagination-Arrow"
@@ -91,6 +97,10 @@ function Pagination({ page, totalPages, onChange, disabled = false }) {
                     ))
                 }
             </div>
+
+            <span className="Pagination-Summary">
+                Page {currentPage} of {totalPages}
+            </span>
 
             <button
                 type="button"

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router-dom"
 import api from "../api/axios.js"
 import { fetchGenres, fetchLanguages } from "../api/movieMetadata.js"
@@ -7,6 +7,13 @@ import MovieFilters from "../components/MovieFilters.jsx"
 import MovieRankingRow from "../components/MovieRankingRow.jsx"
 import Navbar from "../components/Navbar.jsx"
 import Pagination from "../components/Pagination.jsx"
+import SiteFooter from "../components/SiteFooter.jsx"
+import {
+    ArrowLeftIcon,
+    ArrowRightIcon,
+    FilmIcon,
+    SparkleIcon
+} from "../components/Icons.jsx"
 import {
     DEFAULT_LIST_KEY,
     EMPTY_FILTERS,
@@ -61,6 +68,25 @@ function MovieListing() {
 
     const activeSort = filters.sortBy || (isGenrePage ? "rating" : "")
     const showRanking = isGenrePage || list.ranked
+
+    const tabsRef = useRef(null)
+
+    useEffect(() => {
+        const tabs = tabsRef.current
+        const activeTab = tabs?.querySelector(".is-active")
+
+        if (!tabs || !activeTab) return
+
+        const tabsRect = tabs.getBoundingClientRect()
+        const tabRect = activeTab.getBoundingClientRect()
+
+        tabs.scrollLeft = Math.max(
+            0,
+            tabs.scrollLeft
+                + (tabRect.left - tabsRect.left)
+                - (tabs.clientWidth - tabRect.width) / 2
+        )
+    }, [list.category, isGenrePage])
 
     useEffect(() => {
         let cancelled = false
@@ -234,7 +260,7 @@ function MovieListing() {
     const renderSkeleton = () => {
         if (showRanking) {
             return (
-                <div className="Ranking-List" aria-hidden="true">
+                <div className="Ranking-List Ranking-List--Skeleton" aria-hidden="true">
                     {
                         Array.from({ length: 8 }).map((_, index) => (
                             <div className="Ranking-Row Ranking-Row--Skeleton" key={index}>
@@ -274,18 +300,41 @@ function MovieListing() {
         <div className="MovieListing">
             <Navbar />
 
-            <main className="Listing-Main">
+            <main id="main-content" className="Listing-Main">
                 <header className="Listing-Header">
-                    <Link to="/home" className="Back-Link">
-                        ← Back to Home
+                    <div className="Listing-Header-Glow" aria-hidden="true" />
+
+                    <Link to="/home" className="Listing-Back">
+                        <ArrowLeftIcon />
+                        Back to home
                     </Link>
 
-                    <span className="Listing-Eyebrow">
-                        {isGenrePage ? GENRE_LIST.eyebrow : list.eyebrow}
-                    </span>
+                    <div className="Listing-Header-Top">
+                        <div className="Listing-Header-Copy">
+                            <span className="Listing-Eyebrow">
+                                <SparkleIcon />
+                                {isGenrePage ? GENRE_LIST.eyebrow : list.eyebrow}
+                            </span>
 
-                    <h1>{title}</h1>
-                    <p className="Listing-Description">{description}</p>
+                            <h1>{title}</h1>
+                            <p className="Listing-Description">{description}</p>
+
+                            <Link to="/genres" className="Listing-Genre-Link">
+                                Browse highest rated by genre
+                                <ArrowRightIcon />
+                            </Link>
+                        </div>
+
+                        <div className="Listing-Header-Aside" aria-hidden="true">
+                            <span className="Listing-Header-Aside-Icon">
+                                <FilmIcon />
+                            </span>
+                            <span className="Listing-Header-Aside-Label">
+                                The CineScope catalogue
+                            </span>
+                            <strong>Curated discovery, powered by TMDB</strong>
+                        </div>
+                    </div>
 
                     {
                         showRanking && (
@@ -297,7 +346,7 @@ function MovieListing() {
                         )
                     }
 
-                    <nav className="Listing-Tabs" aria-label="Movie lists">
+                    <nav ref={tabsRef} className="Listing-Tabs" aria-label="Movie lists">
                         {
                             MOVIE_LIST_TABS.map((tab) => (
                                 <Link
@@ -305,7 +354,7 @@ function MovieListing() {
                                     key={tab.key}
                                     className={
                                         !isGenrePage && list.category === tab.category
-                                            ? "Active"
+                                            ? "is-active"
                                             : ""
                                     }
                                     aria-current={
@@ -318,10 +367,6 @@ function MovieListing() {
                                 </Link>
                             ))}
                         </nav>
-
-                    <Link to="/genres" className="Listing-Genre-Link">
-                        Browse highest rated by genre <span aria-hidden="true">→</span>
-                    </Link>
                 </header>
 
                 <MovieFilters
@@ -342,7 +387,7 @@ function MovieListing() {
                     disabled={loading}
                 />
 
-                <section className="Listing-Results" aria-live="polite">
+                <section className="Listing-Results" aria-live="polite" aria-busy={loading}>
                     <div className="Listing-Toolbar">
                         <p>
                             {
@@ -374,18 +419,25 @@ function MovieListing() {
                         loading ? (
                             renderSkeleton()
                         ) : error ? (
-                            <div className="Listing-State Listing-State--Error">
+                            <div className="State-Card State-Card--error Listing-State">
+                                <span className="State-Icon">
+                                    <FilmIcon />
+                                </span>
                                 <h2>Couldn&apos;t load this list</h2>
                                 <p>{error}</p>
                                 <button
                                     type="button"
+                                    className="Button Button--primary"
                                     onClick={() => setReloadToken((current) => current + 1)}
                                 >
                                     Try again
                                 </button>
                             </div>
                         ) : movies.length === 0 ? (
-                            <div className="Listing-State">
+                            <div className="State-Card Listing-State">
+                                <span className="State-Icon">
+                                    <FilmIcon />
+                                </span>
                                 <h2>No movies found</h2>
                                 <p>
                                     No movies match the current filters. Try widening
@@ -393,7 +445,11 @@ function MovieListing() {
                                 </p>
                                 {
                                     activeFilterCount > 0 && (
-                                        <button type="button" onClick={resetFilters}>
+                                        <button
+                                            type="button"
+                                            className="Button Button--secondary"
+                                            onClick={resetFilters}
+                                        >
                                             Clear filters
                                         </button>
                                     )
@@ -434,13 +490,7 @@ function MovieListing() {
                 </section>
             </main>
 
-            <footer className="Listing-Attribution">
-                Movie data provided by{" "}
-                <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">
-                    TMDB
-                </a>
-                . This product uses the TMDB API but is not endorsed or certified by TMDB.
-            </footer>
+            <SiteFooter />
         </div>
     )
 }

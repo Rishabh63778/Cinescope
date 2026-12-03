@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import MovieCard from "./MovieCard.jsx"
-
-const SKELETON_ITEMS = Array.from({ length: 6 })
+import {
+    ArrowRightIcon,
+    ChevronLeftIcon,
+    ChevronRightIcon,
+    FilmIcon
+} from "./Icons.jsx"
 
 function MovieRow({
     title,
     subtitle,
+    eyebrow = "",
     movies = [],
     viewAllTo,
     loading = false,
@@ -42,11 +47,13 @@ function MovieRow({
         updateScrollState()
 
         track.addEventListener("scroll", updateScrollState, { passive: true })
-        window.addEventListener("resize", updateScrollState)
+
+        const observer = new ResizeObserver(updateScrollState)
+        observer.observe(track)
 
         return () => {
             track.removeEventListener("scroll", updateScrollState)
-            window.removeEventListener("resize", updateScrollState)
+            observer.disconnect()
         }
     }, [updateScrollState, movies, loading])
 
@@ -56,23 +63,34 @@ function MovieRow({
         if (!track) return
 
         track.scrollBy({
-            left: direction * Math.max(track.clientWidth * 0.8, 280),
+            left: direction * Math.max(track.clientWidth * 0.78, 300),
             behavior: "smooth"
         })
     }
 
-    const skeletonItems = Array.from({ length: skeletonCount || SKELETON_ITEMS.length })
+    const skeletonItems = Array.from({ length: skeletonCount })
 
     return (
-        <section className="Movie-Row">
+        <section className="Movie-Row" aria-label={title}>
             <div className="Movie-Row-Header">
                 <div className="Movie-Row-Heading">
+                    {
+                        eyebrow && (
+                            <span className="Movie-Row-Eyebrow">
+                                <FilmIcon />
+                                {eyebrow}
+                            </span>
+                        )
+                    }
+
                     <h2>{title}</h2>
+
                     {
                         subtitle && (
                             <p>{subtitle}</p>
                         )
                     }
+
                     {
                         children && (
                             <div className="Movie-Row-Extras">
@@ -86,7 +104,8 @@ function MovieRow({
                     {
                         viewAllTo && (
                             <Link to={viewAllTo} className="Movie-Row-ViewAll">
-                                View all <span aria-hidden="true">→</span>
+                                Explore all
+                                <ArrowRightIcon />
                             </Link>
                         )
                     }
@@ -100,7 +119,7 @@ function MovieRow({
                                     disabled={!scrollState.canScrollLeft}
                                     aria-label={`Scroll ${title} left`}
                                 >
-                                    ←
+                                    <ChevronLeftIcon />
                                 </button>
                                 <button
                                     type="button"
@@ -108,7 +127,7 @@ function MovieRow({
                                     disabled={!scrollState.canScrollRight}
                                     aria-label={`Scroll ${title} right`}
                                 >
-                                    →
+                                    <ChevronRightIcon />
                                 </button>
                             </div>
                         )
@@ -132,8 +151,12 @@ function MovieRow({
                         }
                     </div>
                 ) : error ? (
-                    <div className="Movie-Row-Error">
-                        <p>{error}</p>
+                    <div className="Movie-Row-Error" role="alert">
+                        <div>
+                            <strong>This shelf is taking a moment.</strong>
+                            <p>{error}</p>
+                        </div>
+
                         {
                             onRetry && (
                                 <button type="button" onClick={onRetry}>
@@ -143,7 +166,12 @@ function MovieRow({
                         }
                     </div>
                 ) : movies.length > 0 ? (
-                    <div className="Movie-Row-Track" ref={trackRef}>
+                    <div
+                        className="Movie-Row-Track"
+                        ref={trackRef}
+                        tabIndex={0}
+                        aria-label={`${title} carousel`}
+                    >
                         {
                             movies.map((movie) => (
                                 <MovieCard key={movie.id} movie={movie} />
@@ -151,7 +179,7 @@ function MovieRow({
                         }
                     </div>
                 ) : (
-                    <p className="Movie-Row-Empty">No movies available right now.</p>
+                    <p className="Movie-Row-Empty">No movies are available in this collection yet.</p>
                 )
             }
         </section>

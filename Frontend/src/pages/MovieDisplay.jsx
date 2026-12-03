@@ -1,78 +1,151 @@
 import { useEffect, useMemo, useState } from "react"
-import { Link, useNavigate, useParams } from "react-router-dom"
+import { Link, useParams } from "react-router-dom"
 import api from "../api/axios.js"
+import FavouriteButton from "../components/FavouriteButton.jsx"
 import MovieCard from "../components/MovieCard.jsx"
+import Navbar from "../components/Navbar.jsx"
+import SiteFooter from "../components/SiteFooter.jsx"
+import {
+    ArrowRightIcon,
+    BuildingIcon,
+    ClockIcon,
+    ExternalLinkIcon,
+    FilmIcon,
+    PlayIcon,
+    StarIcon
+} from "../components/Icons.jsx"
 import getInitials from "../utils/initials.js"
 import "../styles/MovieDisplay.css"
 
+const formatRuntime = (minutes) => {
+    const value = Number(minutes)
+
+    if (!Number.isFinite(value) || value <= 0) return null
+
+    const hours = Math.floor(value / 60)
+    const remaining = value % 60
+
+    return hours > 0
+        ? `${hours}h ${remaining ? `${remaining}m` : ""}`.trim()
+        : `${value}m`
+}
+
+const formatMoney = (value) => {
+    const amount = Number(value)
+
+    if (!Number.isFinite(amount) || amount <= 0) return null
+
+    return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+    }).format(amount)
+}
+
+const formatDate = (value) => {
+    if (!value) return null
+
+    const date = new Date(`${value}T00:00:00Z`)
+
+    if (Number.isNaN(date.getTime())) return value
+
+    return new Intl.DateTimeFormat("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: "UTC"
+    }).format(date)
+}
+
+const formatVotes = (value) => {
+    const votes = Number(value)
+
+    if (!Number.isFinite(votes) || votes <= 0) return null
+
+    return new Intl.NumberFormat("en-US", {
+        notation: "compact",
+        maximumFractionDigits: 1
+    }).format(votes)
+}
+
+function DetailSkeleton() {
+    return (
+        <div className="Movie-Detail-Skeleton" aria-label="Loading movie details">
+            <div className="Detail-Hero Detail-Hero--Skeleton">
+                <div className="Detail-Container">
+                    <div className="Detail-Hero-Grid">
+                        <div className="Skeleton-Block Detail-Skeleton-Poster" />
+
+                        <div className="Detail-Skeleton-Info">
+                            <div className="Skeleton-Block Detail-Skeleton-Line Detail-Skeleton-Line--Eyebrow" />
+                            <div className="Skeleton-Block Detail-Skeleton-Title" />
+                            <div className="Skeleton-Block Detail-Skeleton-Line Detail-Skeleton-Line--Short" />
+                            <div className="Skeleton-Block Detail-Skeleton-Line" />
+                            <div className="Skeleton-Block Detail-Skeleton-Line" />
+                            <div className="Skeleton-Block Detail-Skeleton-Line Detail-Skeleton-Line--Medium" />
+                            <div className="Detail-Skeleton-Actions">
+                                <div className="Skeleton-Block Detail-Skeleton-Button" />
+                                <div className="Skeleton-Block Detail-Skeleton-Button" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="Detail-Container">
+                <div className="Detail-Skeleton-Sections">
+                    <div className="Skeleton-Block Detail-Skeleton-Section" />
+                    <div className="Skeleton-Block Detail-Skeleton-Section Detail-Skeleton-Section--Tall" />
+                </div>
+            </div>
+        </div>
+    )
+}
+
 function MovieDisplay() {
     const { id } = useParams()
-    const navigate = useNavigate()
 
     const [movie, setMovie] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
-
-    const [isAuthenticated, setIsAuthenticated] = useState(false)
-    const [isFavourite, setIsFavourite] = useState(false)
-    const [favouriteLoading, setFavouriteLoading] = useState(false)
-    const [favouriteError, setFavouriteError] = useState("")
+    const [reloadToken, setReloadToken] = useState(0)
 
     useEffect(() => {
         let cancelled = false
 
-        const fetchmovie = async () => {
+        const fetchMovie = async () => {
             setLoading(true)
             setError("")
             setMovie(null)
-            setIsFavourite(false)
-            setIsAuthenticated(false)
-            setFavouriteError("")
-            setFavouriteLoading(false)
 
             window.scrollTo(0, 0)
 
             try {
                 const response = await api.get(`/movies/${id}`)
 
-                if (cancelled) return
-
-                setMovie(response.data.data)
-            } catch (err) {
+                if (!cancelled) {
+                    setMovie(response.data.data)
+                }
+            } catch (requestError) {
                 if (cancelled) return
 
                 setError(
-                    err.response?.status === 404
-                        ? "Movie not found"
-                        : err.response?.data?.message || "Unable to load this movie right now."
+                    requestError.response?.status === 404
+                        ? "We couldn't find that film."
+                        : requestError.response?.data?.message
+                        || "Unable to load this movie right now."
                 )
             } finally {
                 if (!cancelled) setLoading(false)
             }
-
-            try {
-                await api.get("/users/currentuser")
-
-                if (cancelled) return
-
-                setIsAuthenticated(true)
-
-                const favouriteResponse = await api.get(`/favourites/${id}`)
-
-                if (!cancelled) {
-                    setIsFavourite(Boolean(favouriteResponse.data.data.isFavourite))
-                }
-            } catch {
-                // Guests can still browse; favourite actions will ask them to log in.
-            }
         }
 
-        fetchmovie()
+        fetchMovie()
 
         return () => {
             cancelled = true
         }
-    }, [id])
+    }, [id, reloadToken])
 
     const relatedMovies = useMemo(() => {
         if (!movie) return []
@@ -93,448 +166,611 @@ function MovieDisplay() {
         }).slice(0, 12)
     }, [movie])
 
-    const togglefavourite = async () => {
-        if (!isAuthenticated) {
-            navigate("/login")
-            return
-        }
+    const directors = useMemo(() => {
+        if (!movie) return []
 
-        setFavouriteLoading(true)
-        setFavouriteError("")
-
-        try {
-            if (isFavourite) {
-                await api.delete(`/favourites/${Number(id)}`)
-                setIsFavourite(false)
-            } else {
-                await api.post("/favourites", { movieId: Number(id) })
-                setIsFavourite(true)
-            }
-        } catch (err) {
-            if (err.response?.status === 401) {
-                setIsAuthenticated(false)
-            }
-
-            setFavouriteError(
-                err.response?.data?.message || "Unable to update favourites right now."
-            )
-        } finally {
-            setFavouriteLoading(false)
-        }
-    }
-
-    const openPerson = (personId) => {
-        if (!personId) return
-
-        navigate(`/person/${personId}`)
-    }
-
-    const handlePersonKeyDown = (event, personId) => {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault()
-            openPerson(personId)
-        }
-    }
+        return movie.crew?.directorsDetailed?.length > 0
+            ? movie.crew.directorsDetailed
+            : (movie.crew?.directors || []).map((name) => ({
+                id: null,
+                name,
+                profile: null
+            }))
+    }, [movie])
 
     if (loading) {
         return (
-            <div className="MovieDisplay">
-                <div className="MovieDisplay-State">
-                    <h1>Loading...</h1>
-                </div>
+            <div className="Movie-Detail">
+                <Navbar />
+
+                <main id="main-content">
+                    <DetailSkeleton />
+                </main>
+
+                <SiteFooter />
             </div>
         )
     }
 
     if (error || !movie) {
         return (
-            <div className="MovieDisplay">
-                <div className="MovieDisplay-State">
-                    <h1>{error || "Movie not found"}</h1>
+            <div className="Movie-Detail">
+                <Navbar />
 
-                    <button
-                        className="BackButton"
-                        onClick={() => navigate("/home")}
-                    >
-                        Go Back
-                    </button>
-                </div>
+                <main id="main-content" className="Detail-State-Main">
+                    <div className="State-Card State-Card--error">
+                        <span className="State-Icon">
+                            <FilmIcon />
+                        </span>
+                        <h1>{error || "Movie not found"}</h1>
+                        <p>
+                            The film you are looking for may have moved, or the
+                            catalogue is temporarily unavailable.
+                        </p>
+                        <div className="Detail-State-Actions">
+                            <button
+                                type="button"
+                                className="Button Button--primary"
+                                onClick={() => setReloadToken((current) => current + 1)}
+                            >
+                                Try again
+                            </button>
+                            <Link to="/home" className="Button Button--ghost">
+                                Back to home
+                            </Link>
+                        </div>
+                    </div>
+                </main>
+
+                <SiteFooter />
             </div>
         )
     }
 
-    const heroStyle = movie.backdrop?.url
-        ? {
-            backgroundImage: `linear-gradient(to bottom, rgba(0, 0, 0, 0.45), #111 92%), url("${movie.backdrop.url}")`
-        }
-        : undefined
-
-    const directors = movie.crew?.directorsDetailed?.length > 0
-        ? movie.crew.directorsDetailed
-        : (movie.crew?.directors || []).map((name) => ({
-            id: null,
-            name,
-            profile: null
-        }))
-
+    const rating = Number(movie.rating)
+    const hasRating = Number.isFinite(rating) && rating > 0
+    const runtime = formatRuntime(movie.duration || movie.runtime)
+    const releaseDate = formatDate(movie.releaseDate)
+    const budget = formatMoney(movie.budget)
+    const revenue = formatMoney(movie.revenue)
+    const votes = formatVotes(movie.voteCount)
     const keyCrew = movie.crew?.keyCrew || []
+    const cast = movie.cast || []
+    const companies = movie.productionCompanies || []
+    const relatedPath = `https://www.themoviedb.org/movie/${movie.id}`
+    const imdbPath = movie.imdbId
+        ? `https://www.imdb.com/title/${movie.imdbId}/`
+        : null
 
     return (
-        <div className="MovieDisplay">
+        <div className="Movie-Detail">
+            <Navbar />
 
-            <div className="MovieDisplay-Hero" style={heroStyle}>
-                <div className="MovieDisplay-Container">
-
-                    <div className="MovieDisplay-Poster">
+            <main id="main-content">
+                <article>
+                    <header className="Detail-Hero">
                         {
-                            movie.poster?.url ? (
-                                <img
-                                    src={movie.poster.url}
-                                    alt={`${movie.title} poster`}
-                                />
-                            ) : (
-                                <div className="MovieDisplay-Poster-Fallback">
-                                    {movie.title}
+                            movie.backdrop?.url && (
+                                <div className="Detail-Hero-Backdrop" aria-hidden="true">
+                                    <img src={movie.backdrop.url} alt="" />
                                 </div>
                             )
                         }
-                    </div>
 
-                    <div className="MovieDisplay-Info">
+                        <div className="Detail-Hero-Shade" aria-hidden="true" />
 
-                        <h1>{movie.title}</h1>
+                        <div className="Detail-Container">
+                            <nav className="Breadcrumb Detail-Breadcrumb" aria-label="Breadcrumb">
+                                <Link to="/home">Home</Link>
+                                <span aria-hidden="true">/</span>
+                                <Link to="/movies">Movies</Link>
+                                <span aria-hidden="true">/</span>
+                                <span aria-current="page">{movie.title}</span>
+                            </nav>
 
-                        {
-                            movie.tagline && (
-                                <p className="Tagline">"{movie.tagline}"</p>
-                            )
-                        }
+                            <div className="Detail-Hero-Grid">
+                                <div className="Detail-Poster-Wrap">
+                                    <div className="Detail-Poster">
+                                        {
+                                            movie.poster?.url ? (
+                                                <img
+                                                    src={movie.poster.url}
+                                                    alt={`${movie.title} poster`}
+                                                />
+                                            ) : (
+                                                <div className="Detail-Poster-Fallback">
+                                                    <FilmIcon />
+                                                    <span>{movie.title}</span>
+                                                </div>
+                                            )
+                                        }
+                                    </div>
 
-                        <div className="Movie-Meta-Row">
-                            <span>⭐ {movie.rating || "N/A"}</span>
-                            {
-                                movie.year && (
-                                    <>
-                                        <span className="Dot">•</span>
-                                        <span>{movie.year}</span>
-                                    </>
-                                )
-                            }
-                            {
-                                movie.duration && (
-                                    <>
-                                        <span className="Dot">•</span>
-                                        <span>{movie.duration} min</span>
-                                    </>
-                                )
-                            }
-                            {
-                                movie.status && (
-                                    <>
-                                        <span className="Dot">•</span>
-                                        <span>{movie.status}</span>
-                                    </>
-                                )
-                            }
-                        </div>
-
-                        <p className="Description">
-                            {movie.description}
-                        </p>
-
-                        {
-                            movie.genres?.length > 0 && (
-                                <div className="Genre-List">
                                     {
-                                        movie.genres.map((genre) => (
-                                            <Link
-                                                className="Genre-Chip"
-                                                key={genre.id}
-                                                to={`/movies/genre/${genre.id}`}
-                                            >
-                                                {genre.name}
-                                            </Link>
-                                        ))
+                                        hasRating && (
+                                            <div className="Detail-Score">
+                                                <StarIcon />
+                                                <strong>{rating.toFixed(1)}</strong>
+                                                <span>
+                                                    {votes ? `${votes} votes` : "TMDB rating"}
+                                                </span>
+                                            </div>
+                                        )
                                     }
                                 </div>
-                            )
-                        }
 
-                        <div className="MovieDetails">
+                                <div className="Detail-Info">
+                                    <span className="Detail-Eyebrow">
+                                        <FilmIcon />
+                                        {movie.status || "Feature film"}
+                                    </span>
 
-                            <p>
-                                <span>Release date:</span> {movie.releaseDate || "N/A"}
-                            </p>
+                                    <h1>{movie.title}</h1>
 
-                            {
-                                movie.spokenLanguages?.length > 0 && (
-                                    <p>
-                                        <span>Languages:</span> {movie.spokenLanguages.join(", ")}
-                                    </p>
-                                )
-                            }
+                                    {
+                                        movie.tagline && (
+                                            <p className="Detail-Tagline">
+                                                “{movie.tagline}”
+                                            </p>
+                                        )
+                                    }
 
-                        </div>
+                                    <div className="Detail-Meta">
+                                        {hasRating && (
+                                            <span className="Detail-Meta-Strong">
+                                                <StarIcon />
+                                                {rating.toFixed(1)}
+                                            </span>
+                                        )}
 
-                        <div className="MovieDisplay-Buttons">
+                                        {movie.year && <span>{movie.year}</span>}
+                                        {runtime && (
+                                            <span>
+                                                <ClockIcon />
+                                                {runtime}
+                                            </span>
+                                        )}
+                                        {movie.status && <span>{movie.status}</span>}
+                                    </div>
 
-                            <button
-                                className="BackButton"
-                                onClick={() => navigate("/home")}
-                            >
-                                Back
-                            </button>
-
-                            <button
-                                className={`FavouriteButton ${isFavourite ? "Active" : ""}`}
-                                onClick={togglefavourite}
-                                disabled={favouriteLoading}
-                            >
-                                {
-                                    favouriteLoading
-                                        ? "Saving..."
-                                        : !isAuthenticated
-                                            ? "Log in to save"
-                                            : isFavourite
-                                                ? "♥ Remove from Favourites"
-                                                : "♡ Add to Favourites"
-                                }
-                            </button>
-
-                        </div>
-
-                        {
-                            favouriteError && (
-                                <p className="Favourite-Error">{favouriteError}</p>
-                            )
-                        }
-
-                    </div>
-
-                </div>
-            </div>
-
-            {
-                movie.trailer?.key && (
-                    <section className="MovieDisplay-Section">
-                        <h2>Official Trailer</h2>
-
-                        <div className="Trailer-Wrapper">
-                            <iframe
-                                src={`https://www.youtube.com/embed/${movie.trailer.key}`}
-                                title={`${movie.title} trailer`}
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowFullScreen
-                            />
-                        </div>
-                    </section>
-                )
-            }
-
-            {
-                directors.length > 0 && (
-                    <section className="MovieDisplay-Section">
-                        <h2>
-                            Director{directors.length > 1 ? "s" : ""}
-                        </h2>
-
-                        <div className="Director-List">
-                            {
-                                directors.map((director, index) => {
-                                    const clickable = Boolean(director.id)
-
-                                    return (
-                                        <article
-                                            className={
-                                                clickable
-                                                    ? "Director-Card Director-Card--Clickable"
-                                                    : "Director-Card"
-                                            }
-                                            key={director.id || `${director.name}-${index}`}
-                                            onClick={
-                                                clickable
-                                                    ? () => openPerson(director.id)
-                                                    : undefined
-                                            }
-                                            onKeyDown={
-                                                clickable
-                                                    ? (event) => handlePersonKeyDown(event, director.id)
-                                                    : undefined
-                                            }
-                                            role={clickable ? "button" : undefined}
-                                            tabIndex={clickable ? 0 : undefined}
-                                            aria-label={
-                                                clickable
-                                                    ? `View ${director.name} profile`
-                                                    : undefined
-                                            }
-                                        >
-                                            <div className="Director-Photo">
+                                    {
+                                        movie.genres?.length > 0 && (
+                                            <div className="Detail-Genres">
                                                 {
-                                                    director.profile?.url ? (
-                                                        <img
-                                                            src={director.profile.url}
-                                                            alt={director.name}
-                                                            loading="lazy"
-                                                        />
-                                                    ) : (
-                                                        <div className="Director-Fallback">
-                                                            {getInitials(director.name)}
-                                                        </div>
-                                                    )
+                                                    movie.genres.map((genre) => (
+                                                        <Link
+                                                            key={genre.id}
+                                                            to={`/movies/genre/${genre.id}`}
+                                                            className="Chip"
+                                                        >
+                                                            {genre.name}
+                                                        </Link>
+                                                    ))
                                                 }
                                             </div>
+                                        )
+                                    }
 
-                                            <div className="Director-Info">
-                                                <span className="Crew-Role">
-                                                    Director
+                                    <p className="Detail-Overview">
+                                        {movie.description}
+                                    </p>
+
+                                    <div className="Detail-Actions">
+                                        {
+                                            movie.trailer?.key && (
+                                                <a
+                                                    href="#official-trailer"
+                                                    className="Button Button--primary Detail-Action"
+                                                >
+                                                    <PlayIcon />
+                                                    Watch trailer
+                                                </a>
+                                            )
+                                        }
+
+                                        <FavouriteButton
+                                            movieId={movie.id}
+                                            title={movie.title}
+                                            variant="hero"
+                                            className="Detail-Action"
+                                        />
+
+                                        {
+                                            imdbPath && (
+                                                <a
+                                                    href={imdbPath}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="Button Button--ghost Detail-Action"
+                                                >
+                                                    IMDb
+                                                    <ExternalLinkIcon />
+                                                </a>
+                                            )
+                                        }
+
+                                        {
+                                            movie.homepage && (
+                                                <a
+                                                    href={movie.homepage}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="Button Button--ghost Detail-Action"
+                                                >
+                                                    Official site
+                                                    <ExternalLinkIcon />
+                                                </a>
+                                            )
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div className="Detail-Body Detail-Container">
+                        <div className="Detail-Layout">
+                            <div className="Detail-Main-Column">
+                                {
+                                    movie.trailer?.key && (
+                                        <section
+                                            className="Detail-Section"
+                                            id="official-trailer"
+                                            aria-labelledby="trailer-heading"
+                                        >
+                                            <div className="Detail-Section-Header">
+                                                <div>
+                                                    <span className="Eyebrow">Watch</span>
+                                                    <h2 id="trailer-heading">Official trailer</h2>
+                                                </div>
+                                            </div>
+
+                                            <div className="Detail-Trailer">
+                                                <iframe
+                                                    src={`https://www.youtube.com/embed/${movie.trailer.key}`}
+                                                    title={`${movie.title} trailer`}
+                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                    allowFullScreen
+                                                />
+                                            </div>
+                                        </section>
+                                    )
+                                }
+
+                                {
+                                    cast.length > 0 && (
+                                        <section
+                                            className="Detail-Section"
+                                            aria-labelledby="cast-heading"
+                                        >
+                                            <div className="Detail-Section-Header">
+                                                <div>
+                                                    <span className="Eyebrow">Ensemble</span>
+                                                    <h2 id="cast-heading">Top cast</h2>
+                                                </div>
+
+                                                <span className="Detail-Section-Count">
+                                                    {Math.min(cast.length, 12)} featured
                                                 </span>
-                                                <h3>{director.name}</h3>
+                                            </div>
+
+                                            <div className="Detail-Cast-Track">
+                                                {
+                                                    cast.slice(0, 12).map((member) => (
+                                                        <Link
+                                                            className="Detail-Cast-Card"
+                                                            key={`${member.id}-${member.order}`}
+                                                            to={`/person/${member.id}`}
+                                                        >
+                                                            <span className="Detail-Cast-Photo">
+                                                                {
+                                                                    member.profile?.url ? (
+                                                                        <img
+                                                                            src={member.profile.url}
+                                                                            alt=""
+                                                                            loading="lazy"
+                                                                        />
+                                                                    ) : (
+                                                                        <span className="Detail-Cast-Fallback">
+                                                                            {getInitials(member.actor)}
+                                                                        </span>
+                                                                    )
+                                                                }
+                                                            </span>
+
+                                                            <strong>{member.actor}</strong>
+                                                            <span>{member.character || "Cast"}</span>
+                                                        </Link>
+                                                    ))
+                                                }
+                                            </div>
+                                        </section>
+                                    )
+                                }
+
+                                {
+                                    (directors.length > 0 || keyCrew.length > 0) && (
+                                        <section
+                                            className="Detail-Section"
+                                            aria-labelledby="crew-heading"
+                                        >
+                                            <div className="Detail-Section-Header">
+                                                <div>
+                                                    <span className="Eyebrow">Behind the camera</span>
+                                                    <h2 id="crew-heading">Cast &amp; crew</h2>
+                                                </div>
                                             </div>
 
                                             {
-                                                clickable && (
-                                                    <span className="Crew-Arrow" aria-hidden="true">
-                                                        →
-                                                    </span>
+                                                directors.length > 0 && (
+                                                    <div className="Detail-Crew-Group">
+                                                        <h3>Directed by</h3>
+
+                                                        <div className="Detail-Crew-Grid Detail-Crew-Grid--Directors">
+                                                            {
+                                                                directors.map((director, index) => {
+                                                                    const content = (
+                                                                        <>
+                                                                            <span className="Detail-Crew-Photo">
+                                                                                {
+                                                                                    director.profile?.url ? (
+                                                                                        <img
+                                                                                            src={director.profile.url}
+                                                                                            alt=""
+                                                                                            loading="lazy"
+                                                                                        />
+                                                                                    ) : (
+                                                                                        <span className="Detail-Crew-Fallback">
+                                                                                            {getInitials(director.name)}
+                                                                                        </span>
+                                                                                    )
+                                                                                }
+                                                                            </span>
+
+                                                                            <span className="Detail-Crew-Text">
+                                                                                <small>Director</small>
+                                                                                <strong>{director.name}</strong>
+                                                                            </span>
+                                                                        </>
+                                                                    )
+
+                                                                    return director.id ? (
+                                                                        <Link
+                                                                            className="Detail-Crew-Card"
+                                                                            key={director.id}
+                                                                            to={`/person/${director.id}`}
+                                                                        >
+                                                                            {content}
+                                                                        </Link>
+                                                                    ) : (
+                                                                        <div
+                                                                            className="Detail-Crew-Card"
+                                                                            key={`${director.name}-${index}`}
+                                                                        >
+                                                                            {content}
+                                                                        </div>
+                                                                    )
+                                                                })
+                                                            }
+                                                        </div>
+                                                    </div>
                                                 )
                                             }
-                                        </article>
-                                    )
-                                })
-                            }
-                        </div>
-                    </section>
-                )
-            }
 
-            {
-                keyCrew.length > 0 && (
-                    <section className="MovieDisplay-Section">
-                        <h2>Key Crew</h2>
+                                            {
+                                                keyCrew.length > 0 && (
+                                                    <div className="Detail-Crew-Group">
+                                                        <h3>Key crew</h3>
 
-                        <div className="Key-Crew-List">
-                            {
-                                keyCrew.map((member) => {
-                                    const clickable = Boolean(member.id)
+                                                        <div className="Detail-Crew-Grid">
+                                                            {
+                                                                keyCrew.map((member) => (
+                                                                    <Link
+                                                                        className="Detail-Crew-Card Detail-Crew-Card--Compact"
+                                                                        key={member.id}
+                                                                        to={`/person/${member.id}`}
+                                                                    >
+                                                                        <span className="Detail-Crew-Photo">
+                                                                            {
+                                                                                member.profile?.url ? (
+                                                                                    <img
+                                                                                        src={member.profile.url}
+                                                                                        alt=""
+                                                                                        loading="lazy"
+                                                                                    />
+                                                                                ) : (
+                                                                                    <span className="Detail-Crew-Fallback">
+                                                                                        {getInitials(member.name)}
+                                                                                    </span>
+                                                                                )
+                                                                            }
+                                                                        </span>
 
-                                    return (
-                                        <article
-                                            className={
-                                                clickable
-                                                    ? "Key-Crew-Card Key-Crew-Card--Clickable"
-                                                    : "Key-Crew-Card"
-                                            }
-                                            key={member.id}
-                                            onClick={
-                                                clickable
-                                                    ? () => openPerson(member.id)
-                                                    : undefined
-                                            }
-                                            onKeyDown={
-                                                clickable
-                                                    ? (event) => handlePersonKeyDown(event, member.id)
-                                                    : undefined
-                                            }
-                                            role={clickable ? "button" : undefined}
-                                            tabIndex={clickable ? 0 : undefined}
-                                            aria-label={
-                                                clickable
-                                                    ? `View ${member.name} profile`
-                                                    : undefined
-                                            }
-                                        >
-                                            <div className="Key-Crew-Photo">
-                                                {
-                                                    member.profile?.url ? (
-                                                        <img
-                                                            src={member.profile.url}
-                                                            alt={member.name}
-                                                            loading="lazy"
-                                                        />
-                                                    ) : (
-                                                        <div className="Key-Crew-Fallback">
-                                                            {getInitials(member.name)}
+                                                                        <span className="Detail-Crew-Text">
+                                                                            <small>{member.job || member.department || "Crew"}</small>
+                                                                            <strong>{member.name}</strong>
+                                                                        </span>
+                                                                    </Link>
+                                                                ))
+                                                            }
                                                         </div>
-                                                    )
-                                                }
-                                            </div>
-
-                                            <div className="Key-Crew-Info">
-                                                <span className="Crew-Role">
-                                                    {member.job || member.department || "Crew"}
-                                                </span>
-                                                <h3>{member.name}</h3>
-                                            </div>
-                                        </article>
+                                                    </div>
+                                                )
+                                            }
+                                        </section>
                                     )
-                                })
-                            }
-                        </div>
-                    </section>
-                )
-            }
+                                }
+                            </div>
 
-            {
-                movie.cast?.length > 0 && (
-                    <section className="MovieDisplay-Section">
-                        <h2>Top Cast</h2>
+                            <aside className="Detail-Sidebar" aria-label="Movie facts">
+                                <section className="Detail-Facts">
+                                    <h2>The details</h2>
 
-                        <div className="Cast-List">
-                            {
-                                movie.cast.slice(0, 12).map((member) => (
-                                    <article
-                                        className="Cast-Card Cast-Card--Clickable"
-                                        key={`${member.id}-${member.order}`}
-                                        onClick={() => openPerson(member.id)}
-                                        onKeyDown={(event) => handlePersonKeyDown(event, member.id)}
-                                        role="button"
-                                        tabIndex={0}
-                                        aria-label={`View ${member.actor} profile`}
-                                    >
+                                    <dl>
+                                        {releaseDate && (
+                                            <div>
+                                                <dt>Release date</dt>
+                                                <dd>{releaseDate}</dd>
+                                            </div>
+                                        )}
+
+                                        {runtime && (
+                                            <div>
+                                                <dt>Runtime</dt>
+                                                <dd>{runtime}</dd>
+                                            </div>
+                                        )}
+
+                                        {movie.status && (
+                                            <div>
+                                                <dt>Status</dt>
+                                                <dd>{movie.status}</dd>
+                                            </div>
+                                        )}
+
                                         {
-                                            member.profile?.url ? (
-                                                <img
-                                                    src={member.profile.url}
-                                                    alt={member.actor}
-                                                    loading="lazy"
-                                                />
-                                            ) : (
-                                                <div className="Cast-Fallback">
-                                                    {getInitials(member.actor)}
+                                            movie.spokenLanguages?.length > 0 && (
+                                                <div>
+                                                    <dt>Languages</dt>
+                                                    <dd>{movie.spokenLanguages.join(", ")}</dd>
                                                 </div>
                                             )
                                         }
 
-                                        <h3>{member.actor}</h3>
-                                        <p>{member.character || "Cast"}</p>
-                                    </article>
-                                ))
-                            }
+                                        {budget && (
+                                            <div>
+                                                <dt>Budget</dt>
+                                                <dd>{budget}</dd>
+                                            </div>
+                                        )}
+
+                                        {revenue && (
+                                            <div>
+                                                <dt>Box office</dt>
+                                                <dd>{revenue}</dd>
+                                            </div>
+                                        )}
+
+                                        {votes && (
+                                            <div>
+                                                <dt>TMDB votes</dt>
+                                                <dd>{votes}</dd>
+                                            </div>
+                                        )}
+                                    </dl>
+
+                                    <a
+                                        className="Detail-External-Link"
+                                        href={relatedPath}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                    >
+                                        View on TMDB
+                                        <ExternalLinkIcon />
+                                    </a>
+                                </section>
+
+                                {
+                                    companies.length > 0 && (
+                                        <section className="Detail-Side-Card">
+                                            <h2>
+                                                <BuildingIcon />
+                                                Production
+                                            </h2>
+
+                                            <ul className="Detail-Companies">
+                                                {
+                                                    companies.slice(0, 6).map((company) => (
+                                                        <li key={company.id}>
+                                                            {
+                                                                company.logo?.url ? (
+                                                                    <img
+                                                                        src={company.logo.url}
+                                                                        alt=""
+                                                                        loading="lazy"
+                                                                    />
+                                                                ) : (
+                                                                    <span className="Detail-Company-Fallback" aria-hidden="true">
+                                                                        {getInitials(company.name)}
+                                                                    </span>
+                                                                )
+                                                            }
+                                                            <span>{company.name}</span>
+                                                        </li>
+                                                    ))
+                                                }
+                                            </ul>
+                                        </section>
+                                    )
+                                }
+
+                                {
+                                    movie.collection && (
+                                        <section className="Detail-Collection">
+                                            {
+                                                movie.collection.backdrop?.url && (
+                                                    <img
+                                                        src={movie.collection.backdrop.url}
+                                                        alt=""
+                                                        loading="lazy"
+                                                    />
+                                                )
+                                            }
+
+                                            <div>
+                                                <span>Part of the collection</span>
+                                                <h2>{movie.collection.name}</h2>
+                                                <a
+                                                    href={`https://www.themoviedb.org/collection/${movie.collection.id}`}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                >
+                                                    Explore on TMDB
+                                                    <ExternalLinkIcon />
+                                                </a>
+                                            </div>
+                                        </section>
+                                    )
+                                }
+                            </aside>
                         </div>
-                    </section>
-                )
-            }
 
-            {
-                relatedMovies.length > 0 && (
-                    <section className="MovieDisplay-Section">
-                        <h2>More Like This</h2>
+                        {
+                            relatedMovies.length > 0 && (
+                                <section
+                                    className="Detail-Section Detail-Related"
+                                    aria-labelledby="related-heading"
+                                >
+                                    <div className="Detail-Section-Header">
+                                        <div>
+                                            <span className="Eyebrow">Keep exploring</span>
+                                            <h2 id="related-heading">More like this</h2>
+                                        </div>
 
-                        <div className="Movie-Grid">
-                            {
-                                relatedMovies.map((relatedMovie) => (
-                                    <MovieCard
-                                        key={relatedMovie.id}
-                                        movie={relatedMovie}
-                                    />
-                                ))
-                            }
-                        </div>
-                    </section>
-                )
-            }
+                                        <Link to="/movies" className="Movie-Row-ViewAll">
+                                            Browse all
+                                            <ArrowRightIcon />
+                                        </Link>
+                                    </div>
 
+                                    <div className="Movie-Grid">
+                                        {
+                                            relatedMovies.map((relatedMovie) => (
+                                                <MovieCard
+                                                    key={relatedMovie.id}
+                                                    movie={relatedMovie}
+                                                />
+                                            ))
+                                        }
+                                    </div>
+                                </section>
+                            )
+                        }
+                    </div>
+                </article>
+            </main>
+
+            <SiteFooter />
         </div>
     )
 }

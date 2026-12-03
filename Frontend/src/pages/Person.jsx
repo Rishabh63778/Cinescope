@@ -3,6 +3,16 @@ import { Link, useNavigate, useParams } from "react-router-dom"
 import api from "../api/axios.js"
 import FilmographyCard from "../components/FilmographyCard.jsx"
 import Navbar from "../components/Navbar.jsx"
+import SiteFooter from "../components/SiteFooter.jsx"
+import {
+    ArrowLeftIcon,
+    CalendarIcon,
+    ChevronDownIcon,
+    ExternalLinkIcon,
+    GlobeIcon,
+    SparkleIcon,
+    UserIcon
+} from "../components/Icons.jsx"
 import getInitials from "../utils/initials.js"
 import "../styles/Person.css"
 
@@ -12,6 +22,9 @@ const CATEGORIES = [
     { key: "writing", label: "Writing" },
     { key: "production", label: "Production" }
 ]
+
+const FILMOGRAPHY_INITIAL = 18
+const FILMOGRAPHY_STEP = 18
 
 const EXTERNAL_LABELS = {
     imdb: "IMDb",
@@ -55,11 +68,25 @@ function PersonSkeleton() {
                     <div className="Skeleton-Block Person-Skeleton-Line Person-Skeleton-Line--Title" />
                     <div className="Skeleton-Block Person-Skeleton-Line" />
                     <div className="Skeleton-Block Person-Skeleton-Line Person-Skeleton-Line--Medium" />
+                    <div className="Person-Skeleton-Chips">
+                        <div className="Skeleton-Block Person-Skeleton-Chip" />
+                        <div className="Skeleton-Block Person-Skeleton-Chip" />
+                        <div className="Skeleton-Block Person-Skeleton-Chip" />
+                    </div>
                 </div>
             </div>
 
-            <div className="Skeleton-Block Person-Skeleton-Section" />
-            <div className="Skeleton-Block Person-Skeleton-Section Person-Skeleton-Section--Tall" />
+            <div className="Person-Skeleton-Content">
+                <div className="Person-Skeleton-Column">
+                    <div className="Skeleton-Block Person-Skeleton-Section" />
+                    <div className="Skeleton-Block Person-Skeleton-Section Person-Skeleton-Section--Tall" />
+                </div>
+
+                <div className="Person-Skeleton-Aside">
+                    <div className="Skeleton-Block Person-Skeleton-Section Person-Skeleton-Section--Short" />
+                    <div className="Skeleton-Block Person-Skeleton-Section" />
+                </div>
+            </div>
         </div>
     )
 }
@@ -71,6 +98,7 @@ function Person() {
     const [person, setPerson] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
+    const [reloadToken, setReloadToken] = useState(0)
 
     const [awards, setAwards] = useState(null)
     const [awardsLoading, setAwardsLoading] = useState(false)
@@ -78,6 +106,7 @@ function Person() {
 
     const [bioExpanded, setBioExpanded] = useState(false)
     const [activeCategory, setActiveCategory] = useState("acting")
+    const [visibleCredits, setVisibleCredits] = useState(FILMOGRAPHY_INITIAL)
 
     useEffect(() => {
         let cancelled = false
@@ -91,6 +120,7 @@ function Person() {
             setAwardsLoading(false)
             setBioExpanded(false)
             setActiveCategory("acting")
+            setVisibleCredits(FILMOGRAPHY_INITIAL)
 
             window.scrollTo(0, 0)
 
@@ -156,7 +186,7 @@ function Person() {
         return () => {
             cancelled = true
         }
-    }, [id])
+    }, [id, reloadToken])
 
     const externalLinks = useMemo(() => {
         if (!person) return []
@@ -183,9 +213,16 @@ function Person() {
 
     const counts = person?.filmography?.counts || {}
     const activeCredits = person?.filmography?.[activeCategory] || []
+    const visibleActiveCredits = activeCredits.slice(0, visibleCredits)
+    const remainingCredits = Math.max(0, activeCredits.length - visibleCredits)
     const activeLabel = CATEGORIES.find(
         (category) => category.key === activeCategory
     )?.label || "Filmography"
+
+    const selectCategory = (categoryKey) => {
+        setActiveCategory(categoryKey)
+        setVisibleCredits(FILMOGRAPHY_INITIAL)
+    }
 
     const renderAwards = () => {
         if (awardsLoading) {
@@ -227,6 +264,18 @@ function Person() {
 
         const awardItems = awards.awards || []
         const nominationItems = awards.nominations || []
+
+        if (awardItems.length === 0 && nominationItems.length === 0) {
+            return (
+                <div className="Person-Awards-Unavailable">
+                    <p>No verified awards or nominations are recorded for this person.</p>
+                    <p className="Person-Awards-Note">
+                        Records are checked against Wikidata. TMDB does not provide
+                        an awards database.
+                    </p>
+                </div>
+            )
+        }
 
         return (
             <>
@@ -314,13 +363,16 @@ function Person() {
             <div className="Person-Page">
                 <Navbar />
 
-                <main className="Person-Main">
+                <main id="main-content" className="Person-Main">
                     <Link to="/home" className="Person-Back">
-                        ← Back to Home
+                        <ArrowLeftIcon />
+                        Back to home
                     </Link>
 
                     <PersonSkeleton />
                 </main>
+
+                <SiteFooter />
             </div>
         )
     }
@@ -330,26 +382,40 @@ function Person() {
             <div className="Person-Page">
                 <Navbar />
 
-                <main className="Person-Main">
+                <main id="main-content" className="Person-Main">
                     <Link to="/home" className="Person-Back">
-                        ← Back to Home
+                        <ArrowLeftIcon />
+                        Back to home
                     </Link>
 
-                    <div className="Person-State">
+                    <div className="State-Card State-Card--error Person-State">
+                        <span className="State-Icon">
+                            <UserIcon />
+                        </span>
+
                         <h1>{error || "Person not found"}</h1>
                         <p>
                             The profile you are looking for could not be loaded.
+                            It may have been removed, or the link may be incorrect.
                         </p>
 
-                        <button
-                            type="button"
-                            className="Person-State-Button"
-                            onClick={() => navigate("/home")}
-                        >
-                            Back to Home
-                        </button>
+                        <div className="Person-State-Actions">
+                            <button
+                                type="button"
+                                className="Button Button--primary"
+                                onClick={() => setReloadToken((current) => current + 1)}
+                            >
+                                Try again
+                            </button>
+
+                            <Link to="/home" className="Button Button--ghost">
+                                Back to home
+                            </Link>
+                        </div>
                     </div>
                 </main>
+
+                <SiteFooter />
             </div>
         )
     }
@@ -358,12 +424,13 @@ function Person() {
         <div className="Person-Page">
             <Navbar />
 
-            <main className="Person-Main">
+            <main id="main-content" className="Person-Main">
                 <Link to="/home" className="Person-Back">
-                    ← Back to Home
+                    <ArrowLeftIcon />
+                    Back to home
                 </Link>
 
-                <section className="Person-Hero">
+                <section className="Person-Hero" aria-labelledby="person-name">
                     <div className="Person-Photo-Wrap">
                         {
                             person.profile?.url ? (
@@ -381,28 +448,36 @@ function Person() {
                     </div>
 
                     <div className="Person-Identity">
-                        <p className="Person-Eyebrow">
+                        <span className="Eyebrow">
                             {person.knownForDepartment || "Film & Television"}
-                        </p>
+                        </span>
 
-                        <h1>{person.name}</h1>
+                        <h1 id="person-name">{person.name}</h1>
 
                         <div className="Person-Meta">
                             {
                                 person.birthday && (
-                                    <span>Born {formatDate(person.birthday)}</span>
+                                    <span className="Person-Meta-Item">
+                                        <CalendarIcon />
+                                        Born {formatDate(person.birthday)}
+                                    </span>
                                 )
                             }
 
                             {
                                 person.placeOfBirth && (
-                                    <span>{person.placeOfBirth}</span>
+                                    <span className="Person-Meta-Item">
+                                        <GlobeIcon />
+                                        {person.placeOfBirth}
+                                    </span>
                                 )
                             }
 
                             {
                                 person.deathday && (
-                                    <span>Died {formatDate(person.deathday)}</span>
+                                    <span className="Person-Meta-Item">
+                                        Died {formatDate(person.deathday)}
+                                    </span>
                                 )
                             }
                         </div>
@@ -464,6 +539,7 @@ function Person() {
                                                 rel="noreferrer"
                                             >
                                                 {link.label}
+                                                <ExternalLinkIcon />
                                             </a>
                                         ))
                                     }
@@ -474,150 +550,179 @@ function Person() {
                 </section>
 
                 <div className="Person-Content">
-                    <section className="Person-Section">
-                        <h2>Biography</h2>
+                    <div className="Person-Primary">
+                        <section className="Person-Section">
+                            <h2>Biography</h2>
 
-                        {
-                            person.biography ? (
-                                <>
-                                    <p
-                                        className={
-                                            bioExpanded
-                                                ? "Person-Bio-Text Person-Bio-Text--Expanded"
-                                                : "Person-Bio-Text"
-                                        }
-                                    >
-                                        {person.biography}
-                                    </p>
-
-                                    {
-                                        person.biography.length > 280 && (
-                                            <button
-                                                type="button"
-                                                className="Person-Bio-Toggle"
-                                                onClick={() => setBioExpanded((current) => !current)}
-                                                aria-expanded={bioExpanded}
-                                            >
-                                                {bioExpanded ? "Show less" : "Read more"}
-                                            </button>
-                                        )
-                                    }
-                                </>
-                            ) : (
-                                <p className="Person-Empty">
-                                    No biography is available for this person yet.
-                                </p>
-                            )
-                        }
-                    </section>
-
-                    <section className="Person-Section">
-                        <h2>Personal details</h2>
-
-                        <div className="Person-Details-Grid">
-                            <div className="Person-Detail">
-                                <span>Known for</span>
-                                <strong>{person.knownForDepartment || "Not available"}</strong>
-                            </div>
-
-                            <div className="Person-Detail">
-                                <span>Birthday</span>
-                                <strong>{formatDate(person.birthday)}</strong>
-                            </div>
-
-                            <div className="Person-Detail">
-                                <span>Place of birth</span>
-                                <strong>{person.placeOfBirth || "Not available"}</strong>
-                            </div>
-
-                            <div className="Person-Detail">
-                                <span>Gender</span>
-                                <strong>{person.genderLabel || "Not specified"}</strong>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section className="Person-Section">
-                        <h2>Awards &amp; Nominations</h2>
-
-                        {renderAwards()}
-                    </section>
-
-                    <section className="Person-Section">
-                        <div className="Person-Filmography-Header">
-                            <h2>Filmography</h2>
-                            <span>{counts.total || 0} movie credits</span>
-                        </div>
-
-                        <div
-                            className="Person-Filmography-Tabs"
-                            role="tablist"
-                            aria-label="Filmography categories"
-                        >
                             {
-                                CATEGORIES.map((category) => (
-                                    <button
-                                        key={category.key}
-                                        type="button"
-                                        role="tab"
-                                        id={`filmography-tab-${category.key}`}
-                                        aria-selected={activeCategory === category.key}
-                                        aria-controls="filmography-panel"
-                                        className={
-                                            activeCategory === category.key
-                                                ? "Person-Filmography-Tab Person-Filmography-Tab--Active"
-                                                : "Person-Filmography-Tab"
-                                        }
-                                        onClick={() => setActiveCategory(category.key)}
-                                    >
-                                        {category.label}
-                                        <span>{counts[category.key] || 0}</span>
-                                    </button>
-                                ))
-                            }
-                        </div>
+                                person.biography ? (
+                                    <>
+                                        <p
+                                            className={
+                                                bioExpanded
+                                                    ? "Person-Bio-Text Person-Bio-Text--Expanded"
+                                                    : "Person-Bio-Text"
+                                            }
+                                        >
+                                            {person.biography}
+                                        </p>
 
-                        <div
-                            id="filmography-panel"
-                            role="tabpanel"
-                            aria-labelledby={`filmography-tab-${activeCategory}`}
-                        >
-                            {
-                                activeCredits.length > 0 ? (
-                                    <div className="Filmography-Grid">
                                         {
-                                            activeCredits.map((credit) => (
-                                                <FilmographyCard
-                                                    key={`${activeCategory}-${credit.id}`}
-                                                    credit={credit}
-                                                />
-                                            ))
+                                            person.biography.length > 280 && (
+                                                <button
+                                                    type="button"
+                                                    className="Person-Bio-Toggle"
+                                                    onClick={() => setBioExpanded((current) => !current)}
+                                                    aria-expanded={bioExpanded}
+                                                >
+                                                    {bioExpanded ? "Show less" : "Read more"}
+                                                </button>
+                                            )
                                         }
-                                    </div>
+                                    </>
                                 ) : (
                                     <p className="Person-Empty">
-                                        No {activeLabel.toLowerCase()} credits are
-                                        available for this person.
+                                        No biography is available for this person yet.
                                     </p>
                                 )
                             }
-                        </div>
-                    </section>
-                </div>
+                        </section>
 
-                <footer className="Person-Attribution">
-                    Person and filmography data provided by{" "}
-                    <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">
-                        TMDB
-                    </a>
-                    . Awards data, when available, is sourced from{" "}
-                    <a href="https://www.wikidata.org" target="_blank" rel="noreferrer">
-                        Wikidata
-                    </a>
-                    . This product uses the TMDB API but is not endorsed or
-                    certified by TMDB.
-                </footer>
+                        <section className="Person-Section">
+                            <div className="Person-Section-Header">
+                                <h2>Filmography</h2>
+                                <span className="Badge">
+                                    {counts.total || 0} credits
+                                </span>
+                            </div>
+
+                            <div
+                                className="Person-Filmography-Tabs"
+                                role="tablist"
+                                aria-label="Filmography categories"
+                            >
+                                {
+                                    CATEGORIES.map((category) => (
+                                        <button
+                                            key={category.key}
+                                            type="button"
+                                            role="tab"
+                                            id={`filmography-tab-${category.key}`}
+                                            aria-selected={activeCategory === category.key}
+                                            aria-controls="filmography-panel"
+                                            className={
+                                                activeCategory === category.key
+                                                    ? "Person-Filmography-Tab Person-Filmography-Tab--Active"
+                                                    : "Person-Filmography-Tab"
+                                            }
+                                            onClick={() => selectCategory(category.key)}
+                                        >
+                                            {category.label}
+                                            <span>{counts[category.key] || 0}</span>
+                                        </button>
+                                    ))
+                                }
+                            </div>
+
+                            <div
+                                id="filmography-panel"
+                                role="tabpanel"
+                                aria-labelledby={`filmography-tab-${activeCategory}`}
+                                className="Person-Filmography-Panel"
+                            >
+                                {
+                                    activeCredits.length > 0 ? (
+                                        <>
+                                            <div className="Filmography-Grid">
+                                                {
+                                                    visibleActiveCredits.map((credit) => (
+                                                        <FilmographyCard
+                                                            key={`${activeCategory}-${credit.id}`}
+                                                            credit={credit}
+                                                        />
+                                                    ))
+                                                }
+                                            </div>
+
+                                            {
+                                                remainingCredits > 0 && (
+                                                    <div className="Person-Filmography-More">
+                                                        <p className="Person-Filmography-Count">
+                                                            Showing {visibleActiveCredits.length} of{" "}
+                                                            {activeCredits.length}{" "}
+                                                            {activeLabel.toLowerCase()} credits
+                                                        </p>
+
+                                                        <button
+                                                            type="button"
+                                                            className="Button Button--ghost Person-Filmography-More-Button"
+                                                            onClick={() =>
+                                                                setVisibleCredits(
+                                                                    (current) =>
+                                                                        current + FILMOGRAPHY_STEP
+                                                                )
+                                                            }
+                                                        >
+                                                            Show more credits
+                                                            <ChevronDownIcon />
+                                                        </button>
+                                                    </div>
+                                                )
+                                            }
+                                        </>
+                                    ) : (
+                                        <p className="Person-Empty">
+                                            No {activeLabel.toLowerCase()} credits are
+                                            available for this person.
+                                        </p>
+                                    )
+                                }
+                            </div>
+                        </section>
+                    </div>
+
+                    <aside className="Person-Sidebar">
+                        <section className="Person-Section">
+                            <h2>Personal details</h2>
+
+                            <div className="Person-Details-Grid">
+                                <div className="Person-Detail">
+                                    <span>Known for</span>
+                                    <strong>{person.knownForDepartment || "Not available"}</strong>
+                                </div>
+
+                                <div className="Person-Detail">
+                                    <span>Birthday</span>
+                                    <strong>{formatDate(person.birthday)}</strong>
+                                </div>
+
+                                <div className="Person-Detail">
+                                    <span>Place of birth</span>
+                                    <strong>{person.placeOfBirth || "Not available"}</strong>
+                                </div>
+
+                                <div className="Person-Detail">
+                                    <span>Gender</span>
+                                    <strong>{person.genderLabel || "Not specified"}</strong>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section className="Person-Section">
+                            <div className="Person-Section-Header">
+                                <h2>Awards &amp; Nominations</h2>
+                                <span className="Person-Section-Mark" aria-hidden="true">
+                                    <SparkleIcon />
+                                </span>
+                            </div>
+
+                            {renderAwards()}
+                        </section>
+                    </aside>
+                </div>
             </main>
+
+            <SiteFooter />
         </div>
     )
 }

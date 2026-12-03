@@ -1,6 +1,12 @@
-import "../styles/Login.css"
 import { useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
+import AuthShell from "../components/AuthShell.jsx"
+import {
+    EyeIcon,
+    EyeOffIcon,
+    LockIcon,
+    UserIcon
+} from "../components/Icons.jsx"
 import { useAuth } from "../context/useAuth.js"
 
 function Login() {
@@ -55,36 +61,36 @@ function Login() {
     }
 
     return (
-        <div className="Login">
-            <div className="Login-Box">
-                <Link to="/" className="Login-Brand">
-                    CineScope<span>.</span>
-                </Link>
+        <AuthShell mode="login">
+            <header className="Auth-Header">
+                <span className="Eyebrow">Welcome back</span>
+                <h1>Sign in to your account</h1>
+                <p>Enter your details below to continue your movie journey.</p>
+            </header>
 
-                <div className="Login-Header">
-                    <h1>Welcome back</h1>
-                    <p>Sign in to continue your movie journey.</p>
-                </div>
+            {
+                successMessage && (
+                    <p className="Auth-Success" role="status">
+                        {successMessage}
+                    </p>
+                )
+            }
 
-                {
-                    successMessage && (
-                        <p className="Login-Success" role="status">
-                            {successMessage}
-                        </p>
-                    )
-                }
+            {
+                error && (
+                    <p className="Auth-Error" role="alert">
+                        {error}
+                    </p>
+                )
+            }
 
-                {
-                    error && (
-                        <p className="Login-Error" role="alert">
-                            {error}
-                        </p>
-                    )
-                }
+            <form className="Auth-Form" onSubmit={handleSubmit}>
+                <label className="Auth-Field">
+                    <span>Username or email</span>
 
-                <form className="Login-Form" onSubmit={handleSubmit}>
-                    <label className="Login-Field">
-                        <span>Username or email</span>
+                    <div className="Auth-Input">
+                        <UserIcon className="Auth-Input-Icon" />
+
                         <input
                             type="text"
                             name="identifier"
@@ -94,47 +100,64 @@ function Login() {
                             autoComplete="username"
                             required
                         />
-                    </label>
+                    </div>
+                </label>
 
-                    <label className="Login-Field">
-                        <span>Password</span>
+                <label className="Auth-Field">
+                    <span>Password</span>
 
-                        <div className="Login-Password">
-                            <input
-                                type={showPassword ? "text" : "password"}
-                                name="password"
-                                placeholder="Enter your password"
-                                value={formData.password}
-                                onChange={handleChange}
-                                autoComplete="current-password"
-                                required
-                            />
+                    <div className="Auth-Input Auth-Input--password">
+                        <LockIcon className="Auth-Input-Icon" />
 
-                            <button
-                                type="button"
-                                className="Login-Password-Toggle"
-                                onClick={() => setShowPassword((current) => !current)}
-                                aria-label={showPassword ? "Hide password" : "Show password"}
-                            >
-                                {showPassword ? "Hide" : "Show"}
-                            </button>
-                        </div>
-                    </label>
+                        <input
+                            type={showPassword ? "text" : "password"}
+                            name="password"
+                            placeholder="Enter your password"
+                            value={formData.password}
+                            onChange={handleChange}
+                            autoComplete="current-password"
+                            required
+                        />
 
-                    <button
-                        type="submit"
-                        className="Login-Submit"
-                        disabled={loading}
-                    >
-                        {loading ? "Signing in..." : "Sign in"}
-                    </button>
-                </form>
+                        <button
+                            type="button"
+                            className="Auth-Password-Toggle"
+                            onClick={() => setShowPassword((current) => !current)}
+                            aria-label={showPassword ? "Hide password" : "Show password"}
+                            aria-pressed={showPassword}
+                        >
+                            {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                        </button>
+                    </div>
+                </label>
 
-                <p className="Login-Redirect">
-                    New to CineScope? <Link to="/register">Create an account</Link>
-                </p>
-            </div>
-        </div>
+                <button
+                    type="submit"
+                    className="Button Button--primary Auth-Submit"
+                    disabled={loading}
+                >
+                    {
+                        loading ? (
+                            <>
+                                <span className="Auth-Spinner" aria-hidden="true" />
+                                Signing in...
+                            </>
+                        ) : (
+                            "Sign in"
+                        )
+                    }
+                </button>
+            </form>
+
+            <p className="Auth-Redirect">
+                New to CineScope? <Link to="/register">Create an account</Link>
+            </p>
+
+            <p className="Auth-Secure">
+                <LockIcon />
+                Secure, encrypted sign-in
+            </p>
+        </AuthShell>
     )
 }
 

@@ -1,51 +1,51 @@
-import { useNavigate } from "react-router-dom"
+import { useState } from "react"
+import { Link } from "react-router-dom"
 import getInitials from "../utils/initials.js"
 import "../styles/PersonCard.css"
 
 function PersonCard({ person }) {
-    const navigate = useNavigate()
+    const [imageFailed, setImageFailed] = useState(false)
 
-    const openPerson = () => {
-        navigate(`/person/${person.id}`)
-    }
-
-    const handleKeyDown = (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault()
-            openPerson()
-        }
-    }
+    const profileUrl = person.profile?.url
+    const showPhoto = Boolean(profileUrl) && !imageFailed
+    const personPath = `/person/${person.id}`
 
     return (
-        <article
-            className="Person-Card"
-            onClick={openPerson}
-            onKeyDown={handleKeyDown}
-            role="button"
-            tabIndex={0}
-            aria-label={`View profile for ${person.name}`}
-        >
-            {
-                person.profile?.url ? (
-                    <img
-                        className="Person-Card-Photo"
-                        src={person.profile.url}
-                        alt={person.name}
-                        loading="lazy"
-                    />
-                ) : (
-                    <div className="Person-Card-Photo Person-Card-Fallback">
-                        {getInitials(person.name)}
-                    </div>
-                )
-            }
+        <article className="Person-Card">
+            <Link
+                to={personPath}
+                className="Person-Card-Media"
+                tabIndex={-1}
+                aria-hidden="true"
+            >
+                {
+                    showPhoto ? (
+                        <img
+                            className="Person-Card-Photo"
+                            src={profileUrl}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            onError={() => setImageFailed(true)}
+                        />
+                    ) : (
+                        <span className="Person-Card-Photo Person-Card-Fallback">
+                            {getInitials(person.name)}
+                        </span>
+                    )
+                }
+
+                <span className="Person-Card-Scrim" aria-hidden="true" />
+            </Link>
 
             <div className="Person-Card-Info">
                 <span className="Person-Card-Department">
                     {person.knownForDepartment || "Film & TV"}
                 </span>
 
-                <h3>{person.name}</h3>
+                <h3>
+                    <Link to={personPath}>{person.name}</Link>
+                </h3>
 
                 <p className="Person-Card-KnownFor">
                     {

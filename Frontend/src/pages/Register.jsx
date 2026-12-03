@@ -1,10 +1,17 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import api from "../api/axios.js"
-import "../styles/Register.css"
+import AuthShell from "../components/AuthShell.jsx"
+import {
+    EyeIcon,
+    EyeOffIcon,
+    LockIcon,
+    MailIcon,
+    UserIcon
+} from "../components/Icons.jsx"
 
 function Register() {
-    const [formData, setformData] = useState({
+    const [formData, setFormData] = useState({
         fullName: "",
         username: "",
         email: "",
@@ -14,11 +21,13 @@ function Register() {
 
     const navigate = useNavigate()
 
+    const [showPassword, setShowPassword] = useState(false)
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
 
     const handleChange = (e) => {
-        setformData({ ...formData, [e.target.name]: e.target.value })
+        setFormData({ ...formData, [e.target.name]: e.target.value })
     }
 
     const handleSubmit = async (e) => {
@@ -69,28 +78,28 @@ function Register() {
     }
 
     return (
-        <div className="Register">
-            <div className="Register-Box">
-                <Link to="/" className="Register-Brand">
-                    CineScope<span>.</span>
-                </Link>
+        <AuthShell mode="register">
+            <header className="Auth-Header">
+                <span className="Eyebrow">New here?</span>
+                <h1>Create your account</h1>
+                <p>Join CineScope and start building a library of the films you love.</p>
+            </header>
 
-                <div className="Register-Header">
-                    <h1>Create your account</h1>
-                    <p>Join CineScope and start building your watchlist.</p>
-                </div>
+            {
+                error && (
+                    <p className="Auth-Error" role="alert">
+                        {error}
+                    </p>
+                )
+            }
 
-                {
-                    error && (
-                        <p className="Register-Error" role="alert">
-                            {error}
-                        </p>
-                    )
-                }
+            <form className="Auth-Form" onSubmit={handleSubmit}>
+                <label className="Auth-Field">
+                    <span>Full name</span>
 
-                <form className="Register-Form" onSubmit={handleSubmit}>
-                    <label className="Register-Field">
-                        <span>Full name</span>
+                    <div className="Auth-Input">
+                        <UserIcon className="Auth-Input-Icon" />
+
                         <input
                             type="text"
                             name="fullName"
@@ -100,10 +109,15 @@ function Register() {
                             autoComplete="name"
                             required
                         />
-                    </label>
+                    </div>
+                </label>
 
-                    <label className="Register-Field">
-                        <span>Username</span>
+                <label className="Auth-Field">
+                    <span>Username</span>
+
+                    <div className="Auth-Input">
+                        <UserIcon className="Auth-Input-Icon" />
+
                         <input
                             type="text"
                             name="username"
@@ -113,10 +127,15 @@ function Register() {
                             autoComplete="username"
                             required
                         />
-                    </label>
+                    </div>
+                </label>
 
-                    <label className="Register-Field">
-                        <span>Email address</span>
+                <label className="Auth-Field">
+                    <span>Email address</span>
+
+                    <div className="Auth-Input">
+                        <MailIcon className="Auth-Input-Icon" />
+
                         <input
                             type="email"
                             name="email"
@@ -126,12 +145,17 @@ function Register() {
                             autoComplete="email"
                             required
                         />
-                    </label>
+                    </div>
+                </label>
 
-                    <label className="Register-Field">
-                        <span>Password</span>
+                <label className="Auth-Field">
+                    <span>Password</span>
+
+                    <div className="Auth-Input Auth-Input--password">
+                        <LockIcon className="Auth-Input-Icon" />
+
                         <input
-                            type="password"
+                            type={showPassword ? "text" : "password"}
                             name="password"
                             placeholder="Create a password"
                             value={formData.password}
@@ -139,12 +163,27 @@ function Register() {
                             autoComplete="new-password"
                             required
                         />
-                    </label>
 
-                    <label className="Register-Field">
-                        <span>Confirm password</span>
+                        <button
+                            type="button"
+                            className="Auth-Password-Toggle"
+                            onClick={() => setShowPassword((current) => !current)}
+                            aria-label={showPassword ? "Hide password" : "Show password"}
+                            aria-pressed={showPassword}
+                        >
+                            {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                        </button>
+                    </div>
+                </label>
+
+                <label className="Auth-Field">
+                    <span>Confirm password</span>
+
+                    <div className="Auth-Input Auth-Input--password">
+                        <LockIcon className="Auth-Input-Icon" />
+
                         <input
-                            type="password"
+                            type={showConfirmPassword ? "text" : "password"}
                             name="confirmPassword"
                             placeholder="Re-enter your password"
                             value={formData.confirmPassword}
@@ -152,22 +191,50 @@ function Register() {
                             autoComplete="new-password"
                             required
                         />
-                    </label>
 
-                    <button
-                        type="submit"
-                        className="Register-Submit"
-                        disabled={loading}
-                    >
-                        {loading ? "Creating account..." : "Create account"}
-                    </button>
-                </form>
+                        <button
+                            type="button"
+                            className="Auth-Password-Toggle"
+                            onClick={() => setShowConfirmPassword((current) => !current)}
+                            aria-label={
+                                showConfirmPassword
+                                    ? "Hide confirmed password"
+                                    : "Show confirmed password"
+                            }
+                            aria-pressed={showConfirmPassword}
+                        >
+                            {showConfirmPassword ? <EyeOffIcon /> : <EyeIcon />}
+                        </button>
+                    </div>
+                </label>
 
-                <p className="Register-Redirect">
-                    Already have an account? <Link to="/login">Sign in</Link>
-                </p>
-            </div>
-        </div>
+                <button
+                    type="submit"
+                    className="Button Button--primary Auth-Submit"
+                    disabled={loading}
+                >
+                    {
+                        loading ? (
+                            <>
+                                <span className="Auth-Spinner" aria-hidden="true" />
+                                Creating account...
+                            </>
+                        ) : (
+                            "Create account"
+                        )
+                    }
+                </button>
+            </form>
+
+            <p className="Auth-Redirect">
+                Already have an account? <Link to="/login">Sign in</Link>
+            </p>
+
+            <p className="Auth-Secure">
+                <LockIcon />
+                Your details stay private
+            </p>
+        </AuthShell>
     )
 }
 

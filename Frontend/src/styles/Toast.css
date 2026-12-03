@@ -1,0 +1,142 @@
+.Toast-Viewport {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(20px, env(safe-area-inset-bottom));
+    z-index: 1500;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+
+    width: min(380px, calc(100vw - 32px));
+
+    pointer-events: none;
+}
+
+.Toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+
+    width: 100%;
+    padding: 13px 14px;
+
+    background: rgba(20, 23, 28, 0.96);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+
+    color: var(--text-secondary);
+
+    pointer-events: auto;
+
+    animation: Toast-In 0.28s var(--ease-out) both;
+}
+
+.Toast--success {
+    border-color: var(--success-border);
+}
+
+.Toast--error {
+    border-color: var(--danger-border);
+}
+
+.Toast-Icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+
+    width: 26px;
+    height: 26px;
+
+    background: var(--success-soft);
+    border-radius: 50%;
+
+    color: var(--success);
+}
+
+.Toast--error .Toast-Icon {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.Toast--info .Toast-Icon {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.Toast-Icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.Toast-Message {
+    flex: 1;
+    min-width: 0;
+    padding-top: 2px;
+
+    font-size: var(--text-sm);
+    line-height: 1.5;
+}
+
+.Toast-Close {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+
+    width: 26px;
+    height: 26px;
+
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-xs);
+
+    color: var(--text-dim);
+
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.Toast-Close:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+}
+
+.Toast-Close svg {
+    width: 14px;
+    height: 14px;
+}
+
+@keyframes Toast-In {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 560px) {
+    .Toast-Viewport {
+        left: 16px;
+        right: 16px;
+        bottom: max(16px, env(safe-area-inset-bottom));
+
+        width: auto;
+        align-items: stretch;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Toast {
+        animation: none;
+    }
+}

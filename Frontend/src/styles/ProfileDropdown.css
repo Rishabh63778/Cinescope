@@ -5,46 +5,42 @@
 .Profile-Trigger {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 0.45rem;
 
-    padding: 4px 9px 4px 4px;
+    min-height: 40px;
+    padding: 3px 0.55rem 3px 3px;
 
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
 
-    color: white;
+    color: var(--text);
     cursor: pointer;
 
     transition:
-        background 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
 }
 
 .Profile-Trigger:hover,
 .Profile-Trigger.Open {
     background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 60, 60, 0.55);
-    box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.12);
-}
-
-.Profile-Trigger:focus-visible {
-    outline: 2px solid #ff3c3c;
-    outline-offset: 3px;
+    border-color: var(--accent-border);
+    box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .Profile-Chevron {
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
 
-    color: #bdbdbd;
+    color: var(--text-dim);
 
-    transition: transform 0.2s ease, color 0.2s ease;
+    transition: transform var(--transition-fast), color var(--transition-fast);
 }
 
 .Profile-Trigger.Open .Profile-Chevron {
-    color: #ffffff;
+    color: var(--text);
     transform: rotate(180deg);
 }
 
@@ -52,18 +48,21 @@
     position: absolute;
     top: calc(100% + 12px);
     right: 0;
-    z-index: 60;
+    z-index: 200;
 
     width: min(320px, calc(100vw - 32px));
     padding: 10px;
 
-    background: #181818;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 14px;
+    background: rgba(20, 23, 28, 0.98);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
 
     box-shadow:
-        0 24px 55px rgba(0, 0, 0, 0.55),
-        0 0 0 1px rgba(0, 0, 0, 0.25);
+        var(--shadow-lg),
+        0 0 0 1px rgba(0, 0, 0, 0.24);
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
 
     opacity: 0;
     visibility: hidden;
@@ -73,9 +72,9 @@
     transform-origin: top right;
 
     transition:
-        opacity 0.18s ease,
-        transform 0.18s ease,
-        visibility 0.18s ease;
+        opacity 0.18s var(--ease-out),
+        transform 0.18s var(--ease-out),
+        visibility 0.18s;
 }
 
 .Profile-Menu.Open {
@@ -101,27 +100,30 @@
 }
 
 .Profile-Menu-Identity strong {
-    color: white;
-    font-size: 15px;
-    line-height: 1.3;
-    white-space: nowrap;
     overflow: hidden;
+
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.3;
     text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .Profile-Menu-Identity span {
-    color: #a9a9a9;
-    font-size: 13px;
-    line-height: 1.35;
-    white-space: nowrap;
     overflow: hidden;
+
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.35;
     text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .Profile-Menu-Divider {
     height: 1px;
     margin: 0 4px 8px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--border-subtle);
 }
 
 .Profile-Menu-Item {
@@ -130,64 +132,64 @@
     gap: 11px;
 
     width: 100%;
-    padding: 11px 12px;
+    padding: 10px 12px;
 
     background: transparent;
     border: none;
-    border-radius: 9px;
+    border-radius: var(--radius-sm);
 
-    color: #e4e4e4;
+    color: var(--text-secondary);
     text-decoration: none;
-    font-size: 14px;
-    font-weight: 500;
-    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
     text-align: left;
 
     cursor: pointer;
-    transition: background 0.18s ease, color 0.18s ease;
+    transition: background var(--transition-fast), color var(--transition-fast);
 }
 
 .Profile-Menu-Item:hover,
 .Profile-Menu-Item:focus-visible {
-    background: rgba(255, 255, 255, 0.08);
-    color: white;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text);
     outline: none;
 }
 
 .Profile-Menu-Icon {
-    width: 18px;
-    height: 18px;
     flex: 0 0 auto;
-    color: #bdbdbd;
+
+    width: 17px;
+    height: 17px;
+
+    color: var(--text-dim);
 }
 
 .Profile-Menu-Item:hover .Profile-Menu-Icon,
 .Profile-Menu-Item:focus-visible .Profile-Menu-Icon {
-    color: #ff6b6b;
+    color: var(--accent);
 }
 
 .Profile-Menu-Logout {
-    color: #ffb3b3;
+    color: #ffb3ba;
 }
 
 .Profile-Menu-Logout .Profile-Menu-Icon {
-    color: #ff8d8d;
+    color: var(--danger);
 }
 
 .Profile-Menu-Logout:hover,
 .Profile-Menu-Logout:focus-visible {
-    background: rgba(229, 9, 20, 0.14);
-    color: #ffd5d5;
+    background: var(--danger-soft);
+    color: #ffd2d7;
 }
 
 .Profile-Menu-Logout:hover .Profile-Menu-Icon,
 .Profile-Menu-Logout:focus-visible .Profile-Menu-Icon {
-    color: #ff6b6b;
+    color: var(--danger);
 }
 
 .Profile-Menu-Logout:disabled {
     opacity: 0.65;
-    cursor: wait;
 }
 
 @media (max-width: 600px) {

@@ -62,13 +62,14 @@ function MovieFilters({
         <form className="Movie-Filters" onSubmit={handleSubmit}>
             <div className="Movie-Filters-Header">
                 <div>
+                    <span className="Eyebrow">Refine</span>
                     <h2>Filter &amp; sort</h2>
-                    <p>Combine filters to narrow down the list.</p>
+                    <p>Combine a few details to find exactly what you’re in the mood for.</p>
                 </div>
 
                 {
                     activeFilterCount > 0 && (
-                        <span className="Movie-Filters-Count">
+                        <span className="Badge Badge--accent Movie-Filters-Count">
                             {activeFilterCount} active
                         </span>
                     )
@@ -81,6 +82,7 @@ function MovieFilters({
                         <label className="Filter-Field">
                             <span>Genre</span>
                             <select
+                                className="Select"
                                 value={draft.genre}
                                 onChange={updateField("genre")}
                                 disabled={disabled}
@@ -101,6 +103,7 @@ function MovieFilters({
                 <label className="Filter-Field">
                     <span>Release year</span>
                     <select
+                        className="Select"
                         value={draft.year}
                         onChange={updateField("year")}
                         disabled={disabled}
@@ -119,6 +122,7 @@ function MovieFilters({
                 <label className="Filter-Field">
                     <span>Minimum rating</span>
                     <select
+                        className="Select"
                         value={draft.minRating}
                         onChange={updateField("minRating")}
                         disabled={disabled}
@@ -137,6 +141,7 @@ function MovieFilters({
                 <label className="Filter-Field">
                     <span>Language</span>
                     <select
+                        className="Select"
                         value={draft.language}
                         onChange={updateField("language")}
                         disabled={disabled}
@@ -155,6 +160,7 @@ function MovieFilters({
                 <label className="Filter-Field">
                     <span>Sort by</span>
                     <select
+                        className="Select"
                         value={draft.sortBy}
                         onChange={updateField("sortBy")}
                         disabled={disabled}
@@ -177,7 +183,7 @@ function MovieFilters({
             <div className="Movie-Filters-Actions">
                 <button
                     type="submit"
-                    className="Filter-Apply"
+                    className="Button Button--primary Filter-Apply"
                     disabled={disabled}
                 >
                     Apply filters
@@ -185,7 +191,7 @@ function MovieFilters({
 
                 <button
                     type="button"
-                    className="Filter-Reset"
+                    className="Button Button--ghost Filter-Reset"
                     onClick={handleReset}
                     disabled={disabled}
                 >

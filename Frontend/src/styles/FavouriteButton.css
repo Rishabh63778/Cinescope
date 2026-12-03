@@ -1,0 +1,119 @@
+.Favourite-Button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+
+    min-height: 44px;
+    padding: 0.66rem 1.15rem;
+
+    background: rgba(13, 15, 18, 0.62);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+
+    color: var(--text);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+.Favourite-Button:hover:not(:disabled) {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    transform: translateY(-1px);
+}
+
+.Favourite-Button.is-active {
+    background: var(--rose-soft);
+    border-color: rgba(255, 113, 134, 0.42);
+    color: #ffc0c9;
+}
+
+.Favourite-Button.is-active:hover:not(:disabled) {
+    background: rgba(255, 113, 134, 0.2);
+    border-color: rgba(255, 113, 134, 0.6);
+}
+
+.Favourite-Button:disabled {
+    opacity: 0.72;
+}
+
+.Favourite-Button-Icon {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+}
+
+.Favourite-Button.is-active .Favourite-Button-Icon {
+    color: var(--rose);
+}
+
+.Favourite-Button--icon {
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+
+    border-radius: 50%;
+
+    background: rgba(6, 7, 9, 0.62);
+    border-color: rgba(255, 255, 255, 0.18);
+
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+.Favourite-Button--icon .Favourite-Button-Icon {
+    width: 19px;
+    height: 19px;
+}
+
+.Favourite-Button--icon.is-active {
+    background: rgba(51, 16, 22, 0.82);
+    border-color: rgba(255, 113, 134, 0.6);
+}
+
+.Favourite-Button--hero {
+    min-height: 48px;
+    padding: 0.78rem 1.35rem;
+}
+
+.Favourite-Button-Spinner {
+    width: 14px;
+    height: 14px;
+
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    border-top-color: currentColor;
+    border-radius: 50%;
+
+    animation: favouriteSpin 0.7s linear infinite;
+}
+
+@keyframes favouriteSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.Favourite-Button--icon .Favourite-Button-Spinner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-width: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Favourite-Button-Spinner {
+        animation: none;
+    }
+}

@@ -1,0 +1,510 @@
+/* Search — global catalogue search */
+
+.Search-Page {
+    min-height: 100vh;
+    background: var(--bg);
+}
+
+.Search-Header {
+    position: relative;
+    overflow: hidden;
+
+    padding-block: clamp(2.75rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem);
+
+    background:
+        radial-gradient(circle at 82% 10%, rgba(232, 178, 92, 0.13), transparent 32%),
+        radial-gradient(circle at 6% 95%, rgba(255, 113, 134, 0.05), transparent 30%),
+        linear-gradient(180deg, var(--surface-1), var(--bg));
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.Search-Header::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-image:
+        linear-gradient(90deg, transparent 49.8%, rgba(255, 255, 255, 0.025) 50%, transparent 50.2%),
+        linear-gradient(0deg, transparent 49.8%, rgba(255, 255, 255, 0.02) 50%, transparent 50.2%);
+
+    background-size: 110px 110px;
+    mask-image: radial-gradient(circle at 78% 20%, black, transparent 62%);
+    pointer-events: none;
+}
+
+.Search-Header-Inner {
+    position: relative;
+    z-index: 1;
+}
+
+.Search-Title {
+    max-width: 18ch;
+    margin-top: var(--space-3);
+
+    font-size: var(--text-3xl);
+    letter-spacing: -0.05em;
+}
+
+.Search-Intro {
+    max-width: 62ch;
+    margin-top: var(--space-3);
+
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.7;
+}
+
+.Search-Form {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    width: min(100%, 760px);
+    margin-top: var(--space-7);
+    padding: 0.4rem 0.4rem 0.4rem 3rem;
+
+    background: rgba(17, 20, 25, 0.86);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.Search-Form:focus-within {
+    border-color: var(--accent-border);
+    box-shadow:
+        0 0 0 3px var(--accent-soft),
+        var(--shadow-md);
+}
+
+.Search-Form-Icon {
+    position: absolute;
+    left: 1.15rem;
+
+    width: 18px;
+    height: 18px;
+
+    color: var(--text-dim);
+    pointer-events: none;
+}
+
+.Search-Form:focus-within .Search-Form-Icon {
+    color: var(--accent);
+}
+
+.Search-Form input {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+
+    background: transparent;
+    border: none;
+    outline: none;
+
+    color: var(--text);
+    font-size: var(--text-sm);
+}
+
+.Search-Form input::placeholder {
+    color: var(--text-dim);
+}
+
+.Search-Form input::-webkit-search-cancel-button,
+.Search-Form input::-webkit-search-decoration {
+    display: none;
+}
+
+.Search-Form-Clear {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+
+    width: 34px;
+    height: 34px;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+
+    color: var(--text-dim);
+
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.Search-Form-Clear:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+}
+
+.Search-Form-Clear svg {
+    width: 14px;
+    height: 14px;
+}
+
+.Search-Form-Submit {
+    min-height: 46px;
+    flex: 0 0 auto;
+}
+
+.Search-Hint {
+    margin-top: 0.65rem;
+    padding-left: 0.35rem;
+
+    color: var(--text-dim);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+}
+
+/* Body */
+
+.Search-Body {
+    min-height: 50vh;
+    padding-block: clamp(2rem, 4vw, 3.25rem) clamp(3rem, 6vw, 5rem);
+}
+
+.Search-Prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: clamp(2.5rem, 6vw, 4.5rem) var(--space-6);
+
+    background:
+        radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 42%),
+        var(--surface-1);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-xl);
+
+    text-align: center;
+}
+
+.Search-Prompt-Icon {
+    display: grid;
+    place-items: center;
+
+    width: 58px;
+    height: 58px;
+    margin-bottom: var(--space-4);
+
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: 50%;
+
+    color: var(--accent);
+}
+
+.Search-Prompt-Icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.Search-Prompt h2 {
+    font-size: var(--text-xl);
+}
+
+.Search-Prompt p {
+    max-width: 56ch;
+    margin-top: var(--space-2);
+
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.7;
+}
+
+.Search-Prompt-Actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+
+    margin-top: var(--space-5);
+}
+
+.Search-Status {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+
+    margin-bottom: var(--space-5);
+
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+}
+
+.Search-Status svg {
+    width: 16px;
+    height: 16px;
+    color: var(--accent);
+}
+
+.Search-Results-Header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+
+    margin-bottom: var(--space-5);
+}
+
+.Search-Results-Header h2 {
+    font-size: var(--text-xl);
+    letter-spacing: -0.03em;
+}
+
+.Search-Results-Header h2 span {
+    color: var(--accent);
+}
+
+.Search-Results-Header p {
+    margin-top: 0.3rem;
+
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+}
+
+.Search-Results-Header .Badge {
+    margin-top: 0.25rem;
+}
+
+/* Tabs */
+
+.Search-Tabs {
+    display: flex;
+    gap: 0.4rem;
+
+    margin-bottom: var(--space-6);
+
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.Search-Tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.Search-Tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    flex: 0 0 auto;
+
+    min-height: 38px;
+    padding: 0.35rem 0.85rem;
+
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    font-weight: 650;
+
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.Search-Tab > span {
+    min-width: 20px;
+    padding: 0.08rem 0.35rem;
+
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-pill);
+
+    color: var(--text-dim);
+    font-size: 0.62rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.Search-Tab:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+}
+
+.Search-Tab.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.Search-Tab.is-active > span {
+    background: rgba(27, 20, 8, 0.18);
+    color: var(--accent-contrast);
+}
+
+/* Groups */
+
+.Search-Groups {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2rem, 4vw, 3rem);
+}
+
+.Search-Group-Header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+
+    margin-bottom: var(--space-4);
+}
+
+.Search-Group-Header h3 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+
+    font-size: var(--text-lg);
+    letter-spacing: -0.02em;
+}
+
+.Search-Group-Header h3 svg {
+    width: 17px;
+    height: 17px;
+    color: var(--accent);
+}
+
+.Search-Group-Header > span {
+    color: var(--text-dim);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+}
+
+.Search-Tab-Empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+
+    padding: var(--space-6);
+
+    background: var(--surface-1);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md);
+}
+
+.Search-Tab-Empty p {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+}
+
+/* Skeleton */
+
+.Search-Skeleton-Grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(184px, 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.Search-Skeleton-Card {
+    overflow: hidden;
+}
+
+.Search-Skeleton-Poster {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--radius-md);
+}
+
+.Search-Skeleton-Info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.7rem 0.2rem 0;
+}
+
+.Search-Skeleton-Line {
+    width: 100%;
+    height: 11px;
+    border-radius: 4px;
+}
+
+.Search-Skeleton-Line--Short {
+    width: 54%;
+}
+
+@media (max-width: 700px) {
+    .Search-Form {
+        flex-wrap: wrap;
+        padding: 0.4rem 0.4rem 0.4rem 2.8rem;
+        border-radius: var(--radius-lg);
+    }
+
+    .Search-Form-Icon {
+        left: 1rem;
+        top: 1.25rem;
+    }
+
+    .Search-Form input {
+        flex-basis: calc(100% - 40px);
+    }
+
+    .Search-Form-Submit {
+        width: 100%;
+        margin-top: 0.25rem;
+    }
+
+    .Search-Form-Clear {
+        position: absolute;
+        top: 0.7rem;
+        right: 0.7rem;
+    }
+
+    .Search-Results-Header {
+        flex-direction: column;
+        gap: var(--space-2);
+    }
+
+    .Search-Results-Header .Badge {
+        margin-top: 0;
+    }
+
+    .Search-Skeleton-Grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .Search-Skeleton-Grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.9rem;
+    }
+
+    .Search-Prompt {
+        padding: 2.25rem 1.15rem;
+        border-radius: var(--radius-lg);
+    }
+
+    .Search-Prompt-Actions .Button {
+        width: 100%;
+    }
+
+    .Search-Group-Header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .Search-Form {
+        padding-left: 2.6rem;
+    }
+
+    .Search-Tab {
+        padding-inline: 0.7rem;
+    }
+}

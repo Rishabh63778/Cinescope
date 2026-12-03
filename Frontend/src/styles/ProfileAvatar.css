@@ -6,13 +6,13 @@
 
     overflow: hidden;
 
-    background: linear-gradient(135deg, #e50914, #7a0b12);
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 50%;
 
-    color: white;
-    font-weight: 700;
-    letter-spacing: 0.5px;
+    color: var(--accent-contrast);
+    font-weight: 800;
+    letter-spacing: 0.02em;
     user-select: none;
 }
 
@@ -24,22 +24,22 @@
 }
 
 .Profile-Avatar--navbar {
-    width: 36px;
-    height: 36px;
-    font-size: 13px;
+    width: 34px;
+    height: 34px;
+    font-size: 0.72rem;
 }
 
 .Profile-Avatar--menu {
     width: 48px;
     height: 48px;
-    font-size: 17px;
+    font-size: 1rem;
 }
 
 .Profile-Avatar--large {
     width: 112px;
     height: 112px;
 
-    font-size: 38px;
+    font-size: 2.2rem;
 
     border-width: 3px;
     border-color: rgba(255, 255, 255, 0.24);
@@ -51,6 +51,6 @@
     .Profile-Avatar--large {
         width: 88px;
         height: 88px;
-        font-size: 30px;
+        font-size: 1.75rem;
     }
 }

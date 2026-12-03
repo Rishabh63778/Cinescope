@@ -1,5 +1,4 @@
 import { Routes, Route } from "react-router-dom"
-import Auth from "./pages/Auth.jsx"
 import Register from "./pages/Register.jsx"
 import Login from "./pages/Login.jsx"
 import Home from "./pages/Home.jsx"
@@ -9,6 +8,7 @@ import GenreHub from "./pages/GenreHub.jsx"
 import Person from "./pages/Person.jsx"
 import Favourites from "./pages/Favourites.jsx"
 import Profile from "./pages/Profile.jsx"
+import Search from "./pages/Search.jsx"
 import ProtectedRoute from "./components/ProtectedRoute.jsx"
 
 
@@ -16,10 +16,11 @@ function App() {
   return (
     <>
       <Routes>
-        <Route path="/" element={<Auth />} />
+        <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />}></Route>
         <Route path="/home" element={<Home />}></Route>
+        <Route path="/search" element={<Search />} />
         <Route path="/movies" element={<MovieListing />} />
         <Route path="/movies/genre/:genreId" element={<MovieListing />} />
         <Route path="/movies/:listKey" element={<MovieListing />} />

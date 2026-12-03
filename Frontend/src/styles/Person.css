@@ -1,241 +1,384 @@
+/* ============================================================
+   Person profile
+   ============================================================ */
+
 .Person-Page {
     min-height: 100vh;
+    overflow-x: clip;
 
     background:
-        radial-gradient(circle at 82% 0%, rgba(229, 9, 20, 0.14), transparent 32%),
-        radial-gradient(circle at 0% 90%, rgba(255, 60, 60, 0.05), transparent 30%),
-        #0f0f0f;
-
-    color: white;
+        radial-gradient(circle at 88% 0%, rgba(232, 178, 92, 0.055), transparent 28%),
+        radial-gradient(circle at 0% 55%, rgba(255, 113, 134, 0.025), transparent 25%),
+        var(--bg);
 }
 
 .Person-Main {
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 38px 24px 70px;
+    width: min(100% - (var(--gutter) * 2), var(--container-max));
+    margin-inline: auto;
+
+    padding-block: clamp(1.25rem, 3vw, 2.25rem) clamp(3rem, 6vw, 5rem);
 }
 
 .Person-Back {
-    display: inline-block;
-    margin-bottom: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
 
-    color: #cccccc;
-    text-decoration: none;
-    font-size: 15px;
-    transition: color 0.25s ease;
+    min-height: 36px;
+    margin-bottom: clamp(1.1rem, 2.4vw, 1.6rem);
+
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    font-weight: 650;
+
+    transition: color var(--transition-fast);
+}
+
+.Person-Back svg {
+    width: 15px;
+    height: 15px;
+    transition: transform var(--transition-fast);
 }
 
 .Person-Back:hover {
-    color: #ff3c3c;
+    color: var(--accent);
 }
 
-.Person-Hero {
-    display: flex;
-    align-items: flex-start;
-    gap: 42px;
+.Person-Back:hover svg {
+    transform: translateX(-2px);
+}
 
-    padding: 36px;
+/* ------------------------------------------------------------
+   Hero
+   ------------------------------------------------------------ */
+
+.Person-Hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    display: grid;
+    grid-template-columns: minmax(180px, 250px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.5rem, 3.2vw, 2.75rem);
+
+    padding: clamp(1.25rem, 3vw, 2.5rem);
 
     background:
-        linear-gradient(135deg, rgba(229, 9, 20, 0.14), transparent 56%),
-        rgba(23, 23, 23, 0.96);
+        radial-gradient(circle at 92% 0%, rgba(232, 178, 92, 0.11), transparent 34%),
+        radial-gradient(circle at 0% 100%, rgba(255, 113, 134, 0.04), transparent 34%),
+        linear-gradient(145deg, var(--surface-2), var(--surface-1) 55%, var(--bg-elevated));
 
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 20px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+}
 
-    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.42);
+.Person-Hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background-image:
+        linear-gradient(90deg, transparent 49.85%, rgba(255, 255, 255, 0.022) 50%, transparent 50.15%),
+        linear-gradient(0deg, transparent 49.85%, rgba(255, 255, 255, 0.018) 50%, transparent 50.15%);
+
+    background-size: 88px 88px;
+
+    mask-image: radial-gradient(circle at 86% 18%, black, transparent 58%);
+    -webkit-mask-image: radial-gradient(circle at 86% 18%, black, transparent 58%);
+
+    pointer-events: none;
 }
 
 .Person-Photo-Wrap {
-    flex: 0 0 290px;
+    position: relative;
+    z-index: 1;
+    min-width: 0;
 }
 
 .Person-Photo {
+    display: block;
+
     width: 100%;
     aspect-ratio: 2 / 3;
     object-fit: cover;
-    display: block;
 
-    border-radius: 16px;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-lg);
 }
 
 .Person-Photo-Fallback {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
 
-    background: linear-gradient(135deg, #303030, #171717);
-    color: #dddddd;
-    font-size: 64px;
-    font-weight: 700;
-    letter-spacing: 2px;
+    background:
+        radial-gradient(circle at 30% 15%, var(--accent-soft), transparent 48%),
+        linear-gradient(150deg, var(--surface-3), var(--surface-1));
+
+    color: var(--accent);
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: 0.04em;
 }
 
 .Person-Identity {
-    flex: 1;
+    position: relative;
+    z-index: 1;
+
     min-width: 0;
-    padding-top: 8px;
-}
-
-.Person-Eyebrow {
-    margin-bottom: 10px;
-
-    color: #ff8b8b;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
+    padding-block: clamp(0.15rem, 0.8vw, 0.6rem);
 }
 
 .Person-Identity h1 {
-    margin-bottom: 16px;
+    margin-top: 0.7rem;
 
-    font-size: clamp(2.2rem, 4.5vw, 3.7rem);
-    line-height: 1.05;
+    font-size: clamp(2.2rem, 4.6vw, 4.35rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.05em;
+
     overflow-wrap: anywhere;
 }
 
 .Person-Meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 20px;
+    gap: 0.5rem;
 
-    margin-bottom: 14px;
+    margin-top: clamp(1rem, 2vw, 1.35rem);
+}
 
-    color: #c9c9c9;
-    font-size: 15px;
-    line-height: 1.5;
+.Person-Meta-Item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    min-height: 32px;
+    padding: 0.35rem 0.7rem;
+
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.Person-Meta-Item svg {
+    flex: 0 0 auto;
+    width: 13px;
+    height: 13px;
+    color: var(--accent);
+    opacity: 0.9;
 }
 
 .Person-AlsoKnownAs {
-    margin-bottom: 18px;
+    margin-top: 0.9rem;
 
-    color: #9f9f9f;
-    font-size: 14px;
-    line-height: 1.55;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    line-height: 1.6;
 }
 
 .Person-KnownFor {
-    margin-bottom: 20px;
+    margin-top: clamp(1rem, 2vw, 1.35rem);
 }
 
 .Person-KnownFor-Label {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 0.55rem;
 
-    color: #8f8f8f;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1px;
+    color: var(--text-dim);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
 }
 
 .Person-KnownFor-List {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 0.4rem;
 }
 
 .Person-KnownFor-Chip {
-    padding: 7px 12px;
+    padding: 0.38rem 0.78rem;
 
     background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
 
-    color: #e6e6e6;
+    color: var(--text-secondary);
     font: inherit;
-    font-size: 12.5px;
-    line-height: 1.3;
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.4;
 
     cursor: pointer;
     transition:
-        background 0.25s ease,
-        border-color 0.25s ease,
-        color 0.25s ease;
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .Person-KnownFor-Chip:hover {
-    background: rgba(229, 9, 20, 0.16);
-    border-color: rgba(255, 60, 60, 0.6);
-    color: #ffffff;
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--text);
 }
 
 .Person-KnownFor-Chip--Static {
-    color: #bdbdbd;
+    color: var(--text-muted);
     cursor: default;
 }
 
 .Person-KnownFor-Chip--Static:hover {
     background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.12);
-    color: #bdbdbd;
+    border-color: var(--border);
+    color: var(--text-muted);
 }
 
 .Person-Links {
     display: flex;
     flex-wrap: wrap;
-    gap: 9px;
-    margin-top: 4px;
+    gap: 0.45rem;
+    margin-top: clamp(1rem, 2vw, 1.3rem);
 }
 
 .Person-Link {
-    padding: 8px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
 
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 8px;
+    min-height: 36px;
+    padding: 0.4rem 0.78rem;
 
-    color: #d7d7d7;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 600;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+
+    color: var(--text-muted);
+    font-size: 0.73rem;
+    font-weight: 700;
 
     transition:
-        background 0.25s ease,
-        border-color 0.25s ease,
-        color 0.25s ease;
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.Person-Link svg {
+    width: 12px;
+    height: 12px;
+    opacity: 0.7;
 }
 
 .Person-Link:hover {
-    background: rgba(229, 9, 20, 0.12);
-    border-color: rgba(255, 60, 60, 0.6);
-    color: #ffffff;
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--text);
 }
+
+.Person-Link:hover svg {
+    opacity: 1;
+}
+
+/* ------------------------------------------------------------
+   Content layout
+   ------------------------------------------------------------ */
 
 .Person-Content {
     display: grid;
-    gap: 28px;
-    margin-top: 30px;
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 350px);
+    align-items: start;
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+
+    margin-top: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.Person-Primary,
+.Person-Sidebar {
+    display: grid;
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+    min-width: 0;
+}
+
+.Person-Sidebar {
+    align-content: start;
 }
 
 .Person-Section {
-    padding: 28px 30px;
+    min-width: 0;
+    padding: clamp(1.15rem, 2.4vw, 1.9rem);
 
-    background: #161616;
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 16px;
+    background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.022), transparent 42%),
+        var(--surface-1);
+
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
 }
 
 .Person-Section h2 {
-    margin-bottom: 18px;
+    margin-bottom: 1.1rem;
 
-    font-size: 24px;
-    line-height: 1.2;
+    font-size: var(--text-xl);
+    font-weight: 750;
+    letter-spacing: -0.03em;
 }
 
-.Person-Bio-Text {
-    color: #c7c7c7;
-    font-size: 15.5px;
-    line-height: 1.75;
-    white-space: pre-line;
+.Person-Section-Header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
 
+    margin-bottom: 1.1rem;
+}
+
+.Person-Section-Header h2 {
+    margin-bottom: 0;
+}
+
+.Person-Section-Mark {
+    display: grid;
+    place-items: center;
+
+    width: 34px;
+    height: 34px;
+
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: 50%;
+
+    color: var(--accent);
+}
+
+.Person-Section-Mark svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* ------------------------------------------------------------
+   Biography
+   ------------------------------------------------------------ */
+
+.Person-Bio-Text {
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
+
+    color: var(--text-secondary);
+    font-size: 0.93rem;
+    line-height: 1.8;
+    white-space: pre-line;
 }
 
 .Person-Bio-Text--Expanded {
@@ -244,117 +387,138 @@
 }
 
 .Person-Bio-Toggle {
-    margin-top: 12px;
+    margin-top: 0.8rem;
     padding: 0;
 
     background: none;
     border: none;
 
-    color: #ff8b8b;
+    color: var(--accent);
     font: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 0.78rem;
+    font-weight: 750;
+
+    text-decoration: underline;
+    text-decoration-color: var(--accent-border);
+    text-underline-offset: 3px;
 
     cursor: pointer;
-    transition: color 0.25s ease;
+    transition: color var(--transition-fast);
 }
 
 .Person-Bio-Toggle:hover {
-    color: #ffffff;
+    color: var(--accent-strong);
 }
 
 .Person-Empty {
-    color: #9f9f9f;
-    font-size: 14.5px;
-    line-height: 1.65;
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    line-height: 1.7;
 }
+
+/* ------------------------------------------------------------
+   Personal details
+   ------------------------------------------------------------ */
 
 .Person-Details-Grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
 }
 
 .Person-Detail {
-    padding: 16px;
+    min-width: 0;
+    padding: 0.75rem 0.85rem;
 
-    background: rgba(255, 255, 255, 0.025);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
 }
 
 .Person-Detail span {
     display: block;
-    margin-bottom: 6px;
+    margin-bottom: 0.28rem;
 
-    color: #8f8f8f;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.8px;
+    color: var(--text-dim);
+    font-size: 0.63rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
     text-transform: uppercase;
 }
 
 .Person-Detail strong {
-    color: #f0f0f0;
-    font-size: 15px;
-    font-weight: 600;
+    display: block;
+
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 650;
     line-height: 1.45;
+
     overflow-wrap: anywhere;
 }
 
-.Person-Awards-Note {
-    margin-bottom: 16px;
+/* ------------------------------------------------------------
+   Awards
+   ------------------------------------------------------------ */
 
-    color: #8f8f8f;
-    font-size: 12.5px;
-    line-height: 1.6;
+.Person-Awards-Note {
+    margin-bottom: 0.85rem;
+
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    line-height: 1.65;
 }
 
 .Person-Awards-Note a {
-    color: #ff8b8b;
-    text-decoration: none;
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: var(--accent-border);
+    text-underline-offset: 2px;
 }
 
 .Person-Awards-Note a:hover {
-    color: #ffffff;
+    color: var(--accent-strong);
 }
 
 .Person-Awards-Groups {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
 }
 
 .Person-Awards-Group h3 {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 0.75rem;
 
-    margin-bottom: 10px;
+    margin-bottom: 0.55rem;
 
-    color: #f0f0f0;
-    font-size: 15px;
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 700;
     line-height: 1.3;
 }
 
-.Person-Awards-Group h3 span {
+.Person-Awards-Group h3 > span {
     min-width: 26px;
-    padding: 3px 8px;
+    padding: 0.16rem 0.5rem;
 
-    background: rgba(229, 9, 20, 0.14);
-    border: 1px solid rgba(229, 9, 20, 0.35);
-    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-pill);
 
-    color: #ffb3b3;
-    font-size: 11px;
+    color: var(--accent-strong);
+    font-size: 0.64rem;
+    font-weight: 800;
     text-align: center;
 }
 
 .Person-Awards-Group ul {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 0.4rem;
 
     margin: 0;
     padding: 0;
@@ -365,58 +529,66 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 14px;
+    gap: 0.7rem;
 
-    padding: 11px 13px;
+    padding: 0.6rem 0.7rem;
 
-    background: rgba(255, 255, 255, 0.025);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
 }
 
 .Person-Award-Name {
-    color: #dcdcdc;
-    font-size: 13.5px;
-    line-height: 1.45;
+    min-width: 0;
+
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .Person-Award-Year {
     flex: 0 0 auto;
 
-    color: #ff9b9b;
-    font-size: 12px;
-    font-weight: 600;
+    padding-top: 0.05rem;
+
+    color: var(--accent);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
 }
 
 .Person-Awards-Unavailable {
-    padding: 18px;
+    padding: 0.9rem 0.95rem;
 
     background: rgba(255, 255, 255, 0.02);
-    border: 1px dashed rgba(255, 255, 255, 0.12);
-    border-radius: 12px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
 
-    color: #b9b9b9;
-    font-size: 14px;
-    line-height: 1.65;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    line-height: 1.7;
 }
 
 .Person-Awards-Unavailable p + p {
-    margin-top: 10px;
+    margin-top: 0.55rem;
 }
 
 .Person-Awards-Unavailable .Person-Awards-Note {
     margin-bottom: 0;
+    font-size: 0.7rem;
 }
 
 .Person-Awards-Skeleton {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 0.6rem;
 }
 
 .Person-Awards-Skeleton-Line {
-    height: 46px;
-    border-radius: 10px;
+    height: 42px;
+    border-radius: var(--radius-sm);
 }
 
 .Person-Awards-Skeleton-Line--Short {
@@ -427,306 +599,416 @@
     width: 72%;
 }
 
-.Person-Filmography-Header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-
-    margin-bottom: 18px;
-}
-
-.Person-Filmography-Header h2 {
-    margin-bottom: 0;
-}
-
-.Person-Filmography-Header > span {
-    color: #8f8f8f;
-    font-size: 13px;
-    white-space: nowrap;
-}
+/* ------------------------------------------------------------
+   Filmography
+   ------------------------------------------------------------ */
 
 .Person-Filmography-Tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 0.42rem;
 
-    margin-bottom: 22px;
-    padding-bottom: 18px;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
 
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .Person-Filmography-Tab {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 0.42rem;
 
-    padding: 9px 14px;
+    padding: 0.42rem 0.78rem;
 
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
 
-    color: #c9c9c9;
+    color: var(--text-muted);
     font: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 0.74rem;
+    font-weight: 650;
+    line-height: 1.4;
 
     cursor: pointer;
     transition:
-        background 0.25s ease,
-        border-color 0.25s ease,
-        color 0.25s ease;
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
-.Person-Filmography-Tab span {
-    color: #8f8f8f;
-    font-size: 11px;
+.Person-Filmography-Tab > span {
+    color: var(--text-dim);
+    font-size: 0.66rem;
+    font-weight: 800;
 }
 
 .Person-Filmography-Tab:hover {
-    border-color: rgba(255, 255, 255, 0.24);
-    color: #ffffff;
+    border-color: var(--border-strong);
+    color: var(--text);
 }
 
-.Person-Filmography-Tab--Active {
-    background: rgba(229, 9, 20, 0.16);
-    border-color: rgba(255, 60, 60, 0.55);
-    color: #ffffff;
+.Person-Filmography-Tab--Active,
+.Person-Filmography-Tab--Active:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent-strong);
 }
 
-.Person-Filmography-Tab--Active span {
-    color: #ffb3b3;
+.Person-Filmography-Tab--Active > span {
+    color: var(--accent);
+}
+
+.Person-Filmography-Panel {
+    min-width: 0;
 }
 
 .Filmography-Grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: clamp(0.8rem, 1.8vw, 1.1rem);
 }
 
-.Person-State {
-    min-height: 50vh;
-
+.Person-Filmography-More {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 14px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
 
-    padding: 40px 20px;
-    text-align: center;
+    margin-top: 1.35rem;
+    padding-top: 1.15rem;
+
+    border-top: 1px solid var(--border-subtle);
+}
+
+.Person-Filmography-Count {
+    margin: 0;
+
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.Person-Filmography-More-Button {
+    min-height: 40px;
+    padding-inline: 1.05rem;
+}
+
+.Person-Filmography-More-Button svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* ------------------------------------------------------------
+   Error state
+   ------------------------------------------------------------ */
+
+.Person-State {
+    min-height: clamp(360px, 50vh, 480px);
+    margin-top: clamp(0.5rem, 2vw, 1rem);
 }
 
 .Person-State h1 {
-    font-size: 34px;
-    line-height: 1.2;
+    font-size: var(--text-2xl);
 }
 
 .Person-State p {
-    color: #a9a9a9;
-    font-size: 15px;
+    color: var(--text-muted);
 }
 
-.Person-State-Button {
-    margin-top: 8px;
-    padding: 12px 22px;
+.Person-State-Actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
 
-    background: #e50914;
-    border: none;
-    border-radius: 8px;
-
-    color: white;
-    font: inherit;
-    font-weight: 600;
-
-    cursor: pointer;
-    transition: background 0.25s ease;
+    margin-top: var(--space-2);
 }
 
-.Person-State-Button:hover {
-    background: #c40812;
-}
+/* ------------------------------------------------------------
+   Skeleton
+   ------------------------------------------------------------ */
 
 .Person-Skeleton-Hero {
-    display: flex;
-    align-items: flex-start;
-    gap: 42px;
+    display: grid;
+    grid-template-columns: minmax(180px, 250px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.5rem, 3.2vw, 2.75rem);
 
-    padding: 36px;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
 
-    background: #171717;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 20px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
 }
 
 .Person-Skeleton-Photo {
-    flex: 0 0 290px;
+    width: 100%;
     aspect-ratio: 2 / 3;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
 }
 
 .Person-Skeleton-Identity {
-    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 0.8rem;
 
-    padding-top: 20px;
+    padding-top: clamp(0.4rem, 1.2vw, 1rem);
 }
 
 .Person-Skeleton-Line {
     width: 100%;
-    height: 16px;
-    border-radius: 6px;
+    height: 14px;
+    border-radius: 4px;
 }
 
 .Person-Skeleton-Line--Short {
-    width: 30%;
+    width: 28%;
+    height: 10px;
 }
 
 .Person-Skeleton-Line--Title {
-    width: 70%;
-    height: 54px;
+    width: 64%;
+    height: clamp(38px, 5vw, 58px);
+    border-radius: var(--radius-sm);
 }
 
 .Person-Skeleton-Line--Medium {
-    width: 55%;
+    width: 52%;
+}
+
+.Person-Skeleton-Chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.Person-Skeleton-Chip {
+    width: 128px;
+    height: 32px;
+    border-radius: var(--radius-pill);
+}
+
+.Person-Skeleton-Content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 350px);
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+
+    margin-top: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.Person-Skeleton-Column,
+.Person-Skeleton-Aside {
+    display: grid;
+    gap: clamp(1.25rem, 2.5vw, 2rem);
 }
 
 .Person-Skeleton-Section {
-    height: 160px;
-    margin-top: 28px;
-    border-radius: 16px;
+    height: 190px;
+    border-radius: var(--radius-lg);
 }
 
 .Person-Skeleton-Section--Tall {
-    height: 320px;
+    height: 360px;
 }
 
-.Person-Attribution {
-    margin-top: 32px;
-
-    color: #777777;
-    font-size: 12px;
-    line-height: 1.6;
+.Person-Skeleton-Section--Short {
+    height: 150px;
 }
 
-.Person-Attribution a {
-    color: #a9a9a9;
-    text-decoration: none;
-}
+/* ------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------ */
 
-.Person-Attribution a:hover {
-    color: #ff3c3c;
+@media (max-width: 1080px) {
+    .Person-Content,
+    .Person-Skeleton-Content {
+        grid-template-columns: minmax(0, 1fr) minmax(270px, 320px);
+    }
+
+    .Person-Hero,
+    .Person-Skeleton-Hero {
+        grid-template-columns: minmax(180px, 215px) minmax(0, 1fr);
+    }
 }
 
 @media (max-width: 900px) {
-    .Person-Main {
-        padding: 28px 18px 60px;
+    .Person-Content,
+    .Person-Skeleton-Content {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .Person-Hero {
-        flex-direction: column;
-        gap: 26px;
-        padding: 26px;
+    .Person-Sidebar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .Person-Skeleton-Aside {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .Person-Hero,
+    .Person-Skeleton-Hero {
+        grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .Person-Hero,
+    .Person-Skeleton-Hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
     }
 
     .Person-Photo-Wrap {
-        flex: none;
-        width: min(260px, 100%);
-    }
-
-    .Person-Identity h1 {
-        font-size: 2.4rem;
-    }
-
-    .Person-Section {
-        padding: 24px 22px;
-    }
-
-    .Person-Skeleton-Hero {
-        flex-direction: column;
-        padding: 26px;
+        width: min(210px, 68%);
     }
 
     .Person-Skeleton-Photo {
-        flex: none;
-        width: min(260px, 100%);
+        width: min(210px, 68%);
+    }
+
+    .Person-Sidebar,
+    .Person-Skeleton-Aside {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .Person-Details-Grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .Person-Identity h1 {
+        margin-top: 0.55rem;
+        font-size: clamp(2.15rem, 8.5vw, 3.1rem);
     }
 }
 
 @media (max-width: 600px) {
     .Person-Main {
-        padding: 22px 14px 50px;
+        padding-block: 0.85rem 2.5rem;
     }
 
-    .Person-Hero {
-        padding: 20px;
-        border-radius: 16px;
-    }
-
-    .Person-Photo-Wrap {
-        width: min(230px, 100%);
-    }
-
-    .Person-Identity h1 {
-        font-size: 2rem;
-    }
-
-    .Person-Meta {
-        flex-direction: column;
-        gap: 6px;
+    .Person-Hero,
+    .Person-Skeleton-Hero {
+        padding: 1rem;
+        border-radius: var(--radius-lg);
     }
 
     .Person-Section {
-        padding: 20px 16px;
+        padding: 1rem;
+        border-radius: var(--radius-md);
     }
 
     .Person-Section h2 {
-        font-size: 20px;
+        font-size: 1.22rem;
+    }
+
+    .Person-Meta {
+        gap: 0.4rem;
+        margin-top: 0.9rem;
+    }
+
+    .Person-Meta-Item {
+        min-height: 30px;
+        padding: 0.3rem 0.6rem;
+        font-size: 0.71rem;
+    }
+
+    .Person-Identity h1 {
+        font-size: clamp(2rem, 9.5vw, 2.65rem);
+    }
+
+    .Person-AlsoKnownAs {
+        font-size: 0.76rem;
+    }
+
+    .Person-KnownFor-Chip {
+        font-size: 0.7rem;
+    }
+
+    .Person-Link {
+        min-height: 34px;
+        font-size: 0.69rem;
+    }
+
+    .Person-Bio-Text {
+        font-size: 0.88rem;
+        line-height: 1.75;
+    }
+
+    .Filmography-Grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 0.7rem;
+    }
+
+    .Person-Filmography-More {
+        flex-direction: column;
+        align-items: stretch;
+
+        text-align: center;
+    }
+
+    .Person-Filmography-More-Button {
+        width: 100%;
+    }
+
+    .Person-Filmography-Tabs {
+        gap: 0.35rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.85rem;
+    }
+
+    .Person-Filmography-Tab {
+        padding: 0.38rem 0.65rem;
+        font-size: 0.7rem;
+    }
+
+    .Person-State-Actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .Person-State-Actions .Button {
+        width: 100%;
+    }
+
+    .Person-Skeleton-Chip {
+        width: 96px;
+    }
+
+    .Person-Skeleton-Section {
+        height: 160px;
+    }
+
+    .Person-Skeleton-Section--Tall {
+        height: 300px;
+    }
+}
+
+@media (max-width: 380px) {
+    .Person-Photo-Wrap,
+    .Person-Skeleton-Photo {
+        width: min(185px, 72%);
     }
 
     .Person-Details-Grid {
-        grid-template-columns: 1fr;
-    }
-
-    .Person-Awards-Groups {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .Person-Awards-Group li {
         flex-direction: column;
-        gap: 4px;
+        gap: 0.2rem;
     }
 
-    .Person-Filmography-Header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 6px;
+    .Person-Award-Year {
+        padding-top: 0;
     }
+}
 
-    .Person-Filmography-Tab {
-        padding: 8px 11px;
-        font-size: 12px;
-    }
-
-    .Filmography-Grid {
-        grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-        gap: 14px;
-    }
-
-    .Person-Skeleton-Hero {
-        padding: 20px;
-    }
-
-    .Person-Skeleton-Photo {
-        width: min(230px, 100%);
-    }
-
-    .Person-Skeleton-Line--Title {
-        width: 85%;
-        height: 40px;
+@media (prefers-reduced-motion: reduce) {
+    .Person-Back:hover svg {
+        transform: none;
     }
 }

@@ -1,44 +1,457 @@
-import { Link, NavLink } from "react-router-dom"
+import { useEffect, useRef, useState } from "react"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 import { useAuth } from "../context/useAuth.js"
+import { getDisplayName } from "../utils/user.js"
 import ProfileDropdown from "./ProfileDropdown.jsx"
+import ProfileAvatar from "./ProfileAvatar.jsx"
+import {
+    CloseIcon,
+    HeartIcon,
+    LogoutIcon,
+    MenuIcon,
+    SearchIcon,
+    UserIcon
+} from "./Icons.jsx"
 import "../styles/Navbar.css"
+
+const isListRoute = (pathname, keys) => (
+    keys.some((key) => pathname === `/movies/${key}`)
+)
+
+const NAV_ITEMS = [
+    {
+        label: "Home",
+        to: "/home",
+        isActive: (pathname) => pathname === "/home" || pathname === "/"
+    },
+    {
+        label: "Movies",
+        to: "/movies",
+        isActive: (pathname) => (
+            pathname === "/movies"
+            || isListRoute(pathname, ["popular", "now-playing", "upcoming", "trending"])
+        )
+    },
+    {
+        label: "Top Rated",
+        to: "/movies/top-rated",
+        isActive: (pathname) => pathname === "/movies/top-rated"
+    },
+    {
+        label: "Genres",
+        to: "/genres",
+        isActive: (pathname) => (
+            pathname === "/genres" || pathname.startsWith("/movies/genre/")
+        )
+    },
+    {
+        label: "Favourites",
+        to: "/favourites",
+        isActive: (pathname) => pathname === "/favourites"
+    }
+]
+
+function NavbarSearch({ initialValue = "" }) {
+    const [value, setValue] = useState(initialValue)
+    const inputRef = useRef(null)
+    const navigate = useNavigate()
+
+    const handleSubmit = (event) => {
+        event.preventDefault()
+
+        const query = value.trim()
+
+        if (!query) {
+            navigate("/search")
+            return
+        }
+
+        navigate(`/search?q=${encodeURIComponent(query)}`)
+    }
+
+    return (
+        <form
+            className="Navbar-Search"
+            role="search"
+            onSubmit={handleSubmit}
+        >
+            <label className="Sr-Only" htmlFor="global-search">
+                Search movies, TV shows and people
+            </label>
+
+            <SearchIcon className="Navbar-Search-Icon" />
+
+            <input
+                id="global-search"
+                ref={inputRef}
+                type="search"
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
+                placeholder="Search movies, TV, people"
+                autoComplete="off"
+                spellCheck="false"
+            />
+
+            {
+                value && (
+                    <button
+                        type="button"
+                        className="Navbar-Search-Clear"
+                        onClick={() => {
+                            setValue("")
+                            inputRef.current?.focus()
+                        }}
+                        aria-label="Clear search"
+                    >
+                        <CloseIcon />
+                    </button>
+                )
+            }
+        </form>
+    )
+}
+
+function MobileNavigation() {
+    const { user, loading, logout } = useAuth()
+    const navigate = useNavigate()
+    const location = useLocation()
+
+    const [menuOpen, setMenuOpen] = useState(false)
+    const [loggingOut, setLoggingOut] = useState(false)
+
+    const panelRef = useRef(null)
+    const menuButtonRef = useRef(null)
+
+    const displayName = user ? getDisplayName(user) : ""
+    const email = user?.email || ""
+
+    useEffect(() => {
+        if (!menuOpen) return undefined
+
+        const previousOverflow = document.body.style.overflow
+        document.body.style.overflow = "hidden"
+
+        const focusables = () => (
+            panelRef.current
+                ? Array.from(
+                    panelRef.current.querySelectorAll(
+                        'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                    )
+                )
+                : []
+        )
+
+        const timer = window.setTimeout(() => {
+            focusables()[0]?.focus()
+        }, 30)
+
+        const handleKeyDown = (event) => {
+            if (event.key === "Escape") {
+                setMenuOpen(false)
+                menuButtonRef.current?.focus()
+                return
+            }
+
+            if (event.key !== "Tab") return
+
+            const items = focusables()
+
+            if (items.length === 0) return
+
+            const first = items[0]
+            const last = items[items.length - 1]
+
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault()
+                last.focus()
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault()
+                first.focus()
+            }
+        }
+
+        document.addEventListener("keydown", handleKeyDown)
+
+        return () => {
+            window.clearTimeout(timer)
+            document.removeEventListener("keydown", handleKeyDown)
+            document.body.style.overflow = previousOverflow
+        }
+    }, [menuOpen])
+
+    const closeMenu = () => {
+        setMenuOpen(false)
+        menuButtonRef.current?.focus()
+    }
+
+    const handleMobileLogout = async () => {
+        if (loggingOut) return
+
+        setLoggingOut(true)
+
+        try {
+            await logout()
+        } catch {
+            // Local auth state is cleared by the context even if the request fails.
+        } finally {
+            setLoggingOut(false)
+            closeMenu()
+            navigate("/login", { replace: true })
+        }
+    }
+
+    return (
+        <>
+            <button
+                ref={menuButtonRef}
+                type="button"
+                className="Navbar-Icon-Button Navbar-Menu-Button"
+                onClick={() => setMenuOpen(true)}
+                aria-label="Open navigation menu"
+                aria-expanded={menuOpen}
+                aria-controls="mobile-navigation"
+            >
+                <MenuIcon />
+            </button>
+
+            {
+                menuOpen && (
+                    <div className="Nav-Mobile">
+                        <button
+                            type="button"
+                            className="Nav-Mobile-Backdrop"
+                            onClick={closeMenu}
+                            aria-label="Close navigation menu"
+                            tabIndex={-1}
+                        />
+
+                        <div
+                            id="mobile-navigation"
+                            ref={panelRef}
+                            className="Nav-Mobile-Panel"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label="Site navigation"
+                        >
+                            <div className="Nav-Mobile-Header">
+                                <Link
+                                    to="/home"
+                                    className="Brand"
+                                    onClick={closeMenu}
+                                    aria-label="CineScope home"
+                                >
+                                    <span className="Brand-Mark" aria-hidden="true" />
+                                    <span className="Brand-Text">
+                                        CineScope<span className="Brand-Dot">.</span>
+                                    </span>
+                                </Link>
+
+                                <button
+                                    type="button"
+                                    className="Navbar-Icon-Button"
+                                    onClick={closeMenu}
+                                    aria-label="Close navigation menu"
+                                >
+                                    <CloseIcon />
+                                </button>
+                            </div>
+
+                            <nav className="Nav-Mobile-Links" aria-label="Mobile navigation">
+                                {
+                                    NAV_ITEMS.map((item) => {
+                                        const active = item.isActive(location.pathname)
+
+                                        return (
+                                            <Link
+                                                key={item.to}
+                                                to={item.to}
+                                                onClick={closeMenu}
+                                                className={`Nav-Mobile-Link${active ? " is-active" : ""}`}
+                                                aria-current={active ? "page" : undefined}
+                                            >
+                                                {item.label}
+                                            </Link>
+                                        )
+                                    })
+                                }
+
+                                <Link
+                                    to="/search"
+                                    onClick={closeMenu}
+                                    className={`Nav-Mobile-Link${location.pathname === "/search" ? " is-active" : ""}`}
+                                    aria-current={location.pathname === "/search" ? "page" : undefined}
+                                >
+                                    Search
+                                </Link>
+                            </nav>
+
+                            <div className="Nav-Mobile-Auth">
+                                {
+                                    loading ? (
+                                        <div className="Nav-Mobile-Auth-Skeleton" aria-label="Loading profile">
+                                            <span className="Skeleton-Block" />
+                                        </div>
+                                    ) : user ? (
+                                        <>
+                                            <div className="Nav-Mobile-User">
+                                                <ProfileAvatar user={user} size="menu" />
+
+                                                <div className="Nav-Mobile-User-Text">
+                                                    <strong title={displayName}>{displayName}</strong>
+                                                    <span title={email}>{email}</span>
+                                                </div>
+                                            </div>
+
+                                            <Link
+                                                to="/profile"
+                                                className="Nav-Mobile-Action"
+                                                onClick={closeMenu}
+                                            >
+                                                <UserIcon />
+                                                View profile
+                                            </Link>
+
+                                            <Link
+                                                to="/favourites"
+                                                className="Nav-Mobile-Action"
+                                                onClick={closeMenu}
+                                            >
+                                                <HeartIcon />
+                                                My favourites
+                                            </Link>
+
+                                            <button
+                                                type="button"
+                                                className="Nav-Mobile-Action Nav-Mobile-Action--danger"
+                                                onClick={handleMobileLogout}
+                                                disabled={loggingOut}
+                                            >
+                                                <LogoutIcon />
+                                                {loggingOut ? "Signing out…" : "Sign out"}
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Link
+                                                to="/login"
+                                                className="Button Button--primary Nav-Mobile-Auth-Button"
+                                                onClick={closeMenu}
+                                            >
+                                                Sign in
+                                            </Link>
+
+                                            <Link
+                                                to="/register"
+                                                className="Button Button--ghost Nav-Mobile-Auth-Button"
+                                                onClick={closeMenu}
+                                            >
+                                                Create account
+                                            </Link>
+                                        </>
+                                    )
+                                }
+                            </div>
+
+                            <p className="Nav-Mobile-Footer">
+                                Movie data powered by TMDB.
+                            </p>
+                        </div>
+                    </div>
+                )
+            }
+        </>
+    )
+}
 
 function Navbar() {
     const { user, loading } = useAuth()
+    const location = useLocation()
+
+    const [scrolled, setScrolled] = useState(false)
+
+    const searchQuery = location.pathname === "/search"
+        ? new URLSearchParams(location.search).get("q") || ""
+        : ""
+
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 8)
+
+        onScroll()
+        window.addEventListener("scroll", onScroll, { passive: true })
+
+        return () => window.removeEventListener("scroll", onScroll)
+    }, [])
 
     return (
-        <header className="Top-Bar">
-            <Link to="/home" className="Brand">
-                CineScope
-            </Link>
+        <>
+            <a className="Skip-Link" href="#main-content">
+                Skip to content
+            </a>
 
-            <div className="Top-Bar-Right">
-                <nav className="Top-Bar-Links" aria-label="Main navigation">
-                    <NavLink to="/movies" end className="Nav-Hide-Small">
-                        Movies
-                    </NavLink>
-                    <NavLink to="/movies/top-rated">Top Rated</NavLink>
-                    <NavLink to="/favourites">Favourites</NavLink>
-                </nav>
+            <header className={`Navbar${scrolled ? " is-scrolled" : ""}`}>
+                <div className="Navbar-Inner">
+                    <Link to="/home" className="Brand" aria-label="CineScope home">
+                        <span className="Brand-Mark" aria-hidden="true" />
+                        <span className="Brand-Text">
+                            CineScope<span className="Brand-Dot">.</span>
+                        </span>
+                    </Link>
 
-                <div className="Top-Bar-Actions">
-                    {
-                        loading ? (
-                            <span
-                                className="Profile-Trigger-Skeleton"
-                                aria-label="Loading profile"
-                            />
-                        ) : user ? (
-                            <ProfileDropdown />
-                        ) : (
-                            <Link to="/login" className="Top-Bar-Login">
-                                Login
-                            </Link>
-                        )
-                    }
+                    <nav className="Navbar-Links" aria-label="Main navigation">
+                        {
+                            NAV_ITEMS.map((item) => {
+                                const active = item.isActive(location.pathname)
+
+                                return (
+                                    <Link
+                                        key={item.to}
+                                        to={item.to}
+                                        className={`Navbar-Link${active ? " is-active" : ""}`}
+                                        aria-current={active ? "page" : undefined}
+                                    >
+                                        {item.label}
+                                    </Link>
+                                )
+                            })
+                        }
+                    </nav>
+
+                    <div className="Navbar-Actions">
+                        <NavbarSearch
+                            key={`search:${location.pathname}${location.search}`}
+                            initialValue={searchQuery}
+                        />
+
+                        <Link
+                            to="/search"
+                            className="Navbar-Icon-Button Navbar-Search-Mobile"
+                            aria-label="Search"
+                        >
+                            <SearchIcon />
+                        </Link>
+
+                        <div className="Navbar-Profile">
+                            {
+                                loading ? (
+                                    <span
+                                        className="Profile-Trigger-Skeleton"
+                                        aria-label="Loading profile"
+                                    />
+                                ) : user ? (
+                                    <ProfileDropdown />
+                                ) : (
+                                    <Link to="/login" className="Navbar-SignIn">
+                                        Sign in
+                                    </Link>
+                                )
+                            }
+                        </div>
+
+                        <MobileNavigation key={`mobile:${location.pathname}`} />
+                    </div>
                 </div>
-            </div>
-        </header>
+            </header>
+        </>
     )
 }
 

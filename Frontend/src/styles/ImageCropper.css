@@ -9,7 +9,7 @@
 
     padding: 24px;
 
-    background: rgba(5, 5, 5, 0.82);
+    background: rgba(3, 4, 6, 0.82);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
 
@@ -24,16 +24,16 @@
 
     padding: 26px;
 
-    background: linear-gradient(160deg, #232323, #141414);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
+    background: linear-gradient(160deg, var(--surface-3), var(--surface-1));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
 
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    box-shadow: var(--shadow-lg);
 
-    color: #ffffff;
+    color: var(--text);
     outline: none;
 
-    animation: Cropper-Pop-In 0.22s ease;
+    animation: Cropper-Pop-In 0.22s var(--ease-out);
 }
 
 .Cropper-Header {
@@ -48,13 +48,14 @@
 .Cropper-Header h2 {
     margin-bottom: 6px;
 
-    font-size: 21px;
+    font-size: 1.3rem;
     line-height: 1.25;
+    letter-spacing: -0.03em;
 }
 
 .Cropper-Header p {
-    color: #a8a8a8;
-    font-size: 13px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
     line-height: 1.55;
 }
 
@@ -64,28 +65,30 @@
     justify-content: center;
     flex: 0 0 auto;
 
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
 
     padding: 0;
 
     background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border);
     border-radius: 50%;
 
-    color: #cfcfcf;
+    color: var(--text-secondary);
     font-size: 22px;
     line-height: 1;
 
     cursor: pointer;
     transition:
-        background 0.2s ease,
-        color 0.2s ease;
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .Cropper-Close:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: var(--border-strong);
+    color: var(--text);
 }
 
 .Cropper-Close:disabled {
@@ -97,8 +100,8 @@
     padding: 10px;
 
     background: rgba(0, 0, 0, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 16px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
 }
 
 .Cropper-Viewport {
@@ -109,8 +112,8 @@
 
     overflow: hidden;
 
-    background: #080808;
-    border-radius: 10px;
+    background: var(--bg-deep);
+    border-radius: var(--radius-sm);
 
     cursor: grab;
     touch-action: none;
@@ -125,7 +128,7 @@
 }
 
 .Cropper-Viewport:focus-visible {
-    box-shadow: inset 0 0 0 2px rgba(255, 90, 90, 0.9);
+    box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 .Cropper-Image {
@@ -170,8 +173,8 @@
 
     transform: translate(-50%, -50%);
 
-    color: #9b9b9b;
-    font-size: 13.5px;
+    color: var(--text-muted);
+    font-size: 0.82rem;
     white-space: nowrap;
 }
 
@@ -195,23 +198,25 @@
     padding: 0;
 
     background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--border);
     border-radius: 50%;
 
-    color: #e6e6e6;
+    color: var(--text-secondary);
     font: inherit;
     font-size: 18px;
     line-height: 1;
 
     cursor: pointer;
     transition:
-        background 0.2s ease,
-        border-color 0.2s ease;
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .Cropper-Zoom-Button:hover:not(:disabled) {
-    background: rgba(229, 9, 20, 0.2);
-    border-color: rgba(229, 9, 20, 0.5);
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--text);
 }
 
 .Cropper-Zoom-Button:disabled {
@@ -244,8 +249,8 @@
     width: 16px;
     height: 16px;
 
-    background: #e50914;
-    border: 2px solid #ff8b8b;
+    background: var(--accent);
+    border: 2px solid var(--accent-strong);
     border-radius: 50%;
 
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
@@ -260,8 +265,8 @@
     width: 14px;
     height: 14px;
 
-    background: #e50914;
-    border: 2px solid #ff8b8b;
+    background: var(--accent);
+    border: 2px solid var(--accent-strong);
     border-radius: 50%;
 
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
@@ -270,7 +275,7 @@
 }
 
 .Cropper-Zoom-Range:focus-visible {
-    outline: 2px solid #ff5a5a;
+    outline: var(--focus-ring);
     outline-offset: 4px;
 }
 
@@ -280,23 +285,23 @@
     padding: 7px 12px;
 
     background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 999px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
 
-    color: #bdbdbd;
+    color: var(--text-muted);
     font: inherit;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 0.72rem;
+    font-weight: 650;
 
     cursor: pointer;
     transition:
-        border-color 0.2s ease,
-        color 0.2s ease;
+        border-color var(--transition-fast),
+        color var(--transition-fast);
 }
 
 .Cropper-Reset:hover:not(:disabled) {
-    border-color: rgba(255, 255, 255, 0.3);
-    color: #ffffff;
+    border-color: var(--border-strong);
+    color: var(--text);
 }
 
 .Cropper-Reset:disabled {
@@ -307,8 +312,8 @@
 .Cropper-Error {
     margin-top: 14px;
 
-    color: #ff9b9b;
-    font-size: 12.5px;
+    color: var(--danger);
+    font-size: 0.78rem;
     line-height: 1.5;
     text-align: center;
 }
@@ -321,24 +326,24 @@
     margin-top: 22px;
     padding-top: 18px;
 
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    border-top: 1px solid var(--border-subtle);
 }
 
 .Cropper-Button {
     padding: 10px 20px;
 
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
 
     font: inherit;
-    font-size: 13.5px;
+    font-size: 0.82rem;
     font-weight: 700;
 
     cursor: pointer;
     transition:
-        background 0.2s ease,
-        border-color 0.2s ease,
-        color 0.2s ease,
-        opacity 0.2s ease;
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast),
+        opacity var(--transition-fast);
 }
 
 .Cropper-Button:disabled {
@@ -348,34 +353,35 @@
 
 .Cropper-Button--ghost {
     background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid var(--border);
 
-    color: #cfcfcf;
+    color: var(--text-secondary);
 }
 
 .Cropper-Button--ghost:hover:not(:disabled) {
-    border-color: rgba(255, 255, 255, 0.32);
-    color: #ffffff;
+    border-color: var(--border-strong);
+    color: var(--text);
 }
 
 .Cropper-Button--primary {
-    background: linear-gradient(135deg, #e50914, #b30710);
-    border: 1px solid rgba(255, 120, 120, 0.45);
+    background: var(--accent);
+    border: 1px solid var(--accent);
 
-    color: #ffffff;
+    color: var(--accent-contrast);
 
-    box-shadow: 0 8px 22px rgba(229, 9, 20, 0.28);
+    box-shadow: var(--shadow-accent);
 }
 
 .Cropper-Button--primary:hover:not(:disabled) {
-    background: linear-gradient(135deg, #ff1a25, #c90812);
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
 }
 
 .Cropper-Button:focus-visible,
 .Cropper-Zoom-Button:focus-visible,
 .Cropper-Close:focus-visible,
 .Cropper-Reset:focus-visible {
-    outline: 2px solid #ff5a5a;
+    outline: var(--focus-ring);
     outline-offset: 3px;
 }
 
@@ -411,11 +417,11 @@
 
         padding: 20px 16px;
 
-        border-radius: 16px;
+        border-radius: var(--radius-md);
     }
 
     .Cropper-Header h2 {
-        font-size: 18px;
+        font-size: 1.12rem;
     }
 
     .Cropper-Stage {
@@ -423,11 +429,18 @@
     }
 
     .Cropper-Footer {
-        flex-direction: column-reverse;
+        flex-direction: row;
+        gap: 8px;
+
+        margin-top: 16px;
+        padding-top: 14px;
     }
 
     .Cropper-Button {
-        width: 100%;
+        flex: 1 1 0;
+
+        width: auto;
+        padding-inline: 0.7rem;
     }
 }
 

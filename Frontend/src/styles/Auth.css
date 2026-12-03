@@ -1,141 +1,542 @@
-/* * {
-    margin: 0;
-    padding: 0;
-}
+/* ============================================================
+   Authentication — shared login and registration shell
+   ============================================================ */
 
 .Auth {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(480px, 0.95fr);
+
+    min-height: 100vh;
+
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* ------------------------------------------------------------
+   Showcase panel
+   ------------------------------------------------------------ */
+
+.Auth-Showcase {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(2rem, 5vw, 4rem);
+
+    padding: clamp(2rem, 4vw, 3.5rem);
+
+    border-right: 1px solid var(--border-subtle);
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(5, 6, 8, 0.95) 0%,
+            rgba(5, 6, 8, 0.86) 42%,
+            rgba(5, 6, 8, 0.5) 78%,
+            rgba(5, 6, 8, 0.62) 100%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(5, 6, 8, 0.45) 0%,
+            rgba(5, 6, 8, 0.24) 38%,
+            rgba(5, 6, 8, 0.95) 100%
+        ),
+        url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1974&auto=format&fit=crop");
+
+    background-size: cover;
+    background-position: center;
+}
+
+.Auth-Showcase::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background-image:
+        linear-gradient(90deg, transparent 49.85%, rgba(255, 255, 255, 0.026) 50%, transparent 50.15%),
+        linear-gradient(0deg, transparent 49.85%, rgba(255, 255, 255, 0.022) 50%, transparent 50.15%);
+
+    background-size: 96px 96px;
+
+    mask-image: radial-gradient(circle at 75% 30%, black, transparent 62%);
+    -webkit-mask-image: radial-gradient(circle at 75% 30%, black, transparent 62%);
+
+    pointer-events: none;
+}
+
+.Auth-Showcase::after {
+    content: "";
+    position: absolute;
+    right: -160px;
+    bottom: -200px;
+    z-index: -1;
+
+    width: 460px;
+    height: 460px;
+
+    background: radial-gradient(circle, rgba(232, 178, 92, 0.18), transparent 68%);
+
+    pointer-events: none;
+}
+
+.Auth-Brand {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
+
+    color: var(--text);
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+
+    transition: opacity var(--transition-fast);
+}
+
+.Auth-Brand span {
+    color: var(--accent);
+}
+
+.Auth-Brand:hover {
+    opacity: 0.82;
+}
+
+.Auth-Brand--mobile {
+    display: none;
+}
+
+.Auth-Showcase-Content {
+    position: relative;
+    z-index: 1;
+
+    max-width: 36rem;
+}
+
+.Auth-Showcase-Content .Eyebrow {
+    color: var(--accent-strong);
+}
+
+.Auth-Showcase h1 {
+    max-width: 14ch;
+    margin-top: clamp(1rem, 2vw, 1.4rem);
+
+    font-size: clamp(2.6rem, 4.6vw, 4.4rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.055em;
+
+    text-shadow: 0 2px 28px rgba(0, 0, 0, 0.45);
+}
+
+.Auth-Showcase-Text {
+    max-width: 42ch;
+    margin-top: clamp(1rem, 2vw, 1.35rem);
+
+    color: var(--text-secondary);
+    font-size: clamp(0.9rem, 1.1vw, 1rem);
+    line-height: 1.75;
+}
+
+.Auth-Features {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+
+    margin: clamp(1.5rem, 3vw, 2.1rem) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.Auth-Features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+    line-height: 1.5;
+}
+
+.Auth-Feature-Marker {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+
+    width: 22px;
+    height: 22px;
+    margin-top: 0.05rem;
+
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: 50%;
+
+    color: var(--accent);
+}
+
+.Auth-Feature-Marker svg {
+    width: 12px;
+    height: 12px;
+}
+
+.Auth-Showcase-Footer {
+    position: relative;
+    z-index: 1;
+
+    color: var(--text-dim);
+    font-size: 0.72rem;
+    letter-spacing: 0.01em;
+}
+
+/* ------------------------------------------------------------
+   Form panel
+   ------------------------------------------------------------ */
+
+.Auth-Panel {
+    display: flex;
     align-items: center;
-    height: 100vh;
+    justify-content: center;
+
+    padding: clamp(2rem, 4vw, 3.5rem);
+
+    background:
+        radial-gradient(circle at 100% 0%, rgba(232, 178, 92, 0.06), transparent 42%),
+        radial-gradient(circle at 0% 100%, rgba(255, 255, 255, 0.025), transparent 46%),
+        var(--bg);
 }
 
 .Auth-Box {
-    width: 40vw;
-    padding: 40px;
-    text-align: center;
-    border: 2px solid black;
-    border-radius: 15px;
+    width: 100%;
+    max-width: 430px;
+
+    animation: authFadeUp 0.5s var(--ease-out) both;
 }
 
-.Auth-Buttons {
-    margin: 10px;
+.Auth--register .Auth-Box {
+    max-width: 470px;
+}
+
+.Auth-Header {
+    margin-bottom: clamp(1.35rem, 3vw, 1.8rem);
+}
+
+.Auth-Header .Eyebrow {
+    margin-bottom: 0.55rem;
+}
+
+.Auth-Header h1 {
+    margin-top: 0.55rem;
+
+    font-size: clamp(1.8rem, 2.6vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+}
+
+.Auth-Header p {
+    margin-top: 0.6rem;
+
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    line-height: 1.7;
+}
+
+.Auth-Error,
+.Auth-Success {
+    margin-bottom: 1rem;
+    padding: 0.75rem 0.9rem;
+
+    border-radius: var(--radius-sm);
+
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+
+.Auth-Error {
+    background: var(--danger-soft);
+    border: 1px solid var(--danger-border);
+    color: #ffb3ba;
+}
+
+.Auth-Success {
+    background: var(--success-soft);
+    border: 1px solid var(--success-border);
+    color: var(--success);
+}
+
+.Auth-Form {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 1rem;
 }
 
-.login-button {
-    padding: 5px;
-    background-color: rgb(197, 197, 216);
-    font-size: 2em;
-    color: white;
-    border-radius: 20px;
+.Auth-Field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.Auth-Input {
+    position: relative;
+}
+
+.Auth-Input-Icon {
+    position: absolute;
+    top: 50%;
+    left: 0.95rem;
+    transform: translateY(-50%);
+
+    width: 17px;
+    height: 17px;
+
+    color: var(--text-dim);
+
+    pointer-events: none;
+
+    transition: color var(--transition-fast);
+}
+
+.Auth-Input input {
+    width: 100%;
+    min-height: 50px;
+    padding: 0.75rem 1rem 0.75rem 2.8rem;
+
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    line-height: 1.4;
+
+    outline: none;
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.Auth-Input input::placeholder {
+    color: var(--text-dim);
+}
+
+.Auth-Input input:hover {
+    border-color: var(--border-strong);
+}
+
+.Auth-Input input:focus {
+    background: var(--surface-3);
+    border-color: var(--accent-border);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.Auth-Input:focus-within .Auth-Input-Icon {
+    color: var(--accent);
+}
+
+.Auth-Input--password input {
+    padding-right: 3rem;
+}
+
+.Auth-Password-Toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.45rem;
+    transform: translateY(-50%);
+
+    display: grid;
+    place-items: center;
+
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    background: transparent;
     border: none;
-}
+    border-radius: var(--radius-xs);
 
-.login-button:hover {
+    color: var(--text-dim);
     cursor: pointer;
-    background-color: rgb(182, 182, 230);
+
+    transition:
+        background var(--transition-fast),
+        color var(--transition-fast);
 }
 
-.register-button {
-    padding: 5px;
-    background-color: rgb(197, 197, 216);
-    font-size: 2em;
-    border-radius: 20px;
-    border: none;
-    color: white;
+.Auth-Password-Toggle svg {
+    width: 18px;
+    height: 18px;
 }
 
-.register-button:hover {
-    cursor: pointer;
-    background-color: rgb(182, 182, 230);
-} */
- *{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:Arial, Helvetica, sans-serif;
+.Auth-Password-Toggle:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
 }
 
-.Auth{
-    height:100vh;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-
-    background:
-    linear-gradient(
-        rgba(0,0,0,0.75),
-        rgba(0,0,0,0.75)
-    ),
-    url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1974&auto=format&fit=crop");
-
-    background-size:cover;
-    background-position:center;
+.Auth-Submit {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 0.35rem;
 }
 
-.Auth-Box{
-    width:420px;
-    padding:45px 40px;
-    background:rgba(20,20,20,0.92);
+.Auth-Spinner {
+    width: 16px;
+    height: 16px;
 
-    border-radius:14px;
-    text-align:center;
+    border: 2px solid rgba(27, 20, 8, 0.3);
+    border-top-color: var(--accent-contrast);
+    border-radius: 50%;
 
-    backdrop-filter:blur(8px);
-
-    border:1px solid rgba(255,255,255,0.08);
-
-    box-shadow:0 0 30px rgba(0,0,0,0.5);
+    animation: authSpin 0.7s linear infinite;
 }
 
-.Auth-Box h1{
-    color:white;
-    font-size:38px;
-    margin-bottom:35px;
-    font-weight:700;
-    letter-spacing:1px;
+.Auth-Redirect {
+    margin-top: 1.35rem;
+
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    line-height: 1.6;
+    text-align: center;
 }
 
-.Auth-Buttons{
-    display:flex;
-    flex-direction:column;
-    gap:18px;
+.Auth-Redirect a {
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--accent-border);
+    text-underline-offset: 3px;
 }
 
-.Auth-Buttons a{
-    text-decoration:none;
+.Auth-Redirect a:hover {
+    color: var(--accent-strong);
 }
 
-.Auth-Buttons button{
-    width:100%;
-    padding:14px;
-    border:none;
-    border-radius:8px;
-    font-size:16px;
-    font-weight:600;
-    cursor:pointer;
-    transition:0.3s ease;
+.Auth-Secure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+
+    margin-top: 1.35rem;
+    padding-top: 1.05rem;
+
+    border-top: 1px solid var(--border-subtle);
+
+    color: var(--text-dim);
+    font-size: 0.71rem;
+    letter-spacing: 0.02em;
 }
 
-.login-button{
-    background:#e50914;
-    color:white;
+.Auth-Secure svg {
+    width: 13px;
+    height: 13px;
 }
 
-.login-button:hover{
-    background:#c40812;
-    transform:translateY(-2px);
+/* ------------------------------------------------------------
+   Animation
+   ------------------------------------------------------------ */
+
+@keyframes authFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.register-button{
-    background:white;
-    color:black;
+@keyframes authSpin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
-.register-button:hover{
-    background:#dcdcdc;
-    transform:translateY(-2px);
+/* ------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------ */
+
+@media (max-width: 1080px) {
+    .Auth {
+        grid-template-columns: minmax(0, 1fr) minmax(440px, 0.9fr);
+    }
+
+    .Auth-Showcase {
+        padding: 2.5rem;
+    }
+
+    .Auth-Panel {
+        padding: 2.5rem;
+    }
+}
+
+@media (max-width: 960px) {
+    .Auth {
+        display: block;
+
+        background:
+            radial-gradient(circle at 100% 0%, rgba(232, 178, 92, 0.08), transparent 36%),
+            radial-gradient(circle at 0% 100%, rgba(255, 113, 134, 0.035), transparent 40%),
+            var(--bg);
+    }
+
+    .Auth-Showcase {
+        display: none;
+    }
+
+    .Auth-Panel {
+        min-height: 100vh;
+        padding: clamp(2rem, 6vw, 3rem) var(--gutter);
+        background: transparent;
+    }
+
+    .Auth-Brand--mobile {
+        display: inline-flex;
+        margin-bottom: clamp(1.5rem, 4vw, 2.25rem);
+    }
+}
+
+@media (max-width: 520px) {
+    .Auth-Panel {
+        align-items: flex-start;
+        padding: 1.4rem var(--gutter) 2.5rem;
+    }
+
+    .Auth-Header h1 {
+        font-size: clamp(1.65rem, 7.2vw, 2rem);
+    }
+
+    .Auth-Header p {
+        font-size: 0.84rem;
+    }
+
+    .Auth-Input input {
+        min-height: 48px;
+        font-size: 0.87rem;
+    }
+
+    .Auth-Submit {
+        min-height: 48px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Auth-Box {
+        animation: none;
+    }
+
+    .Auth-Spinner {
+        animation-duration: 1.4s;
+    }
 }

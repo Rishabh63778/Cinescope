@@ -1,55 +1,59 @@
-import { useNavigate } from "react-router-dom"
+import { useState } from "react"
+import { Link } from "react-router-dom"
+import { StarIcon } from "./Icons.jsx"
 import "../styles/FilmographyCard.css"
 
 function FilmographyCard({ credit }) {
-    const navigate = useNavigate()
+    const [imageFailed, setImageFailed] = useState(false)
 
-    const openMovie = () => {
-        navigate(`/movie/${credit.id}`)
-    }
-
-    const handleKeyDown = (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault()
-            openMovie()
-        }
-    }
+    const posterUrl = credit.poster?.url
+    const showPoster = Boolean(posterUrl) && !imageFailed
+    const moviePath = `/movie/${credit.id}`
+    const rating = Number(credit.rating)
+    const hasRating = Number.isFinite(rating) && rating > 0
 
     return (
-        <article
-            className="Filmography-Card"
-            onClick={openMovie}
-            onKeyDown={handleKeyDown}
-            role="button"
-            tabIndex={0}
-            aria-label={`View ${credit.title} movie details`}
-        >
-            {
-                credit.poster?.url ? (
-                    <img
-                        className="Filmography-Poster"
-                        src={credit.poster.url}
-                        alt={`${credit.title} poster`}
-                        loading="lazy"
-                    />
-                ) : (
-                    <div className="Filmography-Poster Filmography-Fallback">
-                        {credit.title}
-                    </div>
-                )
-            }
+        <article className="Filmography-Card">
+            <Link
+                to={moviePath}
+                className="Filmography-Media"
+                tabIndex={-1}
+                aria-hidden="true"
+            >
+                {
+                    showPoster ? (
+                        <img
+                            className="Filmography-Poster"
+                            src={posterUrl}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            onError={() => setImageFailed(true)}
+                        />
+                    ) : (
+                        <span className="Filmography-Poster Filmography-Fallback">
+                            {credit.title}
+                        </span>
+                    )
+                }
+            </Link>
 
             <div className="Filmography-Info">
-                <h3>{credit.title}</h3>
+                <h3>
+                    <Link to={moviePath}>{credit.title}</Link>
+                </h3>
 
                 <div className="Filmography-Meta">
                     <span>{credit.year || "Year TBA"}</span>
 
                     {
-                        credit.rating > 0 && (
+                        hasRating && (
                             <>
-                                <span className="Dot">•</span>
-                                <span>⭐ {credit.rating}</span>
+                                <span className="Dot" aria-hidden="true">·</span>
+                                <span className="Filmography-Rating">
+                                    <StarIcon />
+                                    {rating.toFixed(1)}
+                                </span>
                             </>
                         )
                     }

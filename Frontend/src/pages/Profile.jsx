@@ -4,7 +4,17 @@ import api from "../api/axios.js"
 import ImageCropper from "../components/ImageCropper.jsx"
 import Navbar from "../components/Navbar.jsx"
 import ProfileAvatar from "../components/ProfileAvatar.jsx"
-import { CalendarIcon, CameraIcon, MailIcon, UserIcon } from "../components/Icons.jsx"
+import SiteFooter from "../components/SiteFooter.jsx"
+import {
+    ArrowLeftIcon,
+    ArrowRightIcon,
+    CalendarIcon,
+    CameraIcon,
+    HeartIcon,
+    MailIcon,
+    SearchIcon,
+    UserIcon
+} from "../components/Icons.jsx"
 import { useAuth } from "../context/useAuth.js"
 import { getAvatarUrl, getDisplayName } from "../utils/user.js"
 import "../styles/Profile.css"
@@ -60,6 +70,7 @@ function Profile() {
 
     const displayName = getDisplayName(user)
     const email = user.email || "Not available"
+    const username = user.username || "Not available"
     const memberSince = formatdate(user.createdAt)
 
     const handleAvatarChange = (event) => {
@@ -133,14 +144,17 @@ function Profile() {
         <div className="Profile-Page">
             <Navbar />
 
-            <main className="Profile-Main">
+            <main id="main-content" className="Profile-Main">
                 <Link to="/home" className="Profile-Back">
-                    ← Back to Home
+                    <ArrowLeftIcon />
+                    Back to home
                 </Link>
 
                 <section className="Profile-Card">
                     <div className="Profile-Card-Hero">
                         <div className="Profile-Avatar-Editor">
+                            <span className="Profile-Avatar-Halo" aria-hidden="true" />
+
                             <ProfileAvatar user={user} size="large" />
 
                             <div className="Profile-Avatar-Actions">
@@ -191,14 +205,35 @@ function Profile() {
                         </div>
 
                         <div className="Profile-Identity">
-                            <p className="Profile-Eyebrow">CineScope Member</p>
+                            <span className="Eyebrow">CineScope member</span>
                             <h1>{displayName}</h1>
                             <p className="Profile-Email">{email}</p>
+
+                            <div className="Profile-Hero-Actions">
+                                <Link to="/favourites" className="Button Button--primary">
+                                    <HeartIcon />
+                                    My favourites
+                                </Link>
+                                <Link to="/search" className="Button Button--ghost">
+                                    <SearchIcon />
+                                    Find a film
+                                </Link>
+                            </div>
                         </div>
                     </div>
 
                     <div className="Profile-Details">
-                        <h2>Account details</h2>
+                        <div className="Profile-Details-Header">
+                            <div>
+                                <span className="Eyebrow">Your account</span>
+                                <h2>Account details</h2>
+                            </div>
+
+                            <Link to="/home" className="Profile-Browse-Link">
+                                Browse films
+                                <ArrowRightIcon />
+                            </Link>
+                        </div>
 
                         <div className="Profile-Details-Grid">
                             <div className="Profile-Detail">
@@ -207,8 +242,8 @@ function Profile() {
                                 </span>
 
                                 <div>
-                                    <span className="Profile-Detail-Label">Full name</span>
-                                    <span className="Profile-Detail-Value">{displayName}</span>
+                                    <span className="Profile-Detail-Label">Username</span>
+                                    <span className="Profile-Detail-Value">{username}</span>
                                 </div>
                             </div>
 
@@ -242,6 +277,8 @@ function Profile() {
                     </div>
                 </section>
             </main>
+
+            <SiteFooter />
 
             {cropSource && (
                 <ImageCropper

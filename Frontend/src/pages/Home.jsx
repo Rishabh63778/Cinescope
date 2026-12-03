@@ -1,12 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
 import api from "../api/axios.js"
 import { fetchGenres } from "../api/movieMetadata.js"
-import MovieCard from "../components/MovieCard.jsx"
-import MovieRow from "../components/MovieRow.jsx"
+import FavouriteButton from "../components/FavouriteButton.jsx"
 import Navbar from "../components/Navbar.jsx"
-import PersonCard from "../components/PersonCard.jsx"
-import TvCard from "../components/TvCard.jsx"
+import MovieRow from "../components/MovieRow.jsx"
+import SiteFooter from "../components/SiteFooter.jsx"
+import {
+    ArrowRightIcon,
+    FilmIcon,
+    HeartIcon,
+    SearchIcon,
+    SparkleIcon,
+    StarIcon,
+    TicketIcon
+} from "../components/Icons.jsx"
 import { FEATURED_GENRE_NAMES } from "../constants/movieLists.js"
 import "../styles/Home.css"
 import "../styles/MovieRow.css"
@@ -15,7 +23,8 @@ const HOME_SECTIONS = [
     {
         key: "trending",
         title: "Trending This Week",
-        subtitle: "The movies everyone is talking about right now.",
+        subtitle: "The films everyone is talking about right now.",
+        eyebrow: "Trending now",
         params: { category: "trending" },
         viewAll: "/movies/trending"
     },
@@ -23,6 +32,7 @@ const HOME_SECTIONS = [
         key: "top_rated",
         title: "Top Rated Movies",
         subtitle: "Ranked by TMDB user ratings — not IMDb's Top 250.",
+        eyebrow: "Acclaimed",
         params: { category: "top_rated" },
         viewAll: "/movies/top-rated"
     },
@@ -30,6 +40,7 @@ const HOME_SECTIONS = [
         key: "popular",
         title: "Popular Movies",
         subtitle: "The films drawing the most attention on TMDB.",
+        eyebrow: "Audience pulse",
         params: { category: "popular" },
         viewAll: "/movies/popular"
     },
@@ -37,6 +48,7 @@ const HOME_SECTIONS = [
         key: "now_playing",
         title: "Now Playing",
         subtitle: "Recent and current theatrical releases.",
+        eyebrow: "In cinemas",
         params: { category: "now_playing" },
         viewAll: "/movies/now-playing"
     },
@@ -44,6 +56,7 @@ const HOME_SECTIONS = [
         key: "upcoming",
         title: "Upcoming Movies",
         subtitle: "A look at what is coming to theatres next.",
+        eyebrow: "On the horizon",
         params: { category: "upcoming" },
         viewAll: "/movies/upcoming"
     }
@@ -51,9 +64,62 @@ const HOME_SECTIONS = [
 
 const DEFAULT_GENRE_ID = 28
 
-function Home() {
-    const navigate = useNavigate()
+const QUICK_LINKS = [
+    {
+        title: "Search the catalogue",
+        description: "Films, TV shows and the people behind them.",
+        to: "/search",
+        icon: SearchIcon
+    },
+    {
+        title: "Browse all movies",
+        description: "Popular, now playing and coming soon.",
+        to: "/movies",
+        icon: FilmIcon
+    },
+    {
+        title: "Top rated",
+        description: "The highest-scoring films on TMDB.",
+        to: "/movies/top-rated",
+        icon: StarIcon
+    },
+    {
+        title: "Genre rankings",
+        description: "Find the best of every genre.",
+        to: "/genres",
+        icon: TicketIcon
+    }
+]
 
+function HomeHeroSkeleton() {
+    return (
+        <section className="Home-Hero Home-Hero--Skeleton" aria-label="Loading featured film">
+            <div className="Home-Hero-Backdrop" aria-hidden="true">
+                <div className="Skeleton-Block Home-Hero-Skeleton-Backdrop" />
+            </div>
+
+            <div className="Home-Hero-Inner Container">
+                <div className="Home-Hero-Copy">
+                    <div className="Skeleton-Block Home-Hero-Skeleton-Eyebrow" />
+                    <div className="Skeleton-Block Home-Hero-Skeleton-Title" />
+                    <div className="Skeleton-Block Home-Hero-Skeleton-Title Home-Hero-Skeleton-Title--Short" />
+                    <div className="Skeleton-Block Home-Hero-Skeleton-Meta" />
+                    <div className="Skeleton-Block Home-Hero-Skeleton-Line" />
+                    <div className="Skeleton-Block Home-Hero-Skeleton-Line" />
+                    <div className="Skeleton-Block Home-Hero-Skeleton-Line Home-Hero-Skeleton-Line--Short" />
+                    <div className="Home-Hero-Skeleton-Actions">
+                        <div className="Skeleton-Block Home-Hero-Skeleton-Button" />
+                        <div className="Skeleton-Block Home-Hero-Skeleton-Button" />
+                    </div>
+                </div>
+
+                <div className="Skeleton-Block Home-Hero-Skeleton-Poster" />
+            </div>
+        </section>
+    )
+}
+
+function Home() {
     const [rows, setRows] = useState({})
     const [sectionErrors, setSectionErrors] = useState({})
     const [loading, setLoading] = useState(true)
@@ -67,19 +133,10 @@ function Home() {
     const [genreError, setGenreError] = useState("")
     const [genreReloadToken, setGenreReloadToken] = useState(0)
 
-    const [searchInput, setSearchInput] = useState("")
-    const [searchQuery, setSearchQuery] = useState("")
-    const [searchResults, setSearchResults] = useState(null)
-    const [searching, setSearching] = useState(false)
-    const [searchError, setSearchError] = useState("")
-    const searchRequestRef = useRef(0)
-    const searchAbortRef = useRef(null)
-    const searchDebounceRef = useRef(null)
-
     useEffect(() => {
         let cancelled = false
 
-        const fetchhome = async () => {
+        const fetchHome = async () => {
             setLoading(true)
             setError("")
             setSectionErrors({})
@@ -120,7 +177,7 @@ function Home() {
             setLoading(false)
         }
 
-        fetchhome()
+        fetchHome()
 
         return () => {
             cancelled = true
@@ -217,458 +274,319 @@ function Home() {
         }
     }
 
-    const performSearch = useCallback(async (rawQuery) => {
-        const query = rawQuery.trim()
+    const featured = rows.trending?.find((movie) => movie.backdrop?.url)
+        || rows.trending?.[0]
+        || null
 
-        if (!query) return
-
-        if (searchAbortRef.current) {
-            searchAbortRef.current.abort()
-        }
-
-        const controller = new AbortController()
-        searchAbortRef.current = controller
-
-        const requestId = searchRequestRef.current + 1
-        searchRequestRef.current = requestId
-
-        setSearching(true)
-        setSearchError("")
-        setSearchQuery(query)
-        setSearchResults(null)
-
-        try {
-            const response = await api.get("/search/multi", {
-                params: { query },
-                signal: controller.signal
-            })
-
-            if (requestId !== searchRequestRef.current) return
-
-            setSearchResults(response.data.data)
-        } catch (err) {
-            if (requestId !== searchRequestRef.current) return
-
-            if (err.code === "ERR_CANCELED" || err.name === "CanceledError") {
-                return
-            }
-
-            setSearchResults({
-                movies: [],
-                tv: [],
-                people: [],
-                counts: { movies: 0, tv: 0, people: 0, total: 0 }
-            })
-            setSearchError(
-                err.response?.data?.message
-                || "Unable to search movies, TV shows and people right now."
-            )
-        } finally {
-            if (requestId === searchRequestRef.current) {
-                setSearching(false)
-            }
-        }
-    }, [])
-
-    useEffect(() => () => {
-        if (searchDebounceRef.current) {
-            clearTimeout(searchDebounceRef.current)
-        }
-
-        searchAbortRef.current?.abort()
-    }, [])
-
-    const handleSearchInputChange = (event) => {
-        const value = event.target.value
-        const query = value.trim()
-
-        setSearchInput(value)
-
-        if (searchDebounceRef.current) {
-            clearTimeout(searchDebounceRef.current)
-        }
-
-        searchAbortRef.current?.abort()
-        searchRequestRef.current += 1
-
-        if (query.length < 2) {
-            setSearchQuery("")
-            setSearchResults(null)
-            setSearchError("")
-            setSearching(false)
-            return
-        }
-
-        if (query === searchQuery && searchResults && !searchError) {
-            return
-        }
-
-        setSearchQuery(query)
-        setSearchResults(null)
-        setSearchError("")
-        setSearching(true)
-
-        searchDebounceRef.current = setTimeout(() => {
-            performSearch(query)
-        }, 350)
-    }
-
-    const handlesearch = (event) => {
-        event.preventDefault()
-
-        if (searchDebounceRef.current) {
-            clearTimeout(searchDebounceRef.current)
-        }
-
-        const query = searchInput.trim()
-
-        if (!query) {
-            clearsearch()
-            return
-        }
-
-        if (query === searchQuery && searchResults && !searchError) {
-            return
-        }
-
-        performSearch(query)
-    }
-
-    const clearsearch = () => {
-        if (searchDebounceRef.current) {
-            clearTimeout(searchDebounceRef.current)
-        }
-
-        searchAbortRef.current?.abort()
-        searchRequestRef.current += 1
-
-        setSearchInput("")
-        setSearchQuery("")
-        setSearchResults(null)
-        setSearchError("")
-        setSearching(false)
-    }
-
-    const featured = rows.trending?.[0]
     const selectedGenre = genres.find(
         (genre) => String(genre.id) === String(selectedGenreId)
     )
     const selectedGenreName = selectedGenre?.name || "Action"
 
-    const heroStyle = featured?.backdrop?.url
-        ? {
-            backgroundImage: `linear-gradient(to right, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.4)), url("${featured.backdrop.url}")`
-        }
-        : undefined
-
-    const searchCounts = searchResults?.counts || {
-        movies: 0,
-        tv: 0,
-        people: 0,
-        total: 0
-    }
-
-    const genreQuickFilters = (
-        <div
-            className="Genre-Quick-Filters"
-            role="group"
-            aria-label="Choose a genre for highest rated movies"
-        >
-            {
-                FEATURED_GENRE_NAMES.map((name) => {
-                    const genre = genres.find(
-                        (item) => item.name.toLowerCase() === name.toLowerCase()
-                    )
-
-                    if (!genre) return null
-
-                    const active = String(genre.id) === String(selectedGenreId)
-
-                    return (
-                        <button
-                            type="button"
-                            key={genre.id}
-                            className={`Genre-Quick-Filter ${active ? "Active" : ""}`}
-                            onClick={() => setSelectedGenreId(genre.id)}
-                            aria-pressed={active}
-                        >
-                            {genre.name}
-                        </button>
-                    )
-                })
-            }
-
-            <Link to="/genres" className="Genre-All-Link">
-                All genres <span aria-hidden="true">→</span>
-            </Link>
-        </div>
-    )
+    const featuredRating = Number(featured?.rating)
+    const featuredGenres = featured?.genre?.slice(0, 2) || []
+    const featuredVotes = Number(featured?.voteCount)
 
     return (
         <div className="Home">
-
             <Navbar />
 
-            <div className="Hero" style={heroStyle}>
-
-                <div className="Hero-Content">
-
-                    <h1>
-                        Discover Movies You'll Love
-                    </h1>
-
-                    <p>
-                        Browse movies, discover TV shows and explore the people behind them.
-                    </p>
-
-                    <form className="Search-Bar" onSubmit={handlesearch}>
-
-                        <input
-                            type="text"
-                            placeholder="Search movies, TV shows, actors or directors..."
-                            value={searchInput}
-                            onChange={handleSearchInputChange}
-                            aria-label="Search movies, TV shows, actors and directors"
-                        />
-
-                        <button type="submit">
-                            Search
-                        </button>
-
-                        {
-                            searchInput && (
+            <main id="main-content">
+                {
+                    loading ? (
+                        <HomeHeroSkeleton />
+                    ) : error ? (
+                        <section className="Home-Error Container">
+                            <div className="State-Card State-Card--error">
+                                <span className="State-Icon">
+                                    <FilmIcon />
+                                </span>
+                                <h1>We couldn&apos;t reach the projector</h1>
+                                <p>{error}</p>
                                 <button
                                     type="button"
-                                    className="Clear-Search"
-                                    onClick={clearsearch}
+                                    className="Button Button--primary"
+                                    onClick={() => setHomeReloadToken((current) => current + 1)}
                                 >
-                                    Clear
+                                    Try again
                                 </button>
-                            )
-                        }
+                            </div>
+                        </section>
+                    ) : featured ? (
+                        <section className="Home-Hero">
+                            {
+                                featured.backdrop?.url && (
+                                    <div className="Home-Hero-Backdrop" aria-hidden="true">
+                                        <img src={featured.backdrop.url} alt="" />
+                                    </div>
+                                )
+                            }
 
-                    </form>
+                            <div className="Home-Hero-Shade" aria-hidden="true" />
 
-                    {
-                        featured && (
-                            <button
-                                type="button"
-                                className="Hero-Featured"
-                                onClick={() => navigate(`/movie/${featured.id}`)}
-                            >
-                                <span>Featured today</span>
-                                {featured.title}
-                                <span aria-hidden="true">→</span>
-                            </button>
-                        )
-                    }
+                            <div className="Home-Hero-Inner Container">
+                                <div className="Home-Hero-Copy">
+                                    <span className="Home-Hero-Eyebrow">
+                                        <SparkleIcon />
+                                        Featured this week
+                                    </span>
 
-                </div>
+                                    <h1>{featured.title}</h1>
 
-            </div>
-
-            {
-                searchQuery ? (
-                    <section className="Movies-Section Search-Results">
-
-                        <h2>
-                            Search Results for "{searchQuery}"
-                        </h2>
-
-                        {
-                            searching ? (
-                                <div
-                                    className="Search-Skeleton"
-                                    role="status"
-                                    aria-label="Searching movies, TV shows and people"
-                                >
-                                    <p className="Search-Status">
-                                        Searching movies, TV shows and people...
-                                    </p>
-
-                                    <div className="Search-Skeleton-Grid" aria-hidden="true">
+                                    <div className="Home-Hero-Meta">
                                         {
-                                            Array.from({ length: 8 }).map((_, index) => (
-                                                <div className="Search-Skeleton-Card" key={index}>
-                                                    <div className="Skeleton-Block Search-Skeleton-Poster" />
+                                            Number.isFinite(featuredRating) && featuredRating > 0 && (
+                                                <span className="Home-Hero-Rating">
+                                                    <StarIcon />
+                                                    {featuredRating.toFixed(1)}
+                                                </span>
+                                            )
+                                        }
 
-                                                    <div className="Search-Skeleton-Info">
-                                                        <div className="Skeleton-Block Search-Skeleton-Line" />
-                                                        <div className="Skeleton-Block Search-Skeleton-Line Search-Skeleton-Line--Short" />
-                                                    </div>
-                                                </div>
-                                            ))
+                                        {
+                                            featured.year && (
+                                                <span>{featured.year}</span>
+                                            )
+                                        }
+
+                                        {
+                                            featuredGenres.length > 0 && (
+                                                <span>{featuredGenres.join(" · ")}</span>
+                                            )
+                                        }
+
+                                        {
+                                            Number.isFinite(featuredVotes) && featuredVotes > 0 && (
+                                                <span className="Home-Hero-Votes">
+                                                    {new Intl.NumberFormat("en-US", {
+                                                        notation: "compact",
+                                                        maximumFractionDigits: 1
+                                                    }).format(featuredVotes)} TMDB votes
+                                                </span>
+                                            )
                                         }
                                     </div>
-                                </div>
-                            ) : searchError ? (
-                                <div className="Search-Error">
-                                    <p className="Error">{searchError}</p>
 
-                                    <button
-                                        type="button"
-                                        className="Search-Retry"
-                                        onClick={() => performSearch(searchQuery)}
-                                    >
-                                        Try again
-                                    </button>
+                                    <p className="Home-Hero-Overview">
+                                        {featured.description}
+                                    </p>
+
+                                    <div className="Home-Hero-Actions">
+                                        <Link
+                                            to={`/movie/${featured.id}`}
+                                            className="Button Button--primary Home-Hero-Button"
+                                        >
+                                            View details
+                                            <ArrowRightIcon />
+                                        </Link>
+
+                                        <FavouriteButton
+                                            movieId={featured.id}
+                                            title={featured.title}
+                                            variant="hero"
+                                            className="Home-Hero-Favourite"
+                                        />
+                                    </div>
+
+                                    <p className="Home-Hero-Note">
+                                        Picked from this week&apos;s trending movies on TMDB.
+                                    </p>
                                 </div>
-                            ) : searchResults ? (
-                                searchCounts.total > 0 ? (
+
+                                {
+                                    featured.poster?.url && (
+                                        <div className="Home-Hero-Poster-Wrap" aria-hidden="true">
+                                            <div className="Home-Hero-Poster">
+                                                <img src={featured.poster.url} alt="" />
+                                            </div>
+                                            <span className="Home-Hero-Poster-Caption">
+                                                <span>CineScope selection</span>
+                                                <strong>{featured.title}</strong>
+                                            </span>
+                                        </div>
+                                    )
+                                }
+                            </div>
+                        </section>
+                    ) : (
+                        <section className="Home-Hero Home-Hero--Fallback">
+                            <div className="Home-Hero-Shade" aria-hidden="true" />
+
+                            <div className="Home-Hero-Inner Container">
+                                <div className="Home-Hero-Copy">
+                                    <span className="Home-Hero-Eyebrow">
+                                        <SparkleIcon />
+                                        CineScope
+                                    </span>
+
+                                    <h1>Discover cinema with intention.</h1>
+
+                                    <p className="Home-Hero-Overview">
+                                        Browse the films people are talking about, follow
+                                        the people who make them and keep the ones you
+                                        love close.
+                                    </p>
+
+                                    <div className="Home-Hero-Actions">
+                                        <Link to="/movies" className="Button Button--primary">
+                                            Browse movies
+                                            <ArrowRightIcon />
+                                        </Link>
+
+                                        <Link to="/search" className="Button Button--secondary">
+                                            <SearchIcon />
+                                            Search the catalogue
+                                        </Link>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    )
+                }
+
+                <nav className="Home-Quick-Nav Container" aria-label="Quick browse">
+                    {
+                        QUICK_LINKS.map((item) => {
+                            const Icon = item.icon
+
+                            return (
+                                <Link to={item.to} className="Home-Quick-Link" key={item.to}>
+                                    <span className="Home-Quick-Icon" aria-hidden="true">
+                                        <Icon />
+                                    </span>
+
+                                    <span className="Home-Quick-Text">
+                                        <strong>{item.title}</strong>
+                                        <span>{item.description}</span>
+                                    </span>
+
+                                    <ArrowRightIcon className="Home-Quick-Arrow" />
+                                </Link>
+                            )
+                        })
+                    }
+                </nav>
+
+                {
+                    !error && (
+                        <section className="Home-Discovery" aria-label="Movie discovery">
+                            {
+                                loading ? (
                                     <>
-                                        <p className="Results-Count">
-                                            Showing {searchCounts.total} results across
-                                            movies, TV shows and people
-                                        </p>
-
                                         {
-                                            searchCounts.movies > 0 && (
-                                                <div className="Search-Category">
-                                                    <div className="Search-Category-Header">
-                                                        <h3>Movies</h3>
-                                                        <span>{searchCounts.movies}</span>
-                                                    </div>
-
-                                                    <div className="Movie-Grid">
-                                                        {
-                                                            searchResults.movies.map((movie) => (
-                                                                <MovieCard
-                                                                    key={movie.id}
-                                                                    movie={movie}
-                                                                />
-                                                            ))
-                                                        }
-                                                    </div>
-                                                </div>
-                                            )
+                                            HOME_SECTIONS.map((section) => (
+                                                <MovieRow
+                                                    key={section.key}
+                                                    title={section.title}
+                                                    subtitle={section.subtitle}
+                                                    eyebrow={section.eyebrow}
+                                                    viewAllTo={section.viewAll}
+                                                    loading
+                                                />
+                                            ))
                                         }
 
-                                        {
-                                            searchCounts.tv > 0 && (
-                                                <div className="Search-Category">
-                                                    <div className="Search-Category-Header">
-                                                        <h3>TV Shows</h3>
-                                                        <span>{searchCounts.tv}</span>
-                                                    </div>
-
-                                                    <div className="Movie-Grid">
-                                                        {
-                                                            searchResults.tv.map((show) => (
-                                                                <TvCard
-                                                                    key={show.id}
-                                                                    show={show}
-                                                                />
-                                                            ))
-                                                        }
-                                                    </div>
-                                                </div>
-                                            )
-                                        }
-
-                                        {
-                                            searchCounts.people > 0 && (
-                                                <div className="Search-Category">
-                                                    <div className="Search-Category-Header">
-                                                        <h3>People</h3>
-                                                        <span>{searchCounts.people}</span>
-                                                    </div>
-
-                                                    <div className="Movie-Grid">
-                                                        {
-                                                            searchResults.people.map((person) => (
-                                                                <PersonCard
-                                                                    key={person.id}
-                                                                    person={person}
-                                                                />
-                                                            ))
-                                                        }
-                                                    </div>
-                                                </div>
-                                            )
-                                        }
+                                        <MovieRow
+                                            title="Highest Rated by Genre"
+                                            subtitle="Top-rated movies in the genres you love."
+                                            eyebrow="Genre spotlight"
+                                            loading
+                                        />
                                     </>
                                 ) : (
-                                    <p className="No-Movies">
-                                        No movies, TV shows or people found for
-                                        "{searchQuery}"
-                                    </p>
+                                    <>
+                                        {
+                                            HOME_SECTIONS.map((section) => (
+                                                <MovieRow
+                                                    key={section.key}
+                                                    title={section.title}
+                                                    subtitle={section.subtitle}
+                                                    eyebrow={section.eyebrow}
+                                                    movies={rows[section.key] || []}
+                                                    viewAllTo={section.viewAll}
+                                                    error={sectionErrors[section.key] || ""}
+                                                    onRetry={() => retrySection(section)}
+                                                />
+                                            ))
+                                        }
+
+                                        <MovieRow
+                                            title="Highest Rated by Genre"
+                                            subtitle={`Top-rated ${selectedGenreName} movies, ranked by TMDB user scores.`}
+                                            eyebrow="Genre spotlight"
+                                            movies={genreMovies}
+                                            viewAllTo={`/movies/genre/${selectedGenreId}`}
+                                            loading={genreLoading}
+                                            error={genreError}
+                                            onRetry={() => setGenreReloadToken((current) => current + 1)}
+                                        >
+                                            <div
+                                                className="Genre-Quick-Filters"
+                                                role="group"
+                                                aria-label="Choose a genre for highest rated movies"
+                                            >
+                                                {
+                                                    FEATURED_GENRE_NAMES.map((name) => {
+                                                        const genre = genres.find(
+                                                            (item) => item.name.toLowerCase() === name.toLowerCase()
+                                                        )
+
+                                                        if (!genre) return null
+
+                                                        const active = String(genre.id) === String(selectedGenreId)
+
+                                                        return (
+                                                            <button
+                                                                type="button"
+                                                                key={genre.id}
+                                                                className={`Genre-Quick-Filter ${active ? "Active" : ""}`}
+                                                                onClick={() => setSelectedGenreId(genre.id)}
+                                                                aria-pressed={active}
+                                                            >
+                                                                {genre.name}
+                                                            </button>
+                                                        )
+                                                    })
+                                                }
+
+                                                <Link to="/genres" className="Genre-All-Link">
+                                                    All genres <span aria-hidden="true">→</span>
+                                                </Link>
+                                            </div>
+                                        </MovieRow>
+                                    </>
                                 )
-                            ) : (
-                                <p className="Loading">Searching...</p>
-                            )
-                        }
+                            }
 
-                    </section>
-                ) : loading ? (
-                    <>
-                        {
-                            HOME_SECTIONS.map((section) => (
-                                <MovieRow
-                                    key={section.key}
-                                    title={section.title}
-                                    subtitle={section.subtitle}
-                                    viewAllTo={section.viewAll}
-                                    loading
-                                />
-                            ))
-                        }
-                        <MovieRow
-                            title="Highest Rated by Genre"
-                            subtitle="Top-rated movies in the genres you love."
-                            viewAllTo={`/movies/genre/${selectedGenreId}`}
-                            loading
-                        />
-                    </>
-                ) : error ? (
-                    <section className="Movies-Section">
-                        <p className="Error">{error}</p>
-                        <button
-                            type="button"
-                            className="Home-Retry"
-                            onClick={() => setHomeReloadToken((current) => current + 1)}
-                        >
-                            Try again
-                        </button>
-                    </section>
-                ) : (
-                    <>
-                        {
-                            HOME_SECTIONS.map((section) => (
-                                <MovieRow
-                                    key={section.key}
-                                    title={section.title}
-                                    subtitle={section.subtitle}
-                                    movies={rows[section.key] || []}
-                                    viewAllTo={section.viewAll}
-                                    error={sectionErrors[section.key] || ""}
-                                    onRetry={() => retrySection(section)}
-                                />
-                            ))
-                        }
+                            <section className="Home-Library-Banner Container">
+                                <div className="Home-Library-Banner-Copy">
+                                    <span className="Home-Hero-Eyebrow">
+                                        <HeartIcon />
+                                        Your library
+                                    </span>
+                                    <h2>Keep the films you love in one place.</h2>
+                                    <p>
+                                        Save any movie from CineScope to your personal
+                                        favourites and return to it whenever the mood
+                                        strikes.
+                                    </p>
+                                </div>
 
-                        <MovieRow
-                            title="Highest Rated by Genre"
-                            subtitle={`Top-rated ${selectedGenreName} movies, ranked by TMDB user scores.`}
-                            movies={genreMovies}
-                            viewAllTo={`/movies/genre/${selectedGenreId}`}
-                            loading={genreLoading}
-                            error={genreError}
-                            onRetry={() => setGenreReloadToken((current) => current + 1)}
-                        >
-                            {genreQuickFilters}
-                        </MovieRow>
-                    </>
-                )
-            }
+                                <div className="Home-Library-Banner-Actions">
+                                    <Link to="/favourites" className="Button Button--primary">
+                                        View favourites
+                                    </Link>
+                                    <Link to="/search" className="Button Button--ghost">
+                                        Find a film
+                                    </Link>
+                                </div>
+                            </section>
+                        </section>
+                    )
+                }
+            </main>
 
-            <footer className="Tmdb-Attribution">
-                Movie data provided by{" "}
-                <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">
-                    TMDB
-                </a>
-                . This product uses the TMDB API but is not endorsed or certified by TMDB.
-            </footer>
-
+            <SiteFooter />
         </div>
     )
 }
