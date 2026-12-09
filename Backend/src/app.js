@@ -9,6 +9,7 @@ import personRouter from "./routes/person.routes.js"
 import searchRouter from "./routes/search.routes.js"
 import favouriteRouter from "./routes/favourite.routes.js"
 import watchHistoryRouter from "./routes/watchHistory.routes.js"
+import healthRouter from "./routes/health.routes.js"
 import { errorHandler, notFound } from "./middleware/error.middleware.js"
 
 const app = express()
@@ -25,6 +26,7 @@ app.get("/", (req, res) => {
     res.send("Movie Discovery API is running")
 })
 
+app.use("/health", healthRouter)
 app.use("/users", userRouter)
 app.use("/api/auth", authRouter)
 app.use("/movies", movieRouter)
