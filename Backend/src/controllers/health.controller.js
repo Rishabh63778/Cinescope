@@ -10,9 +10,7 @@ const setNoCache = (res) => {
 
 const isDatabaseConnected = () => mongoose.connection.readyState === 1
 
-// Reuses the existing Mongoose connection pool. It does not open a new
-// connection, and the timeout keeps readiness checks responsive if the
-// database stops answering.
+
 const pingDatabase = async () => {
     if (!isDatabaseConnected()) {
         return false
