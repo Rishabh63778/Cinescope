@@ -7,6 +7,7 @@ import "../styles/FavouriteButton.css"
 
 function FavouriteButton({
     movieId,
+    mediaType = "movie",
     title = "",
     variant = "pill",
     className = "",
@@ -19,8 +20,10 @@ function FavouriteButton({
     const navigate = useNavigate()
     const location = useLocation()
 
-    const active = isFavourite(movieId)
-    const pending = isPending(movieId)
+    const normalizedMediaType = mediaType === "tv" ? "tv" : "movie"
+    const mediaLabel = normalizedMediaType === "tv" ? "TV show" : "movie"
+    const active = isFavourite(movieId, normalizedMediaType)
+    const pending = isPending(movieId, normalizedMediaType)
     const isIcon = variant === "icon"
 
     const handleClick = async (event) => {
@@ -30,7 +33,7 @@ function FavouriteButton({
         if (authLoading || favouritesLoading || pending) return
 
         if (!user) {
-            notify("Sign in to save movies to your library.", { variant: "info" })
+            notify("Sign in to save titles to your library.", { variant: "info" })
             navigate("/login", {
                 state: { from: `${location.pathname}${location.search}` }
             })
@@ -38,7 +41,7 @@ function FavouriteButton({
         }
 
         try {
-            const nowFavourite = await toggleFavourite(movieId)
+            const nowFavourite = await toggleFavourite(movieId, normalizedMediaType)
 
             notify(
                 nowFavourite
@@ -73,8 +76,8 @@ function FavouriteButton({
     const accessibleLabel = pending
         ? "Saving favourite"
         : active
-            ? `Remove ${title || "movie"} from favourites`
-            : `Add ${title || "movie"} to favourites`
+            ? `Remove ${title || mediaLabel} from favourites`
+            : `Add ${title || mediaLabel} to favourites`
 
     return (
         <button

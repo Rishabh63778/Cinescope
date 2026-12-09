@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Link, useNavigate, useParams } from "react-router-dom"
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom"
 import api from "../api/axios.js"
 import FilmographyCard from "../components/FilmographyCard.jsx"
 import Navbar from "../components/Navbar.jsx"
@@ -14,6 +14,7 @@ import {
     UserIcon
 } from "../components/Icons.jsx"
 import getInitials from "../utils/initials.js"
+import { getPersonBackTarget } from "../utils/personNavigation.js"
 import "../styles/Person.css"
 
 const CATEGORIES = [
@@ -25,6 +26,12 @@ const CATEGORIES = [
 
 const FILMOGRAPHY_INITIAL = 18
 const FILMOGRAPHY_STEP = 18
+
+const MEDIA_FILTERS = [
+    { key: "all", label: "All" },
+    { key: "movie", label: "Movies" },
+    { key: "tv", label: "TV" }
+]
 
 const EXTERNAL_LABELS = {
     imdb: "IMDb",
@@ -94,6 +101,28 @@ function PersonSkeleton() {
 function Person() {
     const { id } = useParams()
     const navigate = useNavigate()
+    const location = useLocation()
+
+    const backTarget = getPersonBackTarget(location.state)
+    const hasHistory = location.key !== "default"
+    const backLabel = backTarget?.label
+        || (hasHistory ? "Back to previous page" : "Back to home")
+    const backDescription = backTarget?.description
+        || (hasHistory ? "Go back to the previous page" : "Go to the home page")
+
+    const handleBack = () => {
+        if (backTarget) {
+            navigate(backTarget.to)
+            return
+        }
+
+        if (hasHistory) {
+            navigate(-1)
+            return
+        }
+
+        navigate("/home", { replace: true })
+    }
 
     const [person, setPerson] = useState(null)
     const [loading, setLoading] = useState(true)
@@ -106,6 +135,7 @@ function Person() {
 
     const [bioExpanded, setBioExpanded] = useState(false)
     const [activeCategory, setActiveCategory] = useState("acting")
+    const [mediaFilter, setMediaFilter] = useState("all")
     const [visibleCredits, setVisibleCredits] = useState(FILMOGRAPHY_INITIAL)
 
     useEffect(() => {
@@ -120,6 +150,7 @@ function Person() {
             setAwardsLoading(false)
             setBioExpanded(false)
             setActiveCategory("acting")
+            setMediaFilter("all")
             setVisibleCredits(FILMOGRAPHY_INITIAL)
 
             window.scrollTo(0, 0)
@@ -212,7 +243,14 @@ function Person() {
     }, [person])
 
     const counts = person?.filmography?.counts || {}
-    const activeCredits = person?.filmography?.[activeCategory] || []
+    const matchesMediaFilter = (credit) => (
+        mediaFilter === "all"
+        || (credit.mediaType || credit.type || "movie") === mediaFilter
+    )
+    const filterCredits = (credits) => (
+        (credits || []).filter(matchesMediaFilter)
+    )
+    const activeCredits = filterCredits(person?.filmography?.[activeCategory])
     const visibleActiveCredits = activeCredits.slice(0, visibleCredits)
     const remainingCredits = Math.max(0, activeCredits.length - visibleCredits)
     const activeLabel = CATEGORIES.find(
@@ -223,6 +261,15 @@ function Person() {
         setActiveCategory(categoryKey)
         setVisibleCredits(FILMOGRAPHY_INITIAL)
     }
+
+    const selectMediaFilter = (filterKey) => {
+        setMediaFilter(filterKey)
+        setVisibleCredits(FILMOGRAPHY_INITIAL)
+    }
+
+    const getCategoryCount = (categoryKey) => (
+        filterCredits(person?.filmography?.[categoryKey]).length
+    )
 
     const renderAwards = () => {
         if (awardsLoading) {
@@ -364,10 +411,15 @@ function Person() {
                 <Navbar />
 
                 <main id="main-content" className="Person-Main">
-                    <Link to="/home" className="Person-Back">
+                    <button
+                        type="button"
+                        className="Button Button--ghost Button--sm Person-Back"
+                        onClick={handleBack}
+                        aria-label={backDescription}
+                    >
                         <ArrowLeftIcon />
-                        Back to home
-                    </Link>
+                        {backLabel}
+                    </button>
 
                     <PersonSkeleton />
                 </main>
@@ -383,10 +435,15 @@ function Person() {
                 <Navbar />
 
                 <main id="main-content" className="Person-Main">
-                    <Link to="/home" className="Person-Back">
+                    <button
+                        type="button"
+                        className="Button Button--ghost Button--sm Person-Back"
+                        onClick={handleBack}
+                        aria-label={backDescription}
+                    >
                         <ArrowLeftIcon />
-                        Back to home
-                    </Link>
+                        {backLabel}
+                    </button>
 
                     <div className="State-Card State-Card--error Person-State">
                         <span className="State-Icon">
@@ -425,10 +482,15 @@ function Person() {
             <Navbar />
 
             <main id="main-content" className="Person-Main">
-                <Link to="/home" className="Person-Back">
+                <button
+                    type="button"
+                    className="Button Button--ghost Button--sm Person-Back"
+                    onClick={handleBack}
+                    aria-label={backDescription}
+                >
                     <ArrowLeftIcon />
-                    Back to home
-                </Link>
+                    {backLabel}
+                </button>
 
                 <section className="Person-Hero" aria-labelledby="person-name">
                     <div className="Person-Photo-Wrap">
@@ -499,27 +561,28 @@ function Person() {
 
                                     <div className="Person-KnownFor-List">
                                         {
-                                            person.knownFor.slice(0, 5).map((credit) => (
-                                                credit.type === "movie" ? (
+                                            person.knownFor.slice(0, 5).map((credit) => {
+                                                const mediaType = credit.mediaType || credit.type || "movie"
+
+                                                return (
                                                     <button
-                                                        key={credit.id}
+                                                        key={`${mediaType}-${credit.id}`}
                                                         type="button"
                                                         className="Person-KnownFor-Chip"
-                                                        onClick={() => navigate(`/movie/${credit.id}`)}
+                                                        onClick={() => navigate(
+                                                            mediaType === "tv"
+                                                                ? `/tv/${credit.id}`
+                                                                : `/movie/${credit.id}`
+                                                        )}
                                                     >
                                                         {credit.title}
                                                         {credit.year ? ` (${credit.year})` : ""}
+                                                        <span className="Person-KnownFor-Type">
+                                                            {mediaType === "tv" ? "TV" : "Film"}
+                                                        </span>
                                                     </button>
-                                                ) : (
-                                                    <span
-                                                        key={credit.id}
-                                                        className="Person-KnownFor-Chip Person-KnownFor-Chip--Static"
-                                                    >
-                                                        {credit.title}
-                                                        {credit.year ? ` (${credit.year})` : ""}
-                                                    </span>
                                                 )
-                                            ))
+                                            })
                                         }
                                     </div>
                                 </div>
@@ -591,10 +654,12 @@ function Person() {
                         <section className="Person-Section">
                             <div className="Person-Section-Header">
                                 <h2>Filmography</h2>
-                                <span className="Badge">
-                                    {counts.total || 0} credits
-                                </span>
+                                <span className="Badge">{counts.total || 0} credits</span>
                             </div>
+
+                            <p className="Person-Filmography-Split">
+                                {counts.movies || 0} movie credits · {counts.tv || 0} TV credits
+                            </p>
 
                             <div
                                 className="Person-Filmography-Tabs"
@@ -618,7 +683,31 @@ function Person() {
                                             onClick={() => selectCategory(category.key)}
                                         >
                                             {category.label}
-                                            <span>{counts[category.key] || 0}</span>
+                                            <span>{getCategoryCount(category.key)}</span>
+                                        </button>
+                                    ))
+                                }
+                            </div>
+
+                            <div
+                                className="Person-Media-Filter"
+                                role="group"
+                                aria-label="Filter filmography by media type"
+                            >
+                                {
+                                    MEDIA_FILTERS.map((filter) => (
+                                        <button
+                                            key={filter.key}
+                                            type="button"
+                                            className={
+                                                mediaFilter === filter.key
+                                                    ? "Person-Media-Filter-Button is-active"
+                                                    : "Person-Media-Filter-Button"
+                                            }
+                                            aria-pressed={mediaFilter === filter.key}
+                                            onClick={() => selectMediaFilter(filter.key)}
+                                        >
+                                            {filter.label}
                                         </button>
                                     ))
                                 }
@@ -637,7 +726,7 @@ function Person() {
                                                 {
                                                     visibleActiveCredits.map((credit) => (
                                                         <FilmographyCard
-                                                            key={`${activeCategory}-${credit.id}`}
+                                                            key={`${activeCategory}-${credit.mediaType || credit.type || "movie"}-${credit.id}`}
                                                             credit={credit}
                                                         />
                                                     ))
@@ -672,8 +761,11 @@ function Person() {
                                         </>
                                     ) : (
                                         <p className="Person-Empty">
-                                            No {activeLabel.toLowerCase()} credits are
-                                            available for this person.
+                                            No {activeLabel.toLowerCase()} credits
+                                            {mediaFilter === "all"
+                                                ? ""
+                                                : ` for ${mediaFilter === "tv" ? "TV" : "movies"}`}
+                                            {" "}are available for this person.
                                         </p>
                                     )
                                 }

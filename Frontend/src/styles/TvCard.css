@@ -1,12 +1,12 @@
-/* TV results are external to CineScope until a TV detail API exists. */
+/* TV show poster card */
 
 .Tv-Card {
+    position: relative;
     min-width: 0;
 }
 
 .Tv-Card-Media {
     position: relative;
-    display: block;
     overflow: hidden;
 
     aspect-ratio: 2 / 3;
@@ -21,6 +21,14 @@
         transform var(--transition),
         border-color var(--transition),
         box-shadow var(--transition);
+}
+
+.Tv-Card-Poster-Link {
+    position: absolute;
+    inset: 0;
+
+    display: block;
+    overflow: hidden;
 }
 
 .Tv-Card:hover .Tv-Card-Media,
@@ -75,6 +83,7 @@
     position: absolute;
     left: 0.6rem;
     bottom: 0.6rem;
+    z-index: 2;
 
     display: inline-flex;
     align-items: center;
@@ -106,6 +115,7 @@
     position: absolute;
     top: 0.65rem;
     left: 0.65rem;
+    z-index: 3;
 
     display: inline-flex;
     align-items: center;
@@ -131,37 +141,20 @@
     color: var(--rating);
 }
 
-.Tv-Card-External {
-    position: absolute;
-    top: 0.6rem;
-    right: 0.6rem;
+.Tv-Card-Favourite {
+    position: absolute !important;
+    top: 0.55rem;
+    right: 0.55rem;
+    z-index: 4;
 
-    display: grid;
-    place-items: center;
-
-    width: 30px;
-    height: 30px;
-
-    background: rgba(6, 7, 9, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 50%;
-
-    color: var(--text-secondary);
-
-    opacity: 0;
-    transition: opacity var(--transition), background var(--transition);
+    width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
 }
 
-.Tv-Card-External svg {
-    width: 13px;
-    height: 13px;
-}
-
-.Tv-Card:hover .Tv-Card-External,
-.Tv-Card:focus-within .Tv-Card-External {
-    opacity: 1;
-    background: rgba(232, 178, 92, 0.18);
-    color: var(--accent-strong);
+.Tv-Card-Favourite .Favourite-Button-Icon {
+    width: 16px;
+    height: 16px;
 }
 
 .Tv-Card-Info {
@@ -229,8 +222,23 @@
 }
 
 .Tv-Card-Link svg {
-    width: 11px;
-    height: 11px;
+    width: 12px;
+    height: 12px;
+    transition: transform var(--transition-fast);
+}
+
+.Tv-Card-Link:hover {
+    color: var(--accent-strong);
+}
+
+.Tv-Card-Link:hover svg {
+    transform: translateX(2px);
+}
+
+/* Scroller context — carousels set the available width. */
+.Movie-Row-Track .Tv-Card {
+    flex: 0 0 clamp(148px, 15vw, 196px);
+    scroll-snap-align: start;
 }
 
 @media (max-width: 600px) {
@@ -242,8 +250,18 @@
         font-size: 0.86rem;
     }
 
-    .Tv-Card-External {
-        display: none;
+    .Tv-Card-Favourite {
+        top: 0.4rem;
+        right: 0.4rem;
+
+        width: 34px !important;
+        height: 34px !important;
+        min-height: 34px !important;
+    }
+
+    .Tv-Card-Rating {
+        top: 0.45rem;
+        left: 0.45rem;
     }
 
     .Tv-Card-Link {

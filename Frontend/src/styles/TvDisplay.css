@@ -1,0 +1,235 @@
+/* TV detail page — seasons, episodes and sidebar extras */
+
+.Season-Selector {
+    display: flex;
+    gap: 0.5rem;
+
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+
+    padding: 0.2rem 0.15rem 0.8rem;
+    margin: 0 -0.15rem 1rem;
+}
+
+.Season-Selector-Item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+
+    flex: 0 0 auto;
+
+    min-height: 58px;
+    padding: 0.5rem 0.8rem;
+
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+
+    color: var(--text-secondary);
+    text-align: left;
+
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.Season-Selector-Item:hover {
+    background: rgba(255, 255, 255, 0.075);
+    border-color: var(--border-strong);
+    color: var(--text);
+}
+
+.Season-Selector-Item.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--text);
+    box-shadow: 0 0 0 1px var(--accent-border) inset;
+}
+
+.Season-Selector-Copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+}
+
+.Season-Selector-Copy strong {
+    max-width: 14ch;
+
+    overflow: hidden;
+
+    font-size: 0.78rem;
+    font-weight: 750;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.Season-Selector-Copy span {
+    color: var(--text-muted);
+    font-size: 0.65rem;
+    font-weight: 600;
+}
+
+.Season-Selector-Item.is-active .Season-Selector-Copy span {
+    color: var(--accent-strong);
+}
+
+.Season-Selector-Year {
+    color: var(--text-dim);
+    font-size: 0.64rem;
+    font-weight: 700;
+}
+
+.Season-Selector.is-loading {
+    opacity: 0.75;
+}
+
+.Tv-Season-Panel {
+    padding: clamp(1rem, 2.4vw, 1.6rem);
+
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+}
+
+.Tv-Season-Intro {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.Tv-Season-Intro h3 {
+    margin-top: 0.15rem;
+
+    font-size: var(--text-lg);
+    letter-spacing: -0.02em;
+}
+
+.Tv-Season-Facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 650;
+}
+
+.Tv-Season-Rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+
+    color: var(--text);
+}
+
+.Tv-Season-Rating svg {
+    width: 11px;
+    height: 11px;
+    color: var(--rating);
+}
+
+.Tv-Season-Overview {
+    max-width: 80ch;
+    margin-top: 0.7rem;
+
+    color: var(--text-muted);
+    font-size: 0.83rem;
+    line-height: 1.65;
+}
+
+.Tv-Episode-List {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+
+    margin-top: 1.1rem;
+}
+
+.Tv-Season-Loading {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.Tv-Season-Skeleton {
+    width: 100%;
+    height: 118px;
+    border-radius: var(--radius-md);
+}
+
+.Tv-Season-Empty {
+    margin-top: 1rem;
+    padding: 1rem;
+
+    background: var(--surface-2);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md);
+
+    color: var(--text-muted);
+    font-size: 0.82rem;
+}
+
+.Tv-Next-Episode .Tv-Next-Episode-Info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+
+    padding: 0.85rem;
+
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-md);
+}
+
+.Tv-Next-Episode-Date {
+    color: var(--accent-strong);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+.Tv-Next-Episode-Info strong {
+    color: var(--text);
+    font-size: 0.92rem;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+.Tv-Next-Episode-Info > span:last-child {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.Tv-Series-Note {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    line-height: 1.65;
+}
+
+.Tv-Networks img {
+    padding: 0.2rem;
+
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 6px;
+    object-fit: contain;
+}
+
+@media (max-width: 640px) {
+    .Tv-Season-Panel {
+        padding: 0.9rem;
+    }
+
+    .Season-Selector-Copy strong {
+        max-width: 12ch;
+    }
+}

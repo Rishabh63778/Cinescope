@@ -402,8 +402,7 @@ function Search() {
 
                         <p className="Search-Intro">
                             Search across films, television and the people who bring
-                            them to life. Movie results open inside CineScope; TV
-                            results open on TMDB.
+                            them to life. Every result opens inside CineScope.
                         </p>
 
                         <form className="Search-Form" role="search" onSubmit={handleSubmit}>
@@ -473,6 +472,11 @@ function Search() {
                                     <Link to="/movies" className="Button Button--primary">
                                         <FilmIcon />
                                         Browse movies
+                                    </Link>
+
+                                    <Link to="/tv" className="Button Button--secondary">
+                                        <TvIcon />
+                                        Browse TV
                                     </Link>
 
                                     <Link to="/genres" className="Button Button--ghost">

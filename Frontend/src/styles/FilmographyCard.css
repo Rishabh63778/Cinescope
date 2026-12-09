@@ -103,6 +103,30 @@
     color: var(--text-dim);
 }
 
+.Filmography-Type {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 0.06rem 0.32rem;
+
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+
+    color: var(--text-muted);
+    font-size: 0.57rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+.Filmography-Type--tv {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent-strong);
+}
+
 .Filmography-Rating {
     display: inline-flex;
     align-items: center;

@@ -1,0 +1,43 @@
+.Tv-Home-Inline-Link {
+    display: inline-flex;
+    align-items: center;
+
+    margin-left: 0.35rem;
+
+    color: var(--accent);
+    font-weight: 700;
+
+    text-decoration: underline;
+    text-decoration-color: var(--accent-border);
+    text-underline-offset: 3px;
+}
+
+.Tv-Home-Inline-Link:hover {
+    color: var(--accent-strong);
+}
+
+.Tv-Home .Home-Quick-Nav {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+/* The five-up TV quick nav is tighter than the movie layout, so let
+   descriptions wrap to a second line instead of clipping mid-word. */
+.Tv-Home .Home-Quick-Text > span {
+    display: -webkit-box;
+    overflow: hidden;
+
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+@media (max-width: 640px) {
+    .Tv-Home .Home-Quick-Nav {
+        grid-template-columns: 1fr;
+    }
+
+    .Tv-Home-Inline-Link {
+        display: block;
+        margin: 0.45rem 0 0;
+    }
+}

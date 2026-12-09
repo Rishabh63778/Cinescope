@@ -4,6 +4,10 @@ import Login from "./pages/Login.jsx"
 import Home from "./pages/Home.jsx"
 import MovieDisplay from "./pages/MovieDisplay.jsx"
 import MovieListing from "./pages/MovieListing.jsx"
+import TvHome from "./pages/TvHome.jsx"
+import TvListing from "./pages/TvListing.jsx"
+import TvGenreHub from "./pages/TvGenreHub.jsx"
+import TvDisplay from "./pages/TvDisplay.jsx"
 import GenreHub from "./pages/GenreHub.jsx"
 import Person from "./pages/Person.jsx"
 import Favourites from "./pages/Favourites.jsx"
@@ -24,6 +28,11 @@ function App() {
         <Route path="/movies" element={<MovieListing />} />
         <Route path="/movies/genre/:genreId" element={<MovieListing />} />
         <Route path="/movies/:listKey" element={<MovieListing />} />
+        <Route path="/tv" element={<TvHome />} />
+        <Route path="/tv/browse/:listKey" element={<TvListing />} />
+        <Route path="/tv/genre/:genreId" element={<TvListing />} />
+        <Route path="/tv/genres" element={<TvGenreHub />} />
+        <Route path="/tv/:id" element={<TvDisplay />} />
         <Route path="/genres" element={<GenreHub />} />
         <Route path="/favourites" element={
           <ProtectedRoute>

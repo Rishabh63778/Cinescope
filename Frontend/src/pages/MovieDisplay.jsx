@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Link, useParams } from "react-router-dom"
+import { Link, useLocation, useParams } from "react-router-dom"
 import api from "../api/axios.js"
 import FavouriteButton from "../components/FavouriteButton.jsx"
 import MovieCard from "../components/MovieCard.jsx"
@@ -15,6 +15,7 @@ import {
     StarIcon
 } from "../components/Icons.jsx"
 import getInitials from "../utils/initials.js"
+import { createPersonLinkState } from "../utils/personNavigation.js"
 import "../styles/MovieDisplay.css"
 
 const formatRuntime = (minutes) => {
@@ -104,6 +105,7 @@ function DetailSkeleton() {
 
 function MovieDisplay() {
     const { id } = useParams()
+    const location = useLocation()
 
     const [movie, setMovie] = useState(null)
     const [loading, setLoading] = useState(true)
@@ -241,6 +243,7 @@ function MovieDisplay() {
     const imdbPath = movie.imdbId
         ? `https://www.imdb.com/title/${movie.imdbId}/`
         : null
+    const personLinkState = createPersonLinkState(location, "movie", movie.title)
 
     return (
         <div className="Movie-Detail">
@@ -461,6 +464,7 @@ function MovieDisplay() {
                                                             className="Detail-Cast-Card"
                                                             key={`${member.id}-${member.order}`}
                                                             to={`/person/${member.id}`}
+                                                            state={personLinkState}
                                                         >
                                                             <span className="Detail-Cast-Photo">
                                                                 {
@@ -539,6 +543,7 @@ function MovieDisplay() {
                                                                             className="Detail-Crew-Card"
                                                                             key={director.id}
                                                                             to={`/person/${director.id}`}
+                                                                            state={personLinkState}
                                                                         >
                                                                             {content}
                                                                         </Link>
@@ -569,6 +574,7 @@ function MovieDisplay() {
                                                                         className="Detail-Crew-Card Detail-Crew-Card--Compact"
                                                                         key={member.id}
                                                                         to={`/person/${member.id}`}
+                                                                        state={personLinkState}
                                                                     >
                                                                         <span className="Detail-Crew-Photo">
                                                                             {

@@ -13,6 +13,12 @@ router.route("/")
     .get(verifyJWT, getfavourites)
     .post(verifyJWT, addfavourite)
 
+// Explicit media-type routes are the preferred API. The one-segment route
+// remains for older clients and defaults to movie.
+router.route("/:mediaType/:mediaId")
+    .get(verifyJWT, checkfavourite)
+    .delete(verifyJWT, removefavourite)
+
 router.route("/:movieId")
     .get(verifyJWT, checkfavourite)
     .delete(verifyJWT, removefavourite)

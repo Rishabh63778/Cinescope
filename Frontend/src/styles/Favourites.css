@@ -269,3 +269,78 @@
         gap: 0.7rem;
     }
 }
+
+/* ------------------------------------------------------------
+   Media type filter
+   ------------------------------------------------------------ */
+
+.Favourites-Filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+
+    margin-top: 1.15rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.Favourites-Filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+
+    min-height: 34px;
+    padding: 0.3rem 0.8rem;
+
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.74rem;
+    font-weight: 700;
+
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.Favourites-Filter svg {
+    width: 13px;
+    height: 13px;
+}
+
+.Favourites-Filter > span {
+    color: var(--text-dim);
+    font-size: 0.66rem;
+    font-weight: 800;
+}
+
+.Favourites-Filter:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+}
+
+.Favourites-Filter.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent-strong);
+}
+
+.Favourites-Filter.is-active > span {
+    color: var(--accent);
+}
+
+@media (max-width: 600px) {
+    .Favourites-Filters {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 0.2rem;
+    }
+
+    .Favourites-Filter {
+        flex: 0 0 auto;
+    }
+}

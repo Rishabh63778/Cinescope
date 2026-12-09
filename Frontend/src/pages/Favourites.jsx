@@ -4,18 +4,31 @@ import api from "../api/axios.js"
 import MovieCard from "../components/MovieCard.jsx"
 import Navbar from "../components/Navbar.jsx"
 import SiteFooter from "../components/SiteFooter.jsx"
+import TvCard from "../components/TvCard.jsx"
 import {
     ArrowLeftIcon,
     ArrowRightIcon,
     FilmIcon,
     HeartIcon,
     SearchIcon,
+    TvIcon,
     UserIcon
 } from "../components/Icons.jsx"
 import "../styles/Favourites.css"
 
+const FILTERS = [
+    { key: "all", label: "All titles" },
+    { key: "movie", label: "Movies" },
+    { key: "tv", label: "TV shows" }
+]
+
+const getMediaType = (item) => (
+    item?.mediaType === "tv" ? "tv" : "movie"
+)
+
 function Favourites() {
     const [favourites, setFavourites] = useState([])
+    const [filter, setFilter] = useState("all")
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
     const [unauthorized, setUnauthorized] = useState(false)
@@ -59,13 +72,27 @@ function Favourites() {
         }
     }, [reloadToken])
 
-    const handleFavouriteToggle = (movieId) => (nowFavourite) => {
+    const handleFavouriteToggle = (id, mediaType) => (nowFavourite) => {
         if (nowFavourite) return
 
         setFavourites((current) => (
-            current.filter((movie) => movie.id !== movieId)
+            current.filter((item) => !(
+                Number(item.id) === Number(id)
+                && getMediaType(item) === mediaType
+            ))
         ))
     }
+
+    const movieCount = favourites.filter((item) => getMediaType(item) === "movie").length
+    const tvCount = favourites.filter((item) => getMediaType(item) === "tv").length
+    const filterCounts = {
+        all: favourites.length,
+        movie: movieCount,
+        tv: tvCount
+    }
+    const visibleFavourites = filter === "all"
+        ? favourites
+        : favourites.filter((item) => getMediaType(item) === filter)
 
     const renderSkeleton = () => (
         <div className="Favourites-Skeleton-Grid" aria-hidden="true">
@@ -97,8 +124,8 @@ function Favourites() {
                             <span className="Eyebrow">Your library</span>
                             <h1>My favourites</h1>
                             <p>
-                                The films you have saved. Remove one at any time using
-                                the heart on its poster.
+                                The movies and TV shows you have saved. Remove one at
+                                any time using the heart on its poster.
                             </p>
                         </div>
 
@@ -111,6 +138,37 @@ function Favourites() {
                                 )
                         }
                     </div>
+
+                    {
+                        !loading && !unauthorized && !error && favourites.length > 0 && (
+                            <div
+                                className="Favourites-Filters"
+                                role="group"
+                                aria-label="Filter favourites by media type"
+                            >
+                                {
+                                    FILTERS.map((item) => (
+                                        <button
+                                            key={item.key}
+                                            type="button"
+                                            className={
+                                                filter === item.key
+                                                    ? "Favourites-Filter is-active"
+                                                    : "Favourites-Filter"
+                                            }
+                                            aria-pressed={filter === item.key}
+                                            onClick={() => setFilter(item.key)}
+                                        >
+                                            {item.key === "movie" && <FilmIcon />}
+                                            {item.key === "tv" && <TvIcon />}
+                                            {item.label}
+                                            <span>{filterCounts[item.key]}</span>
+                                        </button>
+                                    ))
+                                }
+                            </div>
+                        )
+                    }
                 </header>
 
                 <section
@@ -154,13 +212,17 @@ function Favourites() {
                                 </span>
                                 <h2>Your library is waiting</h2>
                                 <p>
-                                    Tap the heart on any movie to keep it here. Start with
-                                    today&apos;s most popular films.
+                                    Tap the heart on any movie or TV show to keep it
+                                    here. Start with what everyone is watching today.
                                 </p>
                                 <div className="Favourites-State-Actions">
                                     <Link to="/movies" className="Button Button--primary">
                                         Browse movies
                                         <ArrowRightIcon />
+                                    </Link>
+                                    <Link to="/tv" className="Button Button--secondary">
+                                        <TvIcon />
+                                        Browse TV shows
                                     </Link>
                                     <Link to="/search" className="Button Button--ghost">
                                         <SearchIcon />
@@ -168,28 +230,70 @@ function Favourites() {
                                     </Link>
                                 </div>
                             </div>
+                        ) : visibleFavourites.length === 0 ? (
+                            <div className="State-Card Favourites-State">
+                                <span className="State-Icon">
+                                    {filter === "tv" ? <TvIcon /> : <FilmIcon />}
+                                </span>
+                                <h2>
+                                    No {filter === "tv" ? "TV shows" : "movies"} saved yet
+                                </h2>
+                                <p>
+                                    You have saved other titles, but none in this
+                                    category. Switch the filter or find something new.
+                                </p>
+                                <div className="Favourites-State-Actions">
+                                    <button
+                                        type="button"
+                                        className="Button Button--primary"
+                                        onClick={() => setFilter("all")}
+                                    >
+                                        Show all titles
+                                    </button>
+                                    <Link
+                                        to={filter === "tv" ? "/tv" : "/movies"}
+                                        className="Button Button--ghost"
+                                    >
+                                        Browse {filter === "tv" ? "TV" : "movies"}
+                                    </Link>
+                                </div>
+                            </div>
                         ) : (
                             <>
                                 <div className="Movie-Grid">
                                     {
-                                        favourites.map((movie) => (
-                                            <MovieCard
-                                                key={movie.id}
-                                                movie={movie}
-                                                onFavouriteToggle={handleFavouriteToggle(movie.id)}
-                                            />
-                                        ))
+                                        visibleFavourites.map((item) => {
+                                            const mediaType = getMediaType(item)
+
+                                            return mediaType === "tv" ? (
+                                                <TvCard
+                                                    key={`tv:${item.id}`}
+                                                    show={item}
+                                                    onFavouriteToggle={
+                                                        handleFavouriteToggle(item.id, mediaType)
+                                                    }
+                                                />
+                                            ) : (
+                                                <MovieCard
+                                                    key={`movie:${item.id}`}
+                                                    movie={item}
+                                                    onFavouriteToggle={
+                                                        handleFavouriteToggle(item.id, mediaType)
+                                                    }
+                                                />
+                                            )
+                                        })
                                     }
                                 </div>
 
                                 <div className="Favourites-Footer-Note">
                                     <p>
                                         Missing something? Search the catalogue and tap the
-                                        heart on any film to add it back.
+                                        heart on any title to add it back.
                                     </p>
                                     <Link to="/search" className="Button Button--ghost Button--sm">
                                         <SearchIcon />
-                                        Find more films
+                                        Find more titles
                                     </Link>
                                 </div>
                             </>

@@ -5,6 +5,7 @@ import { fetchGenres } from "../api/movieMetadata.js"
 import FavouriteButton from "../components/FavouriteButton.jsx"
 import Navbar from "../components/Navbar.jsx"
 import MovieRow from "../components/MovieRow.jsx"
+import TvShowCarousel from "../components/TvShowCarousel.jsx"
 import SiteFooter from "../components/SiteFooter.jsx"
 import {
     ArrowRightIcon,
@@ -13,7 +14,8 @@ import {
     SearchIcon,
     SparkleIcon,
     StarIcon,
-    TicketIcon
+    TicketIcon,
+    TvIcon
 } from "../components/Icons.jsx"
 import { FEATURED_GENRE_NAMES } from "../constants/movieLists.js"
 import "../styles/Home.css"
@@ -78,10 +80,10 @@ const QUICK_LINKS = [
         icon: FilmIcon
     },
     {
-        title: "Top rated",
-        description: "The highest-scoring films on TMDB.",
-        to: "/movies/top-rated",
-        icon: StarIcon
+        title: "Browse TV shows",
+        description: "Trending, airing today and on the air.",
+        to: "/tv",
+        icon: TvIcon
     },
     {
         title: "Genre rankings",
@@ -133,6 +135,11 @@ function Home() {
     const [genreError, setGenreError] = useState("")
     const [genreReloadToken, setGenreReloadToken] = useState(0)
 
+    const [tvRow, setTvRow] = useState([])
+    const [tvLoading, setTvLoading] = useState(true)
+    const [tvError, setTvError] = useState("")
+    const [tvReloadToken, setTvReloadToken] = useState(0)
+
     useEffect(() => {
         let cancelled = false
 
@@ -183,6 +190,50 @@ function Home() {
             cancelled = true
         }
     }, [homeReloadToken])
+
+    useEffect(() => {
+        let cancelled = false
+        const controller = new AbortController()
+
+        const fetchTvRow = async () => {
+            setTvLoading(true)
+            setTvError("")
+
+            try {
+                const response = await api.get("/tv", {
+                    params: { category: "trending" },
+                    signal: controller.signal
+                })
+
+                if (!cancelled) {
+                    setTvRow(response.data?.data?.results || [])
+                }
+            } catch (err) {
+                if (cancelled) return
+
+                if (err.code === "ERR_CANCELED" || err.name === "CanceledError") {
+                    return
+                }
+
+                setTvRow([])
+                setTvError(
+                    err.response?.data?.message
+                    || "Unable to load trending TV shows right now."
+                )
+            } finally {
+                if (!cancelled) {
+                    setTvLoading(false)
+                }
+            }
+        }
+
+        fetchTvRow()
+
+        return () => {
+            cancelled = true
+            controller.abort()
+        }
+    }, [tvReloadToken])
 
     useEffect(() => {
         let cancelled = false
@@ -486,6 +537,14 @@ function Home() {
                                             ))
                                         }
 
+                                        <TvShowCarousel
+                                            title="Trending TV Shows"
+                                            subtitle="The series everyone is watching and talking about right now."
+                                            eyebrow="On television"
+                                            viewAllTo="/tv"
+                                            loading
+                                        />
+
                                         <MovieRow
                                             title="Highest Rated by Genre"
                                             subtitle="Top-rated movies in the genres you love."
@@ -509,6 +568,17 @@ function Home() {
                                                 />
                                             ))
                                         }
+
+                                        <TvShowCarousel
+                                            title="Trending TV Shows"
+                                            subtitle="The series everyone is watching and talking about right now."
+                                            eyebrow="On television"
+                                            shows={tvRow}
+                                            viewAllTo="/tv"
+                                            loading={tvLoading}
+                                            error={tvError}
+                                            onRetry={() => setTvReloadToken((current) => current + 1)}
+                                        />
 
                                         <MovieRow
                                             title="Highest Rated by Genre"
@@ -566,9 +636,9 @@ function Home() {
                                     </span>
                                     <h2>Keep the films you love in one place.</h2>
                                     <p>
-                                        Save any movie from CineScope to your personal
-                                        favourites and return to it whenever the mood
-                                        strikes.
+                                        Save any movie or TV show from CineScope to your
+                                        personal favourites and return to it whenever the
+                                        mood strikes.
                                     </p>
                                 </div>
 
@@ -577,7 +647,7 @@ function Home() {
                                         View favourites
                                     </Link>
                                     <Link to="/search" className="Button Button--ghost">
-                                        Find a film
+                                        Find something to watch
                                     </Link>
                                 </div>
                             </section>

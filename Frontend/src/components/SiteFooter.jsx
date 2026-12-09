@@ -37,8 +37,8 @@ function SiteFooter() {
                     </Link>
 
                     <p>
-                        A considered way to discover films, follow the people who
-                        make them and keep the ones you love close.
+                        A considered way to discover films and series, follow the
+                        people who make them and keep the ones you love close.
                     </p>
                 </div>
 
@@ -46,6 +46,7 @@ function SiteFooter() {
                     <span className="Site-Footer-Heading">Explore</span>
                     <FooterLink to="/home">Home</FooterLink>
                     <FooterLink to="/movies">Movies</FooterLink>
+                    <FooterLink to="/tv">TV shows</FooterLink>
                     <FooterLink to="/movies/top-rated">Top rated</FooterLink>
                     <FooterLink to="/genres">Genres</FooterLink>
                 </nav>
@@ -74,7 +75,7 @@ function SiteFooter() {
                 <div className="Site-Footer-Attribution">
                     <span className="Site-Footer-Heading">Data</span>
                     <p>
-                        Movie data provided by{" "}
+                        Movie and TV data provided by{" "}
                         <a
                             href="https://www.themoviedb.org"
                             target="_blank"
@@ -89,7 +90,7 @@ function SiteFooter() {
             </div>
 
             <div className="Site-Footer-Bottom">
-                <span>© {new Date().getFullYear()} CineScope. Made for movie lovers.</span>
+                <span>© {new Date().getFullYear()} CineScope. Made for screen lovers.</span>
                 <span className="Site-Footer-Tagline">Find your next frame.</span>
             </div>
         </footer>

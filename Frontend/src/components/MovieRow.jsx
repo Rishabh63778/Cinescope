@@ -13,6 +13,10 @@ function MovieRow({
     subtitle,
     eyebrow = "",
     movies = [],
+    items = null,
+    renderItem,
+    emptyMessage = "No movies are available in this collection yet.",
+    eyebrowIcon: EyebrowIcon = FilmIcon,
     viewAllTo,
     loading = false,
     error = "",
@@ -25,6 +29,9 @@ function MovieRow({
         canScrollLeft: false,
         canScrollRight: false
     })
+
+    const collection = Array.isArray(items) ? items : movies
+    const collectionSize = collection.length
 
     const updateScrollState = useCallback(() => {
         const track = trackRef.current
@@ -55,7 +62,7 @@ function MovieRow({
             track.removeEventListener("scroll", updateScrollState)
             observer.disconnect()
         }
-    }, [updateScrollState, movies, loading])
+    }, [updateScrollState, collectionSize, loading])
 
     const scrollBy = (direction) => {
         const track = trackRef.current
@@ -77,7 +84,7 @@ function MovieRow({
                     {
                         eyebrow && (
                             <span className="Movie-Row-Eyebrow">
-                                <FilmIcon />
+                                <EyebrowIcon />
                                 {eyebrow}
                             </span>
                         )
@@ -111,7 +118,7 @@ function MovieRow({
                     }
 
                     {
-                        !loading && !error && movies.length > 0 && (
+                        !loading && !error && collectionSize > 0 && (
                             <div className="Movie-Row-Arrows">
                                 <button
                                     type="button"
@@ -165,7 +172,7 @@ function MovieRow({
                             )
                         }
                     </div>
-                ) : movies.length > 0 ? (
+                ) : collectionSize > 0 ? (
                     <div
                         className="Movie-Row-Track"
                         ref={trackRef}
@@ -173,13 +180,15 @@ function MovieRow({
                         aria-label={`${title} carousel`}
                     >
                         {
-                            movies.map((movie) => (
-                                <MovieCard key={movie.id} movie={movie} />
-                            ))
+                            renderItem
+                                ? collection.map((item) => renderItem(item))
+                                : collection.map((movie) => (
+                                    <MovieCard key={movie.id} movie={movie} />
+                                ))
                         }
                     </div>
                 ) : (
-                    <p className="Movie-Row-Empty">No movies are available in this collection yet.</p>
+                    <p className="Movie-Row-Empty">{emptyMessage}</p>
                 )
             }
         </section>

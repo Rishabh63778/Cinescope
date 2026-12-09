@@ -4,6 +4,7 @@ import cookieparser from "cookie-parser"
 import userRouter from "./routes/user.routes.js"
 import authRouter from "./routes/auth.routes.js"
 import movieRouter from "./routes/movie.routes.js"
+import tvRouter from "./routes/tv.routes.js"
 import personRouter from "./routes/person.routes.js"
 import searchRouter from "./routes/search.routes.js"
 import favouriteRouter from "./routes/favourite.routes.js"
@@ -27,6 +28,7 @@ app.get("/", (req, res) => {
 app.use("/users", userRouter)
 app.use("/api/auth", authRouter)
 app.use("/movies", movieRouter)
+app.use("/tv", tvRouter)
 app.use("/people", personRouter)
 app.use("/search", searchRouter)
 app.use("/favourites", favouriteRouter)

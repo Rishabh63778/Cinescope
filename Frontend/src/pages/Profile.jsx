@@ -216,7 +216,7 @@ function Profile() {
                                 </Link>
                                 <Link to="/search" className="Button Button--ghost">
                                     <SearchIcon />
-                                    Find a film
+                                    Find something to watch
                                 </Link>
                             </div>
                         </div>
@@ -230,7 +230,7 @@ function Profile() {
                             </div>
 
                             <Link to="/home" className="Profile-Browse-Link">
-                                Browse films
+                                Browse titles
                                 <ArrowRightIcon />
                             </Link>
                         </div>

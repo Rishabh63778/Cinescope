@@ -1,0 +1,140 @@
+.Episode-Card {
+    display: grid;
+    grid-template-columns: minmax(128px, 172px) minmax(0, 1fr);
+    gap: 1rem;
+
+    padding: 0.75rem;
+
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.Episode-Card:hover {
+    background: var(--surface-2);
+    border-color: var(--border);
+}
+
+.Episode-Card-Media {
+    position: relative;
+    overflow: hidden;
+
+    aspect-ratio: 16 / 9;
+
+    background: var(--surface-3);
+    border-radius: var(--radius-sm);
+}
+
+.Episode-Card-Media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.Episode-Card-Fallback {
+    display: grid;
+    place-items: center;
+
+    width: 100%;
+    height: 100%;
+
+    background:
+        radial-gradient(circle at 70% 20%, var(--accent-soft), transparent 48%),
+        linear-gradient(150deg, var(--surface-3), var(--surface-1));
+
+    color: var(--text-dim);
+}
+
+.Episode-Card-Fallback svg {
+    width: 24px;
+    height: 24px;
+}
+
+.Episode-Card-Code {
+    position: absolute;
+    left: 0.45rem;
+    bottom: 0.45rem;
+
+    padding: 0.16rem 0.45rem;
+
+    background: rgba(6, 7, 9, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--radius-pill);
+
+    color: var(--text);
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+.Episode-Card-Body {
+    min-width: 0;
+    padding: 0.15rem 0.15rem 0.15rem 0;
+}
+
+.Episode-Card-Body h3 {
+    font-size: 0.96rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.Episode-Card-Meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.7rem;
+
+    margin-top: 0.35rem;
+
+    color: var(--text-muted);
+    font-size: 0.69rem;
+    font-weight: 600;
+}
+
+.Episode-Card-Meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.Episode-Card-Meta svg {
+    width: 11px;
+    height: 11px;
+    color: var(--text-dim);
+}
+
+.Episode-Card-Rating {
+    color: var(--text);
+}
+
+.Episode-Card-Rating svg {
+    color: var(--rating);
+}
+
+.Episode-Card-Overview {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+
+    margin-top: 0.5rem;
+
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 620px) {
+    .Episode-Card {
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+    }
+
+    .Episode-Card-Overview {
+        -webkit-line-clamp: 4;
+    }
+}

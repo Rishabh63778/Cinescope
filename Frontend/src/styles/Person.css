@@ -20,28 +20,13 @@
 }
 
 .Person-Back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-
-    min-height: 36px;
     margin-bottom: clamp(1.1rem, 2.4vw, 1.6rem);
-
-    color: var(--text-muted);
-    font-size: 0.76rem;
-    font-weight: 650;
-
-    transition: color var(--transition-fast);
 }
 
 .Person-Back svg {
     width: 15px;
     height: 15px;
     transition: transform var(--transition-fast);
-}
-
-.Person-Back:hover {
-    color: var(--accent);
 }
 
 .Person-Back:hover svg {
@@ -231,6 +216,25 @@
     background: var(--accent-soft);
     border-color: var(--accent-border);
     color: var(--text);
+}
+
+.Person-KnownFor-Type {
+    display: inline-flex;
+    align-items: center;
+
+    margin-left: 0.4rem;
+    padding: 0.02rem 0.3rem;
+
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+
+    color: var(--text-dim);
+    font-size: 0.52rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    vertical-align: 1px;
 }
 
 .Person-KnownFor-Chip--Static {
@@ -662,6 +666,53 @@
 
 .Person-Filmography-Panel {
     min-width: 0;
+}
+
+.Person-Filmography-Split {
+    margin: -0.1rem 0 1rem;
+
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.Person-Media-Filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.32rem;
+
+    margin-bottom: 1.15rem;
+}
+
+.Person-Media-Filter-Button {
+    min-height: 30px;
+    padding: 0.22rem 0.68rem;
+
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.4;
+
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.Person-Media-Filter-Button:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+}
+
+.Person-Media-Filter-Button.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent-strong);
 }
 
 .Filmography-Grid {

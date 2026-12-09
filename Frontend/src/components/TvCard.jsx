@@ -1,47 +1,51 @@
 import { useState } from "react"
-import { ExternalLinkIcon, StarIcon, TvIcon } from "./Icons.jsx"
+import { Link } from "react-router-dom"
+import FavouriteButton from "./FavouriteButton.jsx"
+import { ArrowRightIcon, StarIcon, TvIcon } from "./Icons.jsx"
 import "../styles/TvCard.css"
 
-function TvCard({ show }) {
+function TvCard({ show, className = "", onFavouriteToggle }) {
     const [imageFailed, setImageFailed] = useState(false)
 
     const posterUrl = show.poster?.url
     const showPoster = Boolean(posterUrl) && !imageFailed
-    const tmdbUrl = `https://www.themoviedb.org/tv/${show.id}`
+    const showPath = `/tv/${show.id}`
     const rating = Number(show.rating)
     const hasRating = Number.isFinite(rating) && rating > 0
     const genres = show.genre?.slice(0, 2) || []
+    const seasonCount = Number(show.numberOfSeasons || show.seasonCount)
 
     return (
-        <article className="Tv-Card">
-            <a
-                className="Tv-Card-Media"
-                href={tmdbUrl}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Open ${show.title} on TMDB`}
-            >
-                {
-                    showPoster ? (
-                        <img
-                            className="Tv-Card-Poster"
-                            src={posterUrl}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            onError={() => setImageFailed(true)}
-                        />
-                    ) : (
-                        <span className="Tv-Card-Fallback">{show.title}</span>
-                    )
-                }
+        <article className={`Tv-Card${className ? ` ${className}` : ""}`}>
+            <div className="Tv-Card-Media">
+                <Link
+                    to={showPath}
+                    className="Tv-Card-Poster-Link"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                >
+                    {
+                        showPoster ? (
+                            <img
+                                className="Tv-Card-Poster"
+                                src={posterUrl}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                onError={() => setImageFailed(true)}
+                            />
+                        ) : (
+                            <span className="Tv-Card-Fallback">{show.title}</span>
+                        )
+                    }
 
-                <span className="Tv-Card-Scrim" aria-hidden="true" />
+                    <span className="Tv-Card-Scrim" aria-hidden="true" />
 
-                <span className="Tv-Card-Badge">
-                    <TvIcon />
-                    TV Series
-                </span>
+                    <span className="Tv-Card-Badge">
+                        <TvIcon />
+                        TV Series
+                    </span>
+                </Link>
 
                 {
                     hasRating && (
@@ -52,20 +56,35 @@ function TvCard({ show }) {
                     )
                 }
 
-                <span className="Tv-Card-External" aria-hidden="true">
-                    <ExternalLinkIcon />
-                </span>
-            </a>
+                <FavouriteButton
+                    movieId={show.id}
+                    mediaType="tv"
+                    title={show.title}
+                    variant="icon"
+                    showLabel={false}
+                    className="Tv-Card-Favourite"
+                    onToggled={onFavouriteToggle}
+                />
+            </div>
 
             <div className="Tv-Card-Info">
                 <h3>
-                    <a href={tmdbUrl} target="_blank" rel="noreferrer">
-                        {show.title}
-                    </a>
+                    <Link to={showPath}>{show.title}</Link>
                 </h3>
 
                 <div className="Tv-Card-Meta">
                     <span>{show.year || "Year TBA"}</span>
+
+                    {
+                        Number.isFinite(seasonCount) && seasonCount > 0 && (
+                            <>
+                                <span className="Dot" aria-hidden="true">·</span>
+                                <span>
+                                    {seasonCount} {seasonCount === 1 ? "season" : "seasons"}
+                                </span>
+                            </>
+                        )
+                    }
 
                     {
                         genres.length > 0 && (
@@ -79,10 +98,10 @@ function TvCard({ show }) {
                     }
                 </div>
 
-                <span className="Tv-Card-Link">
-                    View on TMDB
-                    <ExternalLinkIcon />
-                </span>
+                <Link to={showPath} className="Tv-Card-Link">
+                    View series
+                    <ArrowRightIcon />
+                </Link>
             </div>
         </article>
     )

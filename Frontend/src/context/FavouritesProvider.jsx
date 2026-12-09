@@ -9,12 +9,26 @@ import api from "../api/axios.js"
 import { useAuth } from "./useAuth.js"
 import { FavouritesContext } from "./favouritesContext.js"
 
-const EMPTY_IDS = new Set()
+const EMPTY_KEYS = new Set()
 
-const toFavouriteIds = (entries) => new Set(
+const normalizeMediaType = (value) => (
+    value === "tv" ? "tv" : "movie"
+)
+
+const getFavouriteKey = (id, mediaType = "movie") => (
+    `${normalizeMediaType(mediaType)}:${Number(id)}`
+)
+
+const toFavouriteKeys = (entries) => new Set(
     (Array.isArray(entries) ? entries : [])
-        .map((entry) => Number(entry?.id))
-        .filter(Number.isFinite)
+        .map((entry) => {
+            const id = Number(entry?.id)
+
+            if (!Number.isFinite(id)) return null
+
+            return getFavouriteKey(id, entry?.mediaType)
+        })
+        .filter(Boolean)
 )
 
 const authRequired = () => {
@@ -29,9 +43,9 @@ export function FavouritesProvider({ children }) {
 
     const [library, setLibrary] = useState(() => ({
         userId: null,
-        ids: EMPTY_IDS
+        keys: EMPTY_KEYS
     }))
-    const [pendingIds, setPendingIds] = useState(() => new Set())
+    const [pendingKeys, setPendingKeys] = useState(() => new Set())
 
     const requestRef = useRef(0)
 
@@ -50,7 +64,7 @@ export function FavouritesProvider({ children }) {
 
                 setLibrary({
                     userId,
-                    ids: toFavouriteIds(response.data?.data)
+                    keys: toFavouriteKeys(response.data?.data)
                 })
             })
             .catch((error) => {
@@ -65,7 +79,7 @@ export function FavouritesProvider({ children }) {
                     return
                 }
 
-                setLibrary({ userId, ids: EMPTY_IDS })
+                setLibrary({ userId, keys: EMPTY_KEYS })
             })
 
         return () => {
@@ -74,60 +88,62 @@ export function FavouritesProvider({ children }) {
         }
     }, [userId])
 
-    const favouriteIds = library.userId === userId
-        ? library.ids
-        : EMPTY_IDS
+    const favouriteKeys = library.userId === userId
+        ? library.keys
+        : EMPTY_KEYS
 
     const loading = Boolean(userId) && library.userId !== userId
 
-    const markPending = useCallback((movieId, pending) => {
-        setPendingIds((current) => {
+    const markPending = useCallback((key, pending) => {
+        setPendingKeys((current) => {
             const next = new Set(current)
 
             if (pending) {
-                next.add(movieId)
+                next.add(key)
             } else {
-                next.delete(movieId)
+                next.delete(key)
             }
 
             return next
         })
     }, [])
 
-    const toggleFavourite = useCallback(async (rawMovieId) => {
+    const toggleFavourite = useCallback(async (rawId, rawMediaType = "movie") => {
         if (!userId) throw authRequired()
 
-        const movieId = Number(rawMovieId)
+        const id = Number(rawId)
+        const mediaType = normalizeMediaType(rawMediaType)
 
-        if (!Number.isFinite(movieId)) {
-            throw new Error("Invalid movie.")
+        if (!Number.isFinite(id)) {
+            throw new Error("Invalid title.")
         }
 
         if (library.userId !== userId) {
             throw new Error("Your library is still loading. Please try again.")
         }
 
-        const wasFavourite = library.ids.has(movieId)
+        const key = getFavouriteKey(id, mediaType)
+        const wasFavourite = library.keys.has(key)
 
-        markPending(movieId, true)
+        markPending(key, true)
         setLibrary((current) => {
-            const base = current.userId === userId ? current.ids : EMPTY_IDS
+            const base = current.userId === userId ? current.keys : EMPTY_KEYS
             const next = new Set(base)
 
             if (wasFavourite) {
-                next.delete(movieId)
+                next.delete(key)
             } else {
-                next.add(movieId)
+                next.add(key)
             }
 
-            return { userId, ids: next }
+            return { userId, keys: next }
         })
 
         try {
             if (wasFavourite) {
-                await api.delete(`/favourites/${movieId}`)
+                await api.delete(`/favourites/${mediaType}/${id}`)
             } else {
-                await api.post("/favourites", { movieId })
+                await api.post("/favourites", { movieId: id, mediaType })
             }
 
             return !wasFavourite
@@ -135,68 +151,71 @@ export function FavouritesProvider({ children }) {
             setLibrary((current) => {
                 if (current.userId !== userId) return current
 
-                const next = new Set(current.ids)
+                const next = new Set(current.keys)
 
                 if (wasFavourite) {
-                    next.add(movieId)
+                    next.add(key)
                 } else {
-                    next.delete(movieId)
+                    next.delete(key)
                 }
 
-                return { userId, ids: next }
+                return { userId, keys: next }
             })
 
             throw error
         } finally {
-            markPending(movieId, false)
+            markPending(key, false)
         }
     }, [library, markPending, userId])
 
-    const removeFavourite = useCallback(async (rawMovieId) => {
+    const removeFavourite = useCallback(async (rawId, rawMediaType = "movie") => {
         if (!userId) throw authRequired()
 
-        const movieId = Number(rawMovieId)
+        const id = Number(rawId)
+        const mediaType = normalizeMediaType(rawMediaType)
 
-        if (!Number.isFinite(movieId)) {
-            throw new Error("Invalid movie.")
+        if (!Number.isFinite(id)) {
+            throw new Error("Invalid title.")
         }
 
-        markPending(movieId, true)
+        const key = getFavouriteKey(id, mediaType)
+
+        markPending(key, true)
 
         try {
-            await api.delete(`/favourites/${movieId}`)
+            await api.delete(`/favourites/${mediaType}/${id}`)
 
             setLibrary((current) => {
                 if (current.userId !== userId) return current
 
-                const next = new Set(current.ids)
-                next.delete(movieId)
-                return { userId, ids: next }
+                const next = new Set(current.keys)
+                next.delete(key)
+                return { userId, keys: next }
             })
 
             return true
         } finally {
-            markPending(movieId, false)
+            markPending(key, false)
         }
     }, [markPending, userId])
 
-    const isFavourite = useCallback((rawMovieId) => {
-        return favouriteIds.has(Number(rawMovieId))
-    }, [favouriteIds])
+    const isFavourite = useCallback((rawId, rawMediaType = "movie") => {
+        return favouriteKeys.has(getFavouriteKey(rawId, rawMediaType))
+    }, [favouriteKeys])
 
-    const isPending = useCallback((rawMovieId) => {
-        return pendingIds.has(Number(rawMovieId))
-    }, [pendingIds])
+    const isPending = useCallback((rawId, rawMediaType = "movie") => {
+        return pendingKeys.has(getFavouriteKey(rawId, rawMediaType))
+    }, [pendingKeys])
 
     const value = useMemo(() => ({
-        favouriteIds,
+        favouriteKeys,
         loading,
         isFavourite,
         isPending,
         toggleFavourite,
         removeFavourite
     }), [
-        favouriteIds,
+        favouriteKeys,
         loading,
         isFavourite,
         isPending,

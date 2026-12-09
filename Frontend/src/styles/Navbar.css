@@ -592,6 +592,239 @@
 }
 
 /* ------------------------------------------------------------
+   Search suggestions
+   ------------------------------------------------------------ */
+
+.Search-Suggestions {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    z-index: 120;
+
+    width: max(100%, 340px);
+    max-height: min(70vh, 560px);
+    overflow-y: auto;
+
+    padding: 0.5rem;
+
+    background: rgba(13, 15, 18, 0.98);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+
+    transform: translateX(-50%);
+}
+
+.Search-Suggestions-Label {
+    padding: 0.35rem 0.5rem 0.5rem;
+
+    color: var(--text-dim);
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.Search-Suggestions-List {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.Search-Suggestion {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+
+    width: 100%;
+    padding: 0.45rem;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+
+    color: var(--text-secondary);
+    text-align: left;
+
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.Search-Suggestion:hover,
+.Search-Suggestion.is-active {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--border-subtle);
+}
+
+.Search-Suggestion-Thumb {
+    display: grid;
+    place-items: center;
+
+    flex: 0 0 auto;
+    overflow: hidden;
+
+    width: 40px;
+    height: 54px;
+
+    background: var(--surface-3);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+}
+
+.Search-Suggestion-Thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.Search-Suggestion-Icon {
+    display: grid;
+    place-items: center;
+
+    color: var(--text-dim);
+}
+
+.Search-Suggestion-Icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+.Search-Suggestion-Text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+
+    min-width: 0;
+    flex: 1;
+}
+
+.Search-Suggestion-Text strong {
+    overflow: hidden;
+
+    color: var(--text);
+    font-size: 0.79rem;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.Search-Suggestion-Text > span {
+    overflow: hidden;
+
+    color: var(--text-muted);
+    font-size: 0.66rem;
+    font-weight: 550;
+    line-height: 1.4;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.Search-Suggestion-Type {
+    flex: 0 0 auto;
+
+    padding: 0.15rem 0.4rem;
+
+    background: var(--surface-3);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+
+    color: var(--text-muted);
+    font-size: 0.57rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.Search-Suggestion-Type--tv {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent-strong);
+}
+
+.Search-Suggestion-Type--person {
+    background: rgba(110, 168, 255, 0.12);
+    border-color: rgba(110, 168, 255, 0.28);
+    color: #9dc4ff;
+}
+
+.Search-Suggestions-All {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.55rem 0.5rem;
+
+    background: transparent;
+    border: none;
+    border-top: 1px solid var(--border-subtle);
+
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 750;
+    text-align: left;
+}
+
+.Search-Suggestions-All:hover {
+    color: var(--accent-strong);
+}
+
+.Search-Suggestions-All svg {
+    width: 14px;
+    height: 14px;
+}
+
+.Search-Suggestions-Empty {
+    padding: 0.9rem 0.6rem;
+
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.55;
+}
+
+.Search-Suggestions-Empty button {
+    display: block;
+
+    margin-top: 0.35rem;
+    padding: 0;
+
+    background: none;
+    border: none;
+
+    color: var(--accent);
+    font-size: 0.73rem;
+    font-weight: 750;
+    text-align: left;
+}
+
+.Search-Suggestions-Empty button:hover {
+    color: var(--accent-strong);
+}
+
+.Search-Suggestions-Loading {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+
+    padding: 0.55rem 0.45rem;
+}
+
+.Search-Suggestions-Loading .Skeleton-Block {
+    width: 100%;
+    height: 48px;
+    border-radius: var(--radius-md);
+}
+
+/* ------------------------------------------------------------
    Responsive
    ------------------------------------------------------------ */
 

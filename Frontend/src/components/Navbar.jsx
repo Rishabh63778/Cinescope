@@ -4,6 +4,7 @@ import { useAuth } from "../context/useAuth.js"
 import { getDisplayName } from "../utils/user.js"
 import ProfileDropdown from "./ProfileDropdown.jsx"
 import ProfileAvatar from "./ProfileAvatar.jsx"
+import SearchAutocomplete from "./SearchAutocomplete.jsx"
 import {
     CloseIcon,
     HeartIcon,
@@ -33,6 +34,13 @@ const NAV_ITEMS = [
         )
     },
     {
+        label: "TV",
+        to: "/tv",
+        isActive: (pathname) => (
+            pathname === "/tv" || pathname.startsWith("/tv/")
+        )
+    },
+    {
         label: "Top Rated",
         to: "/movies/top-rated",
         isActive: (pathname) => pathname === "/movies/top-rated"
@@ -50,66 +58,6 @@ const NAV_ITEMS = [
         isActive: (pathname) => pathname === "/favourites"
     }
 ]
-
-function NavbarSearch({ initialValue = "" }) {
-    const [value, setValue] = useState(initialValue)
-    const inputRef = useRef(null)
-    const navigate = useNavigate()
-
-    const handleSubmit = (event) => {
-        event.preventDefault()
-
-        const query = value.trim()
-
-        if (!query) {
-            navigate("/search")
-            return
-        }
-
-        navigate(`/search?q=${encodeURIComponent(query)}`)
-    }
-
-    return (
-        <form
-            className="Navbar-Search"
-            role="search"
-            onSubmit={handleSubmit}
-        >
-            <label className="Sr-Only" htmlFor="global-search">
-                Search movies, TV shows and people
-            </label>
-
-            <SearchIcon className="Navbar-Search-Icon" />
-
-            <input
-                id="global-search"
-                ref={inputRef}
-                type="search"
-                value={value}
-                onChange={(event) => setValue(event.target.value)}
-                placeholder="Search movies, TV, people"
-                autoComplete="off"
-                spellCheck="false"
-            />
-
-            {
-                value && (
-                    <button
-                        type="button"
-                        className="Navbar-Search-Clear"
-                        onClick={() => {
-                            setValue("")
-                            inputRef.current?.focus()
-                        }}
-                        aria-label="Clear search"
-                    >
-                        <CloseIcon />
-                    </button>
-                )
-            }
-        </form>
-    )
-}
 
 function MobileNavigation() {
     const { user, loading, logout } = useAuth()
@@ -353,7 +301,7 @@ function MobileNavigation() {
                             </div>
 
                             <p className="Nav-Mobile-Footer">
-                                Movie data powered by TMDB.
+                                Movie and TV data powered by TMDB.
                             </p>
                         </div>
                     </div>
@@ -417,7 +365,7 @@ function Navbar() {
                     </nav>
 
                     <div className="Navbar-Actions">
-                        <NavbarSearch
+                        <SearchAutocomplete
                             key={`search:${location.pathname}${location.search}`}
                             initialValue={searchQuery}
                         />

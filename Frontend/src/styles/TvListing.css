@@ -1,0 +1,64 @@
+.TvListing-Media-Link {
+    padding: 0;
+    background: transparent;
+    border: none;
+}
+
+.TvListing-Media-Link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+
+    min-height: 30px;
+    padding: 0.2rem 0.7rem;
+
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0;
+    white-space: nowrap;
+
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.TvListing-Media-Link a:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--text);
+}
+
+.TvListing-Media-Link svg {
+    width: 13px;
+    height: 13px;
+}
+
+.TvGenre-Movies-Link {
+    margin-left: auto;
+}
+
+.TvGenre-Movies-Link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.TvGenre-Movies-Link a:hover {
+    color: var(--accent-strong);
+}
+
+.TvGenre-Movies-Link svg {
+    width: 12px;
+    height: 12px;
+}

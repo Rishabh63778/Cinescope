@@ -8,14 +8,17 @@ function FilmographyCard({ credit }) {
 
     const posterUrl = credit.poster?.url
     const showPoster = Boolean(posterUrl) && !imageFailed
-    const moviePath = `/movie/${credit.id}`
+    const mediaType = credit.mediaType || credit.type || "movie"
+    const mediaPath = mediaType === "tv"
+        ? `/tv/${credit.id}`
+        : `/movie/${credit.id}`
     const rating = Number(credit.rating)
     const hasRating = Number.isFinite(rating) && rating > 0
 
     return (
         <article className="Filmography-Card">
             <Link
-                to={moviePath}
+                to={mediaPath}
                 className="Filmography-Media"
                 tabIndex={-1}
                 aria-hidden="true"
@@ -40,10 +43,14 @@ function FilmographyCard({ credit }) {
 
             <div className="Filmography-Info">
                 <h3>
-                    <Link to={moviePath}>{credit.title}</Link>
+                    <Link to={mediaPath}>{credit.title}</Link>
                 </h3>
 
                 <div className="Filmography-Meta">
+                    <span className={`Filmography-Type Filmography-Type--${mediaType}`}>
+                        {mediaType === "tv" ? "TV" : "Film"}
+                    </span>
+
                     <span>{credit.year || "Year TBA"}</span>
 
                     {
