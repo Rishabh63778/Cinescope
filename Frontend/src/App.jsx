@@ -13,6 +13,7 @@ import Person from "./pages/Person.jsx"
 import Favourites from "./pages/Favourites.jsx"
 import Profile from "./pages/Profile.jsx"
 import Search from "./pages/Search.jsx"
+import NotFound from "./pages/NotFound.jsx"
 import ProtectedRoute from "./components/ProtectedRoute.jsx"
 import PublicOnlyRoute from "./components/PublicOnlyRoute.jsx"
 
@@ -59,6 +60,7 @@ function App() {
         }></Route>
         <Route path="/movie/:id" element={<MovieDisplay />} />
         <Route path="/person/:id" element={<Person />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </>
   )
