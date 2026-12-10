@@ -3,7 +3,7 @@ import { user } from "../models/user.models.js"
 import ApiError from "../utils/apierror.js"
 import apiresponse from "../utils/apiresponse.js"
 import { uploadAvatar } from "../services/cloudinary.service.js"
-import { authCookieOptions } from "../utils/authCookie.js"
+import { authCookieOptions, getAuthCookieOptions } from "../utils/authCookie.js"
 import jwt from "jsonwebtoken"
 
 const generatetokens = async (id) => {
@@ -83,14 +83,12 @@ const loginuser = asynchandler(async (req, res) => {
     const loggedinUser = await user.findById(User._id).select("-password -RefreshToken")
 
     return res.status(200)
-        .cookie("AccessToken", accesstoken, authCookieOptions)
-        .cookie("RefreshToken", refreshtoken, authCookieOptions)
+        .cookie("AccessToken", accesstoken, getAuthCookieOptions(accesstoken))
+        .cookie("RefreshToken", refreshtoken, getAuthCookieOptions(refreshtoken))
         .json(
             new apiresponse(
                 200,
-                {
-                    user: loggedinUser, accesstoken, refreshtoken
-                },
+                { user: loggedinUser },
                 "User logged in successfully"
             )
         )
@@ -150,12 +148,12 @@ const refreshAccessToken = asynchandler(async (req, res) => {
 
     return res
         .status(200)
-        .cookie("AccessToken", accesstoken, authCookieOptions)
-        .cookie("RefreshToken", newrefreshtoken, authCookieOptions)
+        .cookie("AccessToken", accesstoken, getAuthCookieOptions(accesstoken))
+        .cookie("RefreshToken", newrefreshtoken, getAuthCookieOptions(newrefreshtoken))
         .json(
             new apiresponse(
                 200,
-                { accesstoken, refreshtoken: newrefreshtoken },
+                {},
                 "Access token refreshed"
             )
         )

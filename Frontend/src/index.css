@@ -12,3 +12,19 @@
     font-size: var(--text-sm);
     letter-spacing: 0.02em;
 }
+
+.Route-Loading-Message {
+    max-width: 420px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+
+    text-align: center;
+}
+
+.Route-Loading-Message p {
+    margin: 0;
+    line-height: 1.6;
+}

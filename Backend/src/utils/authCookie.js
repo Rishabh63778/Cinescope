@@ -1,3 +1,5 @@
+import jwt from "jsonwebtoken"
+
 const VALID_SAME_SITE = new Set(["lax", "strict", "none"])
 
 // Render sets NODE_ENV=production automatically for Node services.
@@ -34,9 +36,39 @@ const getSecure = () => {
     return isProduction
 }
 
+// Base options for both cookies. Clearing a cookie must use the same
+// httpOnly/secure/sameSite/path values so browsers match and remove it.
 export const authCookieOptions = Object.freeze({
     httpOnly: true,
     secure: getSecure(),
     sameSite,
     path: "/"
 })
+
+// Derive the browser cookie lifetime from the signed token's own exp claim.
+// This keeps each cookie from outliving its JWT, regardless of whether the
+// configured expiry is a number of seconds or a value such as "15m" or "10d".
+const getTokenMaxAge = (token) => {
+    if (!token) return null
+
+    const decoded = jwt.decode(token)
+
+    if (!decoded || typeof decoded !== "object" || !Number.isFinite(decoded.exp)) {
+        return null
+    }
+
+    return Math.max(0, (decoded.exp * 1000) - Date.now())
+}
+
+export const getAuthCookieOptions = (token) => {
+    const maxAge = getTokenMaxAge(token)
+
+    if (maxAge === null) {
+        return { ...authCookieOptions }
+    }
+
+    return {
+        ...authCookieOptions,
+        maxAge
+    }
+}

@@ -19,6 +19,7 @@ const getResponseUser = (response) => {
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null)
     const [loading, setLoading] = useState(true)
+    const [sessionError, setSessionError] = useState(null)
 
     useEffect(() => {
         const interceptorId = api.interceptors.response.use(
@@ -32,6 +33,7 @@ export function AuthProvider({ children }) {
 
                 if (refreshFailedWithAuthError) {
                     setUser(null)
+                    setSessionError(null)
                 }
 
                 return Promise.reject(error)
@@ -52,10 +54,21 @@ export function AuthProvider({ children }) {
 
                 if (!cancelled) {
                     setUser(getResponseUser(response))
+                    setSessionError(null)
                 }
             } catch (error) {
-                if (!cancelled && error.response?.status === 401) {
-                    setUser(null)
+                if (!cancelled) {
+                    if (error.response?.status === 401) {
+                        // The refresh token is invalid or expired, so this is
+                        // a genuine signed-out session.
+                        setUser(null)
+                        setSessionError(null)
+                    } else {
+                        // A network or server failure does not mean the
+                        // session is invalid. Keep the user signed in and
+                        // let protected routes offer a retry.
+                        setSessionError(error)
+                    }
                 }
             } finally {
                 if (!cancelled) {
@@ -76,6 +89,7 @@ export function AuthProvider({ children }) {
         const nextUser = getResponseUser(response)
 
         setUser(nextUser)
+        setSessionError(null)
         return nextUser
     }, [])
 
@@ -85,10 +99,14 @@ export function AuthProvider({ children }) {
             const nextUser = getResponseUser(response)
 
             setUser(nextUser)
+            setSessionError(null)
             return nextUser
         } catch (error) {
             if (error.response?.status === 401) {
                 setUser(null)
+                setSessionError(null)
+            } else {
+                setSessionError(error)
             }
 
             return null
@@ -108,6 +126,7 @@ export function AuthProvider({ children }) {
             // access token before retrying the logout request.
         } finally {
             setUser(null)
+            setSessionError(null)
             clearStoredAuthData()
         }
     }, [])
@@ -115,12 +134,13 @@ export function AuthProvider({ children }) {
     const value = useMemo(() => ({
         user,
         loading,
+        sessionError,
         isAuthenticated: Boolean(user),
         login,
         logout,
         refreshUser,
         updateUser
-    }), [user, loading, login, logout, refreshUser, updateUser])
+    }), [user, loading, sessionError, login, logout, refreshUser, updateUser])
 
     return (
         <AuthContext.Provider value={value}>

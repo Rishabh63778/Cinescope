@@ -14,15 +14,28 @@ import Favourites from "./pages/Favourites.jsx"
 import Profile from "./pages/Profile.jsx"
 import Search from "./pages/Search.jsx"
 import ProtectedRoute from "./components/ProtectedRoute.jsx"
+import PublicOnlyRoute from "./components/PublicOnlyRoute.jsx"
 
 
 function App() {
   return (
     <>
       <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />}></Route>
+        <Route path="/" element={
+          <PublicOnlyRoute>
+            <Login />
+          </PublicOnlyRoute>
+        } />
+        <Route path="/register" element={
+          <PublicOnlyRoute>
+            <Register />
+          </PublicOnlyRoute>
+        } />
+        <Route path="/login" element={
+          <PublicOnlyRoute>
+            <Login />
+          </PublicOnlyRoute>
+        } />
         <Route path="/home" element={<Home />}></Route>
         <Route path="/search" element={<Search />} />
         <Route path="/movies" element={<MovieListing />} />

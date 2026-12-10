@@ -90,7 +90,7 @@ The project is built for **discovery**, not streaming. It embeds official YouTub
 
 ### Accounts and library
 
-- Registration and login with hashed passwords and JWT access/refresh tokens in `httpOnly` cookies.
+- Registration and login with hashed passwords and persistent JWT access/refresh tokens in `httpOnly` cookies.
 - Protected routes for favourites and profile pages.
 - Favourites support both movies and TV shows with optimistic UI updates and toast feedback.
 - Profile page with avatar upload, client-side cropping and Cloudinary storage.
@@ -254,9 +254,9 @@ The app runs at **http://localhost:5173**. Keep `CORS_ORIGIN` in `Backend/.env` 
 | `CORS_ORIGIN` | Yes | `http://localhost:5173` | Exact frontend origin allowed by CORS |
 | `MONGODB_URI` | Yes | `mongodb+srv://...` | MongoDB Atlas connection string |
 | `ACCESS_TOKEN_SECRET` | Yes | Long random string | Signs short-lived access tokens |
-| `ACCESS_TOKEN_EXPIRY` | Yes | `1d` | Access token lifetime |
+| `ACCESS_TOKEN_EXPIRY` | Yes | `1d` | Access token lifetime; also determines the `AccessToken` cookie lifetime |
 | `REFRESH_TOKEN_SECRET` | Yes | Long random string | Signs refresh tokens |
-| `REFRESH_TOKEN_EXPIRY` | Yes | `10d` | Refresh token lifetime |
+| `REFRESH_TOKEN_EXPIRY` | Yes | `10d` | Refresh token lifetime; also determines the `RefreshToken` cookie lifetime |
 | `AUTH_COOKIE_SAME_SITE` | No | `none` in production, `lax` in development | Override the auth cookie SameSite mode |
 | `AUTH_COOKIE_SECURE` | No | `true` in production | Override the auth cookie Secure flag |
 | `TMDB_ACCESS_TOKEN` | Yes | TMDB v4 read token | Server-side TMDB authentication |
@@ -325,7 +325,7 @@ TMDB-backed list endpoints accept a `page` parameter. It defaults to `1` and is 
 | `PATCH` | `/users/change-password` | Yes | Change password with `oldpassword` and `newpassword` |
 | `PATCH` | `/users/avatar` | Yes | Upload a profile picture as multipart form field `avatar` |
 
-Login and refresh set two `httpOnly` cookies: `AccessToken` and `RefreshToken`. The response body also includes the tokens for clients that prefer header-based auth.
+Login and refresh set two persistent `httpOnly` cookies: `AccessToken` and `RefreshToken`. The tokens are never returned in the response body or exposed to JavaScript. Each cookie's `Max-Age` is derived from its JWT `exp` claim, so it expires no later than the corresponding token.
 
 ### Movies
 
@@ -449,10 +449,11 @@ The API never stores movie metadata in MongoDB — only TMDB IDs and user-specif
 
 - Access and refresh tokens are signed with separate secrets and lifetimes from the environment.
 - Refresh tokens are stored on the user document and rotated on every refresh; logging out removes the stored token.
-- `verifyJWT` accepts the cookie or a Bearer header and loads the user without the password and refresh token fields.
-- Cookies are `httpOnly` and `secure`; the CORS configuration allows credentials only from `CORS_ORIGIN`.
+- `verifyJWT` accepts the cookie or a Bearer header and loads the user without the password and refresh token fields. Invalid or expired JWTs return `401`; database and other server failures remain `500` so a temporary outage is not mistaken for an expired session.
+- Cookies are persistent, `httpOnly` and `secure`; the CORS configuration allows credentials only from `CORS_ORIGIN`. Browser cookie lifetimes are derived from the signed tokens' `exp` claims, so they never outlive `ACCESS_TOKEN_EXPIRY` or `REFRESH_TOKEN_EXPIRY`.
 - Because the Vercel frontend and Render API are on different sites, production cookies use `SameSite=None; Secure`. Local development uses `SameSite=Lax` over HTTP. This is selected from `NODE_ENV` (Render sets it to `production`) and can be overridden with `AUTH_COOKIE_SAME_SITE` / `AUTH_COOKIE_SECURE`.
 - The Axios client retries a request once through `/users/refresh` after a `401`, so the short-lived access token expires without logging the user out. Concurrent retries share a single refresh request.
+- On startup, the frontend keeps the app in a loading state while it calls `/api/auth/me`. If the access token has expired, the Axios interceptor refreshes the session and retries the request. Login and registration routes redirect an already-authenticated user to the app instead of showing the forms again.
 
 ### Awards
 
@@ -468,7 +469,7 @@ TMDB has no awards database. The project queries Wikidata for awards (`P166`) an
 
 ### Frontend state
 
-- `AuthProvider` restores the session from `/api/auth/me`, exposes login, logout and refresh-user helpers, and clears local state when tokens expire.
+- `AuthProvider` restores the session from `/api/auth/me` before rendering the app, exposes login, logout and refresh-user helpers, and clears local state only when the refresh token is genuinely invalid or expired. Temporary network or server failures show a retry state instead of redirecting to login.
 - `FavouritesProvider` preloads the user's favourite keys, applies optimistic updates and rolls them back on failure.
 - `ToastProvider` renders accessible notifications for success, error and info events.
 - Route-level pages handle their own loading, error, retry and empty states, with skeletons shown while data is in flight.
