@@ -257,6 +257,8 @@ The app runs at **http://localhost:5173**. Keep `CORS_ORIGIN` in `Backend/.env` 
 | `ACCESS_TOKEN_EXPIRY` | Yes | `1d` | Access token lifetime |
 | `REFRESH_TOKEN_SECRET` | Yes | Long random string | Signs refresh tokens |
 | `REFRESH_TOKEN_EXPIRY` | Yes | `10d` | Refresh token lifetime |
+| `AUTH_COOKIE_SAME_SITE` | No | `none` in production, `lax` in development | Override the auth cookie SameSite mode |
+| `AUTH_COOKIE_SECURE` | No | `true` in production | Override the auth cookie Secure flag |
 | `TMDB_ACCESS_TOKEN` | Yes | TMDB v4 read token | Server-side TMDB authentication |
 | `TMDB_BASE_URL` | No | `https://api.themoviedb.org/3` | TMDB API base URL |
 | `TMDB_IMAGE_BASE_URL` | No | `https://image.tmdb.org/t/p/` | TMDB image CDN base URL |
@@ -449,6 +451,8 @@ The API never stores movie metadata in MongoDB — only TMDB IDs and user-specif
 - Refresh tokens are stored on the user document and rotated on every refresh; logging out removes the stored token.
 - `verifyJWT` accepts the cookie or a Bearer header and loads the user without the password and refresh token fields.
 - Cookies are `httpOnly` and `secure`; the CORS configuration allows credentials only from `CORS_ORIGIN`.
+- Because the Vercel frontend and Render API are on different sites, production cookies use `SameSite=None; Secure`. Local development uses `SameSite=Lax` over HTTP. This is selected from `NODE_ENV` (Render sets it to `production`) and can be overridden with `AUTH_COOKIE_SAME_SITE` / `AUTH_COOKIE_SECURE`.
+- The Axios client retries a request once through `/users/refresh` after a `401`, so the short-lived access token expires without logging the user out. Concurrent retries share a single refresh request.
 
 ### Awards
 
@@ -495,7 +499,7 @@ TMDB has no awards database. The project queries Wikidata for awards (`P166`) an
 2. Set every required environment variable, including `CORS_ORIGIN` pointing at the deployed frontend origin.
 3. Use `npm start` as the start command. There is no build step.
 4. Allow your host's IP addresses in the MongoDB Atlas network settings and use a dedicated database user.
-5. Serve over HTTPS so `secure` auth cookies are accepted. If the frontend and API live on different sites, review the cookie `SameSite` settings for your deployment.
+5. Serve over HTTPS so `secure` auth cookies are accepted. Render sets `NODE_ENV=production`, which enables `SameSite=None; Secure` for the cross-site Vercel frontend. On other hosts, set `NODE_ENV=production` yourself or set `AUTH_COOKIE_SAME_SITE=none` and `AUTH_COOKIE_SECURE=true`.
 
 ### Frontend
 

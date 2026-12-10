@@ -21,6 +21,29 @@ export function AuthProvider({ children }) {
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
+        const interceptorId = api.interceptors.response.use(
+            (response) => response,
+            (error) => {
+                const requestUrl = error.config?.url || ""
+                const refreshFailedWithAuthError = (
+                    requestUrl.includes("/users/refresh")
+                    && error.response?.status === 401
+                )
+
+                if (refreshFailedWithAuthError) {
+                    setUser(null)
+                }
+
+                return Promise.reject(error)
+            }
+        )
+
+        return () => {
+            api.interceptors.response.eject(interceptorId)
+        }
+    }, [])
+
+    useEffect(() => {
         let cancelled = false
 
         const fetchcurrentuser = async () => {
@@ -30,8 +53,8 @@ export function AuthProvider({ children }) {
                 if (!cancelled) {
                     setUser(getResponseUser(response))
                 }
-            } catch {
-                if (!cancelled) {
+            } catch (error) {
+                if (!cancelled && error.response?.status === 401) {
                     setUser(null)
                 }
             } finally {
@@ -79,17 +102,10 @@ export function AuthProvider({ children }) {
     const logout = useCallback(async () => {
         try {
             await api.post("/users/logout")
-        } catch (error) {
-            // An expired access token should not prevent the local session
-            // from being cleared. Try a refresh once before giving up.
-            if (error.response?.status === 401) {
-                try {
-                    await api.post("/users/refresh")
-                    await api.post("/users/logout")
-                } catch {
-                    // The local session is still cleared below.
-                }
-            }
+        } catch {
+            // The local session is cleared even if the server session has
+            // already expired. The API interceptor refreshes an expired
+            // access token before retrying the logout request.
         } finally {
             setUser(null)
             clearStoredAuthData()

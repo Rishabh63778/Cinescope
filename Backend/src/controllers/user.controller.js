@@ -3,6 +3,7 @@ import { user } from "../models/user.models.js"
 import ApiError from "../utils/apierror.js"
 import apiresponse from "../utils/apiresponse.js"
 import { uploadAvatar } from "../services/cloudinary.service.js"
+import { authCookieOptions } from "../utils/authCookie.js"
 import jwt from "jsonwebtoken"
 
 const generatetokens = async (id) => {
@@ -81,14 +82,9 @@ const loginuser = asynchandler(async (req, res) => {
 
     const loggedinUser = await user.findById(User._id).select("-password -RefreshToken")
 
-    const options = {
-        httpOnly: true,
-        secure: true
-    }
-
     return res.status(200)
-        .cookie("AccessToken", accesstoken, options)
-        .cookie("RefreshToken", refreshtoken, options)
+        .cookie("AccessToken", accesstoken, authCookieOptions)
+        .cookie("RefreshToken", refreshtoken, authCookieOptions)
         .json(
             new apiresponse(
                 200,
@@ -110,57 +106,59 @@ const logoutuser = asynchandler(async (req, res) => {
         }
     )
 
-    const options = {
-        httpOnly: true,
-        secure: true
-    }
-
     return res
         .status(200)
-        .clearCookie("AccessToken", options)
-        .clearCookie("RefreshToken", options)
+        .clearCookie("AccessToken", authCookieOptions)
+        .clearCookie("RefreshToken", authCookieOptions)
         .json(new apiresponse(200, {}, "User logged Out"))
 })
 
 const refreshAccessToken = asynchandler(async (req, res) => {
-    const incomingRefreshToken = req.cookies.RefreshToken || req.body.refreshtoken
+    const incomingRefreshToken = req.cookies?.RefreshToken || req.body?.refreshtoken
+
+    const clearAuthCookies = () => {
+        res.clearCookie("AccessToken", authCookieOptions)
+        res.clearCookie("RefreshToken", authCookieOptions)
+    }
+
     if (!incomingRefreshToken) {
+        clearAuthCookies()
         throw new ApiError(401, "Unauthorized request")
     }
 
+    let decoded
+
     try {
-        const decoded = jwt.verify(incomingRefreshToken, process.env.REFRESH_TOKEN_SECRET)
-
-        const User = await user.findById(decoded._id)
-        if (!User) {
-            throw new ApiError(401, "Invalid refresh token")
-        }
-
-        if (incomingRefreshToken !== User?.RefreshToken) {
-            throw new ApiError(401, "Refresh token is expired or used")
-        }
-
-        const options = {
-            httpOnly: true,
-            secure: true
-        }
-
-        const { accesstoken, refreshtoken: newrefreshtoken } = await generatetokens(User._id)
-
-        return res
-            .status(200)
-            .cookie("AccessToken", accesstoken, options)
-            .cookie("RefreshToken", newrefreshtoken, options)
-            .json(
-                new apiresponse(
-                    200,
-                    { accesstoken, refreshtoken: newrefreshtoken },
-                    "Access token refreshed"
-                )
-            )
+        decoded = jwt.verify(incomingRefreshToken, process.env.REFRESH_TOKEN_SECRET)
     } catch (error) {
+        clearAuthCookies()
         throw new ApiError(401, error?.message || "Invalid refresh token")
     }
+
+    const User = await user.findById(decoded._id)
+    if (!User) {
+        clearAuthCookies()
+        throw new ApiError(401, "Invalid refresh token")
+    }
+
+    if (incomingRefreshToken !== User?.RefreshToken) {
+        clearAuthCookies()
+        throw new ApiError(401, "Refresh token is expired or used")
+    }
+
+    const { accesstoken, refreshtoken: newrefreshtoken } = await generatetokens(User._id)
+
+    return res
+        .status(200)
+        .cookie("AccessToken", accesstoken, authCookieOptions)
+        .cookie("RefreshToken", newrefreshtoken, authCookieOptions)
+        .json(
+            new apiresponse(
+                200,
+                { accesstoken, refreshtoken: newrefreshtoken },
+                "Access token refreshed"
+            )
+        )
 })
 
 const changepassword = asynchandler(async (req, res) => {
