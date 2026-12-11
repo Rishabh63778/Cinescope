@@ -4,6 +4,12 @@ import ApiError from "../utils/apierror.js"
 import apiresponse from "../utils/apiresponse.js"
 import { uploadAvatar } from "../services/cloudinary.service.js"
 import { authCookieOptions, getAuthCookieOptions } from "../utils/authCookie.js"
+import {
+    EMAIL_TAKEN_MESSAGE,
+    USERNAME_TAKEN_MESSAGE,
+    getRegistrationFieldErrors,
+    normalizeEmail
+} from "../utils/validation.js"
 import jwt from "jsonwebtoken"
 
 const generatetokens = async (id) => {
@@ -23,26 +29,49 @@ const generatetokens = async (id) => {
 }
 
 const registeruser = asynchandler(async (req, res) => {
-    const { fullName, email, password, username } = req.body
+    const { fullName, email, password, username } = req.body || {}
 
-    if ([fullName, email, password, username].some(
-        (field) => typeof field !== "string" || !field.trim()
-    )) {
-        throw new ApiError(400, "Full name, username, email and password are required")
+    const fieldErrors = getRegistrationFieldErrors({
+        fullName,
+        username,
+        email,
+        password
+    })
+    const errorEntries = Object.entries(fieldErrors)
+
+    if (errorEntries.length) {
+        throw new ApiError(
+            400,
+            errorEntries[0][1],
+            errorEntries.map(([field, message]) => ({ field, message }))
+        )
     }
 
-    const userexists = await user.findOne({
-        $or: [{ username }, { email }]
-    })
+    const normalizedEmail = normalizeEmail(email)
 
-    if (userexists) {
-        throw new ApiError(400, "User already exists")
+    // Also match records created before email normalization existed so an
+    // uppercase variant cannot be registered as a second account.
+    const [emailOwner, usernameOwner] = await Promise.all([
+        user.findOne({ email: normalizedEmail }).collation({ locale: "en", strength: 2 }),
+        user.findOne({ username })
+    ])
+
+    if (emailOwner) {
+        throw new ApiError(409, EMAIL_TAKEN_MESSAGE, [
+            { field: "email", message: EMAIL_TAKEN_MESSAGE }
+        ])
+    }
+
+    if (usernameOwner) {
+        throw new ApiError(409, USERNAME_TAKEN_MESSAGE, [
+            { field: "username", message: USERNAME_TAKEN_MESSAGE }
+        ])
     }
 
     const User = await user.create({
         fullName: fullName.trim(),
         username,
-        email,
+        email: normalizedEmail,
         password
     })
 
@@ -60,14 +89,26 @@ const registeruser = asynchandler(async (req, res) => {
 })
 
 const loginuser = asynchandler(async (req, res) => {
-    const { email, password, username } = req.body
+    const { email, password, username } = req.body || {}
     if (!(username || email)) {
         throw new ApiError(400, "Username or email is required")
     }
 
-    const User = await user.findOne({
-        $or: [{ username }, { email }]
-    })
+    const normalizedEmail = normalizeEmail(email)
+    let User = null
+
+    if (username) {
+        User = await user.findOne({ username })
+    }
+
+    if (!User && normalizedEmail) {
+        // Match the lowercase format used for new registrations as well as
+        // mixed-case addresses stored before normalization was introduced.
+        User = await user.findOne({ email: normalizedEmail }).collation({
+            locale: "en",
+            strength: 2
+        })
+    }
 
     if (!User) {
         throw new ApiError(404, "User does not exist")
