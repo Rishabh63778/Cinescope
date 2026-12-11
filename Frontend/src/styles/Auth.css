@@ -343,6 +343,28 @@
     color: var(--accent);
 }
 
+.Auth-Input--invalid input,
+.Auth-Input--invalid input:hover {
+    border-color: var(--danger-border);
+}
+
+.Auth-Input--invalid input:focus {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px var(--danger-soft);
+}
+
+.Auth-Input--invalid:focus-within .Auth-Input-Icon {
+    color: var(--danger);
+}
+
+.Auth-Field-Error {
+    color: var(--danger);
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0;
+}
+
 .Auth-Input--password input {
     padding-right: 3rem;
 }

@@ -1,3 +1,8 @@
+import {
+    EMAIL_TAKEN_MESSAGE,
+    USERNAME_TAKEN_MESSAGE
+} from "../utils/validation.js"
+
 const errorHandler = (err, req, res, next) => {
     if (res.headersSent) {
         return next(err)
@@ -30,12 +35,21 @@ const errorHandler = (err, req, res, next) => {
     }
 
     if (err.code === 11000) {
+        const field = Object.keys(err.keyPattern || {})[0] || "unknown"
+
         statusCode = 409
-        message = "A record with these details already exists"
-        errors = [{
-            field: Object.keys(err.keyPattern || {})[0] || "unknown",
-            message
-        }]
+
+        if (field === "email") {
+            message = EMAIL_TAKEN_MESSAGE
+        }
+        else if (field === "username") {
+            message = USERNAME_TAKEN_MESSAGE
+        }
+        else {
+            message = "A record with these details already exists"
+        }
+
+        errors = [{ field, message }]
     }
 
     if (statusCode >= 500) {

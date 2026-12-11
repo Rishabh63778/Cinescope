@@ -1,6 +1,7 @@
 import mongoose from "mongoose"
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
+import { PASSWORD_MIN_LENGTH, PASSWORD_ERROR_MESSAGE } from "../utils/validation.js"
 
 const userschema = new mongoose.Schema({
     fullName: {
@@ -17,12 +18,15 @@ const userschema = new mongoose.Schema({
     email: {
         type: String,
         required: true,
-        unique: true
+        unique: true,
+        trim: true,
+        lowercase: true
     },
 
     password: {
         type: String,
-        required: true
+        required: true,
+        minlength: [PASSWORD_MIN_LENGTH, PASSWORD_ERROR_MESSAGE]
     },
 
     avatar: {
