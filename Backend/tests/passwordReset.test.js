@@ -75,6 +75,17 @@ test("builds a frontend reset URL and validates configuration", () => {
         )
     }
     finally {
+        process.env.FRONTEND_URL = `"${process.env.FRONTEND_URL}"`
+    }
+
+    try {
+        const token = generatePasswordResetToken()
+        assert.equal(
+            buildPasswordResetUrl(token),
+            `https://cinescope.amrishabh.tech/reset-password/${token}`
+        )
+    }
+    finally {
         if (previous === undefined) {
             delete process.env.FRONTEND_URL
         }

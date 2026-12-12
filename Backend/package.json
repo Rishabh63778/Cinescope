@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
-    "test": "node --test"
+    "test": "node --test",
+    "email:doctor": "node src/scripts/emailDoctor.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

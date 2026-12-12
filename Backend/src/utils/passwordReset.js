@@ -1,4 +1,5 @@
 import crypto from "node:crypto"
+import { readEnv } from "./env.js"
 
 // 32 random bytes = 256 bits of entropy. The raw token is only ever sent in
 // the reset email; MongoDB stores the SHA-256 hash.
@@ -35,7 +36,7 @@ export const isValidPasswordResetToken = (token) => (
 )
 
 const getFrontendUrl = () => {
-    const configured = String(process.env.FRONTEND_URL || "").trim()
+    const configured = readEnv("FRONTEND_URL")
 
     if (!configured) {
         throw new Error("FRONTEND_URL is not configured")
@@ -53,7 +54,13 @@ const getFrontendUrl = () => {
         throw new Error("FRONTEND_URL must use http or https")
     }
 
-    return configured.replace(/\/+$/, "")
+    const origin = parsed.origin
+
+    if (parsed.search || parsed.hash) {
+        throw new Error("FRONTEND_URL must not contain a query string or hash")
+    }
+
+    return origin
 }
 
 export const buildPasswordResetUrl = (token) => (

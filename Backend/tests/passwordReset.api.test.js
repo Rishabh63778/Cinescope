@@ -35,7 +35,8 @@ const originalMethods = {
     findOne: user.findOne,
     findById: user.findById,
     findByIdAndUpdate: user.findByIdAndUpdate,
-    findOneAndUpdate: user.findOneAndUpdate
+    findOneAndUpdate: user.findOneAndUpdate,
+    updateOne: user.updateOne
 }
 
 const createQuery = (result) => {
@@ -56,6 +57,7 @@ let baseURL
 let findOneCalls
 let findByIdAndUpdateCalls
 let findOneAndUpdateCalls
+let updateOneCalls
 let findOneHandler
 let findByIdResult
 let findOneAndUpdateResult
@@ -91,6 +93,11 @@ before(async () => {
         return Promise.resolve(fakeUser)
     }
 
+    user.updateOne = (...args) => {
+        updateOneCalls.push(args)
+        return Promise.resolve({ acknowledged: true })
+    }
+
     user.findOneAndUpdate = (...args) => {
         findOneAndUpdateCalls.push(args)
         return createQuery(findOneAndUpdateResult)
@@ -105,6 +112,7 @@ beforeEach(() => {
     findOneCalls = []
     findByIdAndUpdateCalls = []
     findOneAndUpdateCalls = []
+    updateOneCalls = []
     findByIdResult = null
     findOneAndUpdateResult = null
     findOneHandler = () => null
@@ -118,6 +126,7 @@ after(async () => {
     user.findById = originalMethods.findById
     user.findByIdAndUpdate = originalMethods.findByIdAndUpdate
     user.findOneAndUpdate = originalMethods.findOneAndUpdate
+    user.updateOne = originalMethods.updateOne
 })
 
 test("invalid email is rejected before any account lookup", async () => {
@@ -149,6 +158,7 @@ test("registered and unregistered emails receive identical generic responses", a
 
     assert.equal(registered.response.status, 200)
     assert.equal(unregistered.response.status, 200)
+    assert.ok(registered.response.headers.get("x-request-id"))
     assert.deepEqual(registered.body, unregistered.body)
     assert.equal(registered.body.message, FORGOT_PASSWORD_GENERIC_MESSAGE)
     assert.deepEqual(registered.body.data, {})
@@ -178,6 +188,27 @@ test("stores only a SHA-256 token hash with a 15-minute expiry", async () => {
     assert.ok(expiresAt instanceof Date)
     assert.ok(expiresAt.getTime() >= startedAt + 14 * 60 * 1000)
     assert.ok(expiresAt.getTime() <= Date.now() + 16 * 60 * 1000)
+})
+
+test("failed delivery clears only the token written by that request", async () => {
+    findOneHandler = (filter) => (
+        filter.email === "test@example.com" ? fakeUser : null
+    )
+
+    const { response } = await postJson("/users/forgot-password", {
+        email: "test@example.com"
+    })
+
+    assert.equal(response.status, 200)
+    assert.equal(updateOneCalls.length, 1)
+
+    const [filter, update] = updateOneCalls[0]
+    const storedHash = findByIdAndUpdateCalls[0][1].$set.resetPasswordTokenHash
+
+    assert.equal(filter._id, fakeUser._id)
+    assert.equal(filter.resetPasswordTokenHash, storedHash)
+    assert.equal(update.$unset.resetPasswordTokenHash, 1)
+    assert.equal(update.$unset.resetPasswordExpires, 1)
 })
 
 test("valid reset link status is reported without user data", async () => {

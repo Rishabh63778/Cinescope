@@ -27,8 +27,10 @@ import {
 import { hashPassword } from "../utils/password.js"
 import {
     EmailConfigurationError,
+    EmailDeliveryError,
     sendPasswordResetEmail
 } from "../services/email.service.js"
+import { sanitizeDiagnosticText } from "../utils/emailConfig.js"
 import jwt from "jsonwebtoken"
 
 const generatetokens = async (id) => {
@@ -279,19 +281,42 @@ const changepassword = asynchandler(async (req, res) => {
     return res.status(200).json(new apiresponse(200, {}, "password changed successfully"))
 })
 
-const logPasswordResetEmailFailure = (error) => {
-    // Never log the reset URL, raw token, hash, or recipient address.
-    const reason = error instanceof EmailConfigurationError
-        ? "email delivery is not configured (RESEND_API_KEY/EMAIL_FROM)"
-        : "the email provider could not deliver the message"
+const describeEmailFailure = (error) => {
+    if (error instanceof EmailConfigurationError) {
+        return {
+            code: "email_not_configured",
+            statusCode: null,
+            reason: error.issues?.length
+                ? error.issues.join("; ")
+                : "email configuration is incomplete"
+        }
+    }
 
-    console.error(`Password reset email was not sent: ${reason}.`)
+    if (error instanceof EmailDeliveryError) {
+        return {
+            code: error.code || "delivery_failed",
+            statusCode: error.statusCode ?? null,
+            reason: error.safeMessage || "the email provider rejected the request"
+        }
+    }
+
+    return {
+        code: "unexpected_email_error",
+        statusCode: null,
+        reason: "unexpected email delivery error"
+    }
 }
 
 const forgotPassword = asynchandler(async (req, res) => {
+    const correlationId = req.id || "unknown"
     const { email } = req.body || {}
 
+    console.info(`[FORGOT_PASSWORD] Request received requestId=${correlationId}`)
+
     if (!isValidEmail(email)) {
+        console.info(
+            `[FORGOT_PASSWORD] Email validation failed requestId=${correlationId}`
+        )
         throw new ApiError(400, EMAIL_ERROR_MESSAGE, [
             { field: "email", message: EMAIL_ERROR_MESSAGE }
         ])
@@ -299,36 +324,102 @@ const forgotPassword = asynchandler(async (req, res) => {
 
     const normalizedEmail = normalizeEmail(email)
 
+    console.info(
+        `[FORGOT_PASSWORD] Email validation completed requestId=${correlationId}`
+    )
+
     const existingUser = await user.findOne({ email: normalizedEmail }).collation({
         locale: "en",
         strength: 2
     })
+
+    console.info(
+        `[FORGOT_PASSWORD] User lookup completed requestId=${correlationId} accountFound=${Boolean(existingUser)}`
+    )
 
     if (existingUser) {
         const rawToken = generatePasswordResetToken()
         const tokenHash = hashPasswordResetToken(rawToken)
         const expiresAt = getPasswordResetExpiry()
 
-        // Only the SHA-256 digest is persisted. A new request replaces any
-        // previous token, so only the most recent email can be used.
-        await user.findByIdAndUpdate(existingUser._id, {
-            $set: {
-                resetPasswordTokenHash: tokenHash,
-                resetPasswordExpires: expiresAt
-            }
-        })
+        console.info(
+            `[FORGOT_PASSWORD] Reset token generated requestId=${correlationId}`
+        )
+
+        let resetUrl = null
 
         try {
-            const resetUrl = buildPasswordResetUrl(rawToken)
+            resetUrl = buildPasswordResetUrl(rawToken)
+        }
+        catch (error) {
+            // Do not store a token when the reset link itself cannot be built.
+            console.error(
+                `[EMAIL] Delivery request failed requestId=${correlationId} code=email_configuration_invalid statusCode=null reason=${sanitizeDiagnosticText(error.message)}`
+            )
+        }
 
-            await sendPasswordResetEmail({
-                to: normalizedEmail,
-                resetUrl
+        if (resetUrl) {
+            // Only the SHA-256 digest is persisted. A new request replaces any
+            // previous token, so only the most recent email can be used.
+            await user.findByIdAndUpdate(existingUser._id, {
+                $set: {
+                    resetPasswordTokenHash: tokenHash,
+                    resetPasswordExpires: expiresAt
+                }
             })
-        } catch (error) {
-            // Email failures are deliberately swallowed so the API response
-            // cannot be used to determine whether the account exists.
-            logPasswordResetEmailFailure(error)
+
+            console.info(
+                `[FORGOT_PASSWORD] Reset token stored requestId=${correlationId} expiresAt=${expiresAt.toISOString()}`
+            )
+
+            try {
+                console.info(
+                    `[EMAIL] Sending password reset email requestId=${correlationId} provider=resend`
+                )
+
+                const messageId = await sendPasswordResetEmail({
+                    to: normalizedEmail,
+                    resetUrl
+                })
+
+                // Resend accepting a message is not proof of inbox delivery.
+                // Delivery and bounce outcomes remain visible in Resend logs.
+                console.info(
+                    `[EMAIL] Provider response received requestId=${correlationId} provider=resend status=accepted messageId=${messageId}`
+                )
+            }
+            catch (error) {
+                const failure = describeEmailFailure(error)
+
+                console.error(
+                    `[EMAIL] Delivery request failed requestId=${correlationId} code=${failure.code} statusCode=${failure.statusCode ?? "none"} reason=${failure.reason}`
+                )
+
+                // The email could not be sent, so remove only the token written
+                // by this request. A concurrent newer token is left untouched.
+                try {
+                    await user.updateOne(
+                        {
+                            _id: existingUser._id,
+                            resetPasswordTokenHash: tokenHash
+                        },
+                        {
+                            $unset: {
+                                resetPasswordTokenHash: 1,
+                                resetPasswordExpires: 1
+                            }
+                        }
+                    )
+                    console.info(
+                        `[FORGOT_PASSWORD] Reset token cleared after delivery failure requestId=${correlationId}`
+                    )
+                }
+                catch {
+                    console.error(
+                        `[FORGOT_PASSWORD] Reset token cleanup failed requestId=${correlationId}`
+                    )
+                }
+            }
         }
     }
 
