@@ -11,8 +11,11 @@ import favouriteRouter from "./routes/favourite.routes.js"
 import watchHistoryRouter from "./routes/watchHistory.routes.js"
 import healthRouter from "./routes/health.routes.js"
 import { errorHandler, notFound } from "./middleware/error.middleware.js"
+import { requestId } from "./middleware/requestId.middleware.js"
 
 const app = express()
+
+app.use(requestId)
 
 // Render terminates TLS at one trusted reverse proxy. This is required for
 // express-rate-limit to key requests by the real client IP in production.
