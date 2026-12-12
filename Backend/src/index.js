@@ -1,7 +1,7 @@
 import "dotenv/config"
 import connectDB from "./db/db.js"
 import app from "./app.js"
-import { logEmailConfigurationStatus } from "./services/email.service.js"
+import { logEmailConfigurationStatus } from "./utils/emailConfig.js"
 
 const port = process.env.PORT || 3000
 
