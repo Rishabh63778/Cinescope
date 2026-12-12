@@ -18,6 +18,7 @@ import {
 } from "../components/Icons.jsx"
 import getInitials from "../utils/initials.js"
 import { createPersonLinkState } from "../utils/personNavigation.js"
+import { buildYouTubeEmbedUrl, resolveTrailerVideo } from "../utils/youtube.js"
 import "../styles/MovieDisplay.css"
 import "../styles/TvDisplay.css"
 
@@ -324,6 +325,8 @@ function TvDisplay() {
     const nextEpisode = show.nextEpisodeToAir
     const nextEpisodeDate = formatDate(nextEpisode?.airDate)
     const isEnded = ["Ended", "Canceled", "Cancelled"].includes(show.status)
+    const trailer = resolveTrailerVideo(show)
+    const trailerEmbedUrl = buildYouTubeEmbedUrl(trailer?.key)
     const personLinkState = createPersonLinkState(location, "tv", show.title)
 
     return (
@@ -453,7 +456,7 @@ function TvDisplay() {
 
                                     <div className="Detail-Actions">
                                         {
-                                            show.trailer?.key && (
+                                            trailerEmbedUrl && (
                                                 <a
                                                     href="#official-trailer"
                                                     className="Button Button--primary Detail-Action"
@@ -509,7 +512,7 @@ function TvDisplay() {
                         <div className="Detail-Layout">
                             <div className="Detail-Main-Column">
                                 {
-                                    show.trailer?.key && (
+                                    trailerEmbedUrl && (
                                         <section
                                             className="Detail-Section"
                                             id="official-trailer"
@@ -524,8 +527,9 @@ function TvDisplay() {
 
                                             <div className="Detail-Trailer">
                                                 <iframe
-                                                    src={`https://www.youtube.com/embed/${show.trailer.key}`}
+                                                    src={trailerEmbedUrl}
                                                     title={`${show.title} trailer`}
+                                                    referrerPolicy="strict-origin-when-cross-origin"
                                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                                     allowFullScreen
                                                 />

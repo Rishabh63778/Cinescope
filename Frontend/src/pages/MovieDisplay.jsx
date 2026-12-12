@@ -16,6 +16,7 @@ import {
 } from "../components/Icons.jsx"
 import getInitials from "../utils/initials.js"
 import { createPersonLinkState } from "../utils/personNavigation.js"
+import { buildYouTubeEmbedUrl, resolveTrailerVideo } from "../utils/youtube.js"
 import "../styles/MovieDisplay.css"
 
 const formatRuntime = (minutes) => {
@@ -243,6 +244,8 @@ function MovieDisplay() {
     const imdbPath = movie.imdbId
         ? `https://www.imdb.com/title/${movie.imdbId}/`
         : null
+    const trailer = resolveTrailerVideo(movie)
+    const trailerEmbedUrl = buildYouTubeEmbedUrl(trailer?.key)
     const personLinkState = createPersonLinkState(location, "movie", movie.title)
 
     return (
@@ -360,7 +363,7 @@ function MovieDisplay() {
 
                                     <div className="Detail-Actions">
                                         {
-                                            movie.trailer?.key && (
+                                            trailerEmbedUrl && (
                                                 <a
                                                     href="#official-trailer"
                                                     className="Button Button--primary Detail-Action"
@@ -415,7 +418,7 @@ function MovieDisplay() {
                         <div className="Detail-Layout">
                             <div className="Detail-Main-Column">
                                 {
-                                    movie.trailer?.key && (
+                                    trailerEmbedUrl && (
                                         <section
                                             className="Detail-Section"
                                             id="official-trailer"
@@ -430,8 +433,9 @@ function MovieDisplay() {
 
                                             <div className="Detail-Trailer">
                                                 <iframe
-                                                    src={`https://www.youtube.com/embed/${movie.trailer.key}`}
+                                                    src={trailerEmbedUrl}
                                                     title={`${movie.title} trailer`}
+                                                    referrerPolicy="strict-origin-when-cross-origin"
                                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                                     allowFullScreen
                                                 />
