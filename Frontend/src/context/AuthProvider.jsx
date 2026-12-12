@@ -117,6 +117,14 @@ export function AuthProvider({ children }) {
         setUser(nextUser)
     }, [])
 
+    const clearSession = useCallback(() => {
+        // Used after a password reset, where the server has already revoked
+        // the cookies and another logout request would be redundant.
+        setUser(null)
+        setSessionError(null)
+        clearStoredAuthData()
+    }, [])
+
     const logout = useCallback(async () => {
         try {
             await api.post("/users/logout")
@@ -125,11 +133,9 @@ export function AuthProvider({ children }) {
             // already expired. The API interceptor refreshes an expired
             // access token before retrying the logout request.
         } finally {
-            setUser(null)
-            setSessionError(null)
-            clearStoredAuthData()
+            clearSession()
         }
-    }, [])
+    }, [clearSession])
 
     const value = useMemo(() => ({
         user,
@@ -139,8 +145,18 @@ export function AuthProvider({ children }) {
         login,
         logout,
         refreshUser,
-        updateUser
-    }), [user, loading, sessionError, login, logout, refreshUser, updateUser])
+        updateUser,
+        clearSession
+    }), [
+        user,
+        loading,
+        sessionError,
+        login,
+        logout,
+        refreshUser,
+        updateUser,
+        clearSession
+    ])
 
     return (
         <AuthContext.Provider value={value}>

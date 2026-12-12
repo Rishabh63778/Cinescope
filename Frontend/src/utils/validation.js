@@ -7,6 +7,14 @@ export const PASSWORD_ERROR_MESSAGE = "Password must be at least 8 characters lo
 export const CONFIRM_PASSWORD_ERROR_MESSAGE = "Please confirm your password."
 export const PASSWORDS_MISMATCH_MESSAGE = "Passwords do not match."
 
+export const FORGOT_PASSWORD_SUCCESS_MESSAGE =
+    "If an account with that email exists, a password reset link has been sent."
+export const PASSWORD_RESET_TOKEN_PATTERN = /^[a-f0-9]{64}$/
+export const PASSWORD_RESET_TOKEN_INVALID_MESSAGE =
+    "This password reset link is invalid or has expired. Please request a new password reset link."
+export const PASSWORD_RESET_SUCCESS_MESSAGE =
+    "Your password has been reset successfully. Please sign in with your new password."
+
 const EMAIL_MAX_LENGTH = 254
 const EMAIL_LOCAL_PART_MAX_LENGTH = 64
 
@@ -76,26 +84,58 @@ export const getRegistrationFieldErrors = ({
     return errors
 }
 
+export const isValidPasswordResetToken = (token) => (
+    typeof token === "string" && PASSWORD_RESET_TOKEN_PATTERN.test(token)
+)
+
+export const getPasswordResetFieldErrors = ({
+    password,
+    confirmPassword
+} = {}) => {
+    const errors = {}
+
+    // Whitespace is intentionally not trimmed from passwords.
+    if (typeof password !== "string" || password.length < PASSWORD_MIN_LENGTH) {
+        errors.password = PASSWORD_ERROR_MESSAGE
+    }
+
+    if (typeof confirmPassword !== "string" || !confirmPassword) {
+        errors.confirmPassword = CONFIRM_PASSWORD_ERROR_MESSAGE
+    }
+    else if (password !== confirmPassword) {
+        errors.confirmPassword = PASSWORDS_MISMATCH_MESSAGE
+    }
+
+    return errors
+}
+
 // Re-validate only the fields that are already showing an error so feedback
 // stays focused and each message disappears as soon as it is corrected.
-export const getUpdatedFieldErrors = (currentErrors, formData) => {
+const getUpdatedErrors = (currentErrors, nextErrors) => {
     const errorFields = Object.keys(currentErrors)
 
     if (!errorFields.length) {
         return currentErrors
     }
 
-    const nextErrors = { ...currentErrors }
-    const validationErrors = getRegistrationFieldErrors(formData)
+    const updatedErrors = { ...currentErrors }
 
     errorFields.forEach((field) => {
-        if (validationErrors[field]) {
-            nextErrors[field] = validationErrors[field]
+        if (nextErrors[field]) {
+            updatedErrors[field] = nextErrors[field]
         }
         else {
-            delete nextErrors[field]
+            delete updatedErrors[field]
         }
     })
 
-    return nextErrors
+    return updatedErrors
 }
+
+export const getUpdatedFieldErrors = (currentErrors, formData) => (
+    getUpdatedErrors(currentErrors, getRegistrationFieldErrors(formData))
+)
+
+export const getUpdatedPasswordResetFieldErrors = (currentErrors, formData) => (
+    getUpdatedErrors(currentErrors, getPasswordResetFieldErrors(formData))
+)

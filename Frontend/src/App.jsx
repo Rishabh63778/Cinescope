@@ -1,6 +1,8 @@
 import { Routes, Route } from "react-router-dom"
 import Register from "./pages/Register.jsx"
 import Login from "./pages/Login.jsx"
+import ForgotPassword from "./pages/ForgotPassword.jsx"
+import ResetPassword from "./pages/ResetPassword.jsx"
 import Home from "./pages/Home.jsx"
 import MovieDisplay from "./pages/MovieDisplay.jsx"
 import MovieListing from "./pages/MovieListing.jsx"
@@ -37,6 +39,9 @@ function App() {
             <Login />
           </PublicOnlyRoute>
         } />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
         <Route path="/home" element={<Home />}></Route>
         <Route path="/search" element={<Search />} />
         <Route path="/movies" element={<MovieListing />} />

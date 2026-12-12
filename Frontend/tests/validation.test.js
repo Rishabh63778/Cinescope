@@ -2,11 +2,17 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import {
     EMAIL_ERROR_MESSAGE,
+    FORGOT_PASSWORD_SUCCESS_MESSAGE,
     PASSWORD_ERROR_MESSAGE,
     PASSWORDS_MISMATCH_MESSAGE,
+    PASSWORD_RESET_TOKEN_INVALID_MESSAGE,
+    PASSWORD_RESET_SUCCESS_MESSAGE,
+    getPasswordResetFieldErrors,
     getRegistrationFieldErrors,
     getUpdatedFieldErrors,
+    getUpdatedPasswordResetFieldErrors,
     isValidEmail,
+    isValidPasswordResetToken,
     normalizeEmail
 } from "../src/utils/validation.js"
 
@@ -112,4 +118,79 @@ test("clears each visible error once its field is corrected", () => {
     })
 
     assert.deepEqual(allCorrected, {})
+})
+
+test("accepts only 64-character lowercase hex reset tokens", () => {
+    assert.equal(isValidPasswordResetToken("a".repeat(64)), true)
+    assert.equal(isValidPasswordResetToken("0f".repeat(32)), true)
+    assert.equal(isValidPasswordResetToken("A".repeat(64)), false)
+    assert.equal(isValidPasswordResetToken("a".repeat(63)), false)
+    assert.equal(isValidPasswordResetToken("a".repeat(65)), false)
+    assert.equal(isValidPasswordResetToken("g".repeat(64)), false)
+    assert.equal(isValidPasswordResetToken(undefined), false)
+})
+
+test("validates new password length and confirmation", () => {
+    assert.deepEqual(
+        getPasswordResetFieldErrors({
+            password: "1234567",
+            confirmPassword: "1234567"
+        }),
+        { password: PASSWORD_ERROR_MESSAGE }
+    )
+
+    assert.equal(
+        getPasswordResetFieldErrors({
+            password: "12345678",
+            confirmPassword: ""
+        }).confirmPassword,
+        "Please confirm your password."
+    )
+
+    assert.equal(
+        getPasswordResetFieldErrors({
+            password: "12345678",
+            confirmPassword: "87654321"
+        }).confirmPassword,
+        PASSWORDS_MISMATCH_MESSAGE
+    )
+
+    assert.deepEqual(
+        getPasswordResetFieldErrors({
+            password: "12345678",
+            confirmPassword: "12345678"
+        }),
+        {}
+    )
+})
+
+test("clears visible reset-password errors as fields are corrected", () => {
+    const initial = getPasswordResetFieldErrors({
+        password: "short",
+        confirmPassword: "different"
+    })
+
+    const passwordCorrected = getUpdatedPasswordResetFieldErrors(initial, {
+        password: "long enough",
+        confirmPassword: "different"
+    })
+
+    assert.equal(passwordCorrected.password, undefined)
+    assert.equal(passwordCorrected.confirmPassword, PASSWORDS_MISMATCH_MESSAGE)
+
+    const bothCorrected = getUpdatedPasswordResetFieldErrors(passwordCorrected, {
+        password: "long enough",
+        confirmPassword: "long enough"
+    })
+
+    assert.deepEqual(bothCorrected, {})
+})
+
+test("uses the required generic reset messages", () => {
+    assert.equal(
+        FORGOT_PASSWORD_SUCCESS_MESSAGE,
+        "If an account with that email exists, a password reset link has been sent."
+    )
+    assert.match(PASSWORD_RESET_TOKEN_INVALID_MESSAGE, /invalid or has expired/)
+    assert.match(PASSWORD_RESET_SUCCESS_MESSAGE, /sign in with your new password/)
 })

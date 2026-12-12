@@ -22,15 +22,35 @@ const COPY = {
             "Pick up where you left off, on any device",
             "Free to join, built for film lovers"
         ]
+    },
+    forgot: {
+        eyebrow: "Password recovery",
+        title: "A good story is never locked away.",
+        text: "Enter the email address linked to your CineScope account and we will send you a secure link to choose a new password.",
+        features: [
+            "Reset links expire after 15 minutes",
+            "Your favourites and watch history stay intact",
+            "The link is sent only to your registered inbox"
+        ]
+    },
+    reset: {
+        eyebrow: "Password recovery",
+        title: "Turn the page on an old password.",
+        text: "Choose a strong new password to get back to your CineScope library. The reset link can only be used once.",
+        features: [
+            "Use at least 8 characters",
+            "Your details are never shared",
+            "Sign in again with your new password"
+        ]
     }
 }
 
 function AuthShell({ mode = "login", children }) {
-    const isRegister = mode === "register"
-    const copy = isRegister ? COPY.register : COPY.login
+    const copy = COPY[mode] || COPY.login
+    const modifier = COPY[mode] ? mode : "login"
 
     return (
-        <div className={`Auth ${isRegister ? "Auth--register" : "Auth--login"}`}>
+        <div className={`Auth Auth--${modifier}`}>
             <aside className="Auth-Showcase">
                 <Link to="/" className="Auth-Brand" aria-label="CineScope home">
                     CineScope<span>.</span>
