@@ -404,10 +404,132 @@
     color: var(--text);
 }
 
+.Auth-Forgot {
+    margin-top: -0.2rem;
+    text-align: right;
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.Auth-Forgot a {
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--accent-border);
+    text-underline-offset: 3px;
+}
+
+.Auth-Forgot a:hover {
+    color: var(--accent-strong);
+}
+
+.Auth-Helper {
+    color: var(--text-dim);
+    font-size: 0.74rem;
+    line-height: 1.55;
+}
+
 .Auth-Submit {
     width: 100%;
     min-height: 50px;
     margin-top: 0.35rem;
+}
+
+/* ------------------------------------------------------------
+   Inline status cards (forgot / reset password)
+   ------------------------------------------------------------ */
+
+.Auth-Notice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+
+    padding: clamp(1.5rem, 4vw, 2rem) clamp(1.15rem, 4vw, 1.75rem);
+
+    background:
+        radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 55%),
+        var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+
+    text-align: center;
+}
+
+.Auth-Notice-Icon {
+    display: grid;
+    place-items: center;
+
+    width: 52px;
+    height: 52px;
+
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: 50%;
+
+    color: var(--accent);
+}
+
+.Auth-Notice-Icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+.Auth-Notice-Icon--success {
+    background: var(--success-soft);
+    border-color: var(--success-border);
+    color: var(--success);
+}
+
+.Auth-Notice-Icon--danger {
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+    color: var(--danger);
+}
+
+.Auth-Notice h2 {
+    font-size: clamp(1.2rem, 2.4vw, 1.4rem);
+    letter-spacing: -0.03em;
+}
+
+.Auth-Notice p {
+    max-width: 42ch;
+
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    line-height: 1.65;
+}
+
+.Auth-Notice .Auth-Notice-Hint {
+    color: var(--text-dim);
+    font-size: 0.76rem;
+}
+
+.Auth-Notice-Actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+
+    width: 100%;
+    margin-top: 0.45rem;
+}
+
+.Auth-Notice-Actions .Button {
+    flex: 1 1 auto;
+    min-width: 9.5rem;
+}
+
+.Auth-Notice-Spinner {
+    width: 20px;
+    height: 20px;
+    margin-top: 0.25rem;
+
+    border: 2px solid var(--accent-border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+
+    animation: authSpin 0.7s linear infinite;
 }
 
 .Auth-Spinner {
@@ -551,6 +673,14 @@
     .Auth-Submit {
         min-height: 48px;
     }
+
+    .Auth-Notice-Actions {
+        flex-direction: column;
+    }
+
+    .Auth-Notice-Actions .Button {
+        width: 100%;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -558,7 +688,8 @@
         animation: none;
     }
 
-    .Auth-Spinner {
+    .Auth-Spinner,
+    .Auth-Notice-Spinner {
         animation-duration: 1.4s;
     }
 }

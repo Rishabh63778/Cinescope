@@ -1,0 +1,56 @@
+import { ipKeyGenerator, rateLimit } from "express-rate-limit"
+import { normalizeEmail } from "../utils/validation.js"
+import {
+    FORGOT_PASSWORD_RATE_LIMIT_MESSAGE,
+    RESET_PASSWORD_RATE_LIMIT_MESSAGE
+} from "../utils/passwordReset.js"
+
+const FIFTEEN_MINUTES = 15 * 60 * 1000
+
+const createLimiter = ({ limit, keyGenerator, message }) => rateLimit({
+    windowMs: FIFTEEN_MINUTES,
+    limit,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    keyGenerator,
+    handler: (req, res) => res.status(429).json({
+        statuscode: 429,
+        success: false,
+        message,
+        data: null,
+        errors: []
+    })
+})
+
+const getIpKey = (req) => ipKeyGenerator(req.ip || "unknown")
+
+// A broad per-IP cap stops an attacker from cycling through many addresses.
+export const forgotPasswordIpLimiter = createLimiter({
+    limit: 30,
+    keyGenerator: getIpKey,
+    message: FORGOT_PASSWORD_RATE_LIMIT_MESSAGE
+})
+
+// The tighter cap prevents repeated reset emails for one account and keeps
+// the endpoint from being used to spam a single inbox.
+export const forgotPasswordEmailLimiter = createLimiter({
+    limit: 5,
+    keyGenerator: (req) => (
+        `${getIpKey(req)}:${normalizeEmail(req.body?.email) || "unknown"}`
+    ),
+    message: FORGOT_PASSWORD_RATE_LIMIT_MESSAGE
+})
+
+// Reset attempts are limited per IP. Tokens have 256 bits of entropy, so
+// online guessing is infeasible; this mainly prevents CPU abuse from bcrypt.
+export const resetPasswordLimiter = createLimiter({
+    limit: 10,
+    keyGenerator: getIpKey,
+    message: RESET_PASSWORD_RATE_LIMIT_MESSAGE
+})
+
+export const resetPasswordStatusLimiter = createLimiter({
+    limit: 30,
+    keyGenerator: getIpKey,
+    message: RESET_PASSWORD_RATE_LIMIT_MESSAGE
+})

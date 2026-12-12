@@ -5,11 +5,30 @@ import apiresponse from "../utils/apiresponse.js"
 import { uploadAvatar } from "../services/cloudinary.service.js"
 import { authCookieOptions, getAuthCookieOptions } from "../utils/authCookie.js"
 import {
+    EMAIL_ERROR_MESSAGE,
     EMAIL_TAKEN_MESSAGE,
+    PASSWORD_ERROR_MESSAGE,
+    PASSWORD_MIN_LENGTH,
     USERNAME_TAKEN_MESSAGE,
     getRegistrationFieldErrors,
+    isValidEmail,
     normalizeEmail
 } from "../utils/validation.js"
+import {
+    FORGOT_PASSWORD_GENERIC_MESSAGE,
+    RESET_PASSWORD_SUCCESS_MESSAGE,
+    RESET_TOKEN_INVALID_MESSAGE,
+    buildPasswordResetUrl,
+    generatePasswordResetToken,
+    getPasswordResetExpiry,
+    hashPasswordResetToken,
+    isValidPasswordResetToken
+} from "../utils/passwordReset.js"
+import { hashPassword } from "../utils/password.js"
+import {
+    EmailConfigurationError,
+    sendPasswordResetEmail
+} from "../services/email.service.js"
 import jwt from "jsonwebtoken"
 
 const generatetokens = async (id) => {
@@ -174,7 +193,7 @@ const refreshAccessToken = asynchandler(async (req, res) => {
         throw new ApiError(401, error?.message || "Invalid refresh token")
     }
 
-    const User = await user.findById(decoded._id)
+    const User = await user.findById(decoded._id).select("+passwordChangedAt")
     if (!User) {
         clearAuthCookies()
         throw new ApiError(401, "Invalid refresh token")
@@ -185,7 +204,48 @@ const refreshAccessToken = asynchandler(async (req, res) => {
         throw new ApiError(401, "Refresh token is expired or used")
     }
 
-    const { accesstoken, refreshtoken: newrefreshtoken } = await generatetokens(User._id)
+    // A password reset invalidates every refresh token issued before it.
+    // passwordChangedAt is optional so sessions for users who have never
+    // reset a password continue to behave exactly as before.
+    if (User.passwordChangedAt) {
+        const changedAtSeconds = Math.floor(
+            new Date(User.passwordChangedAt).getTime() / 1000
+        )
+        const issuedAtSeconds = Number(decoded?.iat)
+
+        if (
+            !Number.isFinite(issuedAtSeconds)
+            || issuedAtSeconds < changedAtSeconds
+        ) {
+            clearAuthCookies()
+            throw new ApiError(401, "Refresh token is expired or used")
+        }
+    }
+
+    const accesstoken = User.generateAccessToken()
+    const newrefreshtoken = User.generateRefreshToken()
+
+    // Rotate the refresh token with a compare-and-swap update. If a password
+    // reset (or another refresh) wins the race, this matches no document and
+    // the old credentials cannot be revived.
+    const rotatedUser = await user.findOneAndUpdate(
+        {
+            _id: User._id,
+            RefreshToken: incomingRefreshToken,
+            passwordChangedAt: User.passwordChangedAt || null
+        },
+        {
+            $set: {
+                RefreshToken: newrefreshtoken
+            }
+        },
+        { new: true }
+    )
+
+    if (!rotatedUser) {
+        clearAuthCookies()
+        throw new ApiError(401, "Refresh token is expired or used")
+    }
 
     return res
         .status(200)
@@ -217,6 +277,154 @@ const changepassword = asynchandler(async (req, res) => {
     await User.save({ validateBeforeSave: false })
 
     return res.status(200).json(new apiresponse(200, {}, "password changed successfully"))
+})
+
+const logPasswordResetEmailFailure = (error) => {
+    // Never log the reset URL, raw token, hash, or recipient address.
+    const reason = error instanceof EmailConfigurationError
+        ? "email delivery is not configured (RESEND_API_KEY/EMAIL_FROM)"
+        : "the email provider could not deliver the message"
+
+    console.error(`Password reset email was not sent: ${reason}.`)
+}
+
+const forgotPassword = asynchandler(async (req, res) => {
+    const { email } = req.body || {}
+
+    if (!isValidEmail(email)) {
+        throw new ApiError(400, EMAIL_ERROR_MESSAGE, [
+            { field: "email", message: EMAIL_ERROR_MESSAGE }
+        ])
+    }
+
+    const normalizedEmail = normalizeEmail(email)
+
+    const existingUser = await user.findOne({ email: normalizedEmail }).collation({
+        locale: "en",
+        strength: 2
+    })
+
+    if (existingUser) {
+        const rawToken = generatePasswordResetToken()
+        const tokenHash = hashPasswordResetToken(rawToken)
+        const expiresAt = getPasswordResetExpiry()
+
+        // Only the SHA-256 digest is persisted. A new request replaces any
+        // previous token, so only the most recent email can be used.
+        await user.findByIdAndUpdate(existingUser._id, {
+            $set: {
+                resetPasswordTokenHash: tokenHash,
+                resetPasswordExpires: expiresAt
+            }
+        })
+
+        try {
+            const resetUrl = buildPasswordResetUrl(rawToken)
+
+            await sendPasswordResetEmail({
+                to: normalizedEmail,
+                resetUrl
+            })
+        } catch (error) {
+            // Email failures are deliberately swallowed so the API response
+            // cannot be used to determine whether the account exists.
+            logPasswordResetEmailFailure(error)
+        }
+    }
+
+    res.set("Cache-Control", "no-store")
+
+    return res.status(200).json(
+        new apiresponse(200, {}, FORGOT_PASSWORD_GENERIC_MESSAGE)
+    )
+})
+
+const getResetPasswordStatus = asynchandler(async (req, res) => {
+    res.set("Cache-Control", "no-store")
+
+    const { token } = req.params
+
+    if (!isValidPasswordResetToken(token)) {
+        throw new ApiError(400, RESET_TOKEN_INVALID_MESSAGE)
+    }
+
+    const matchingUser = await user.findOne({
+        resetPasswordTokenHash: hashPasswordResetToken(token),
+        resetPasswordExpires: { $gt: new Date() }
+    }).select("_id")
+
+    if (!matchingUser) {
+        throw new ApiError(400, RESET_TOKEN_INVALID_MESSAGE)
+    }
+
+    return res.status(200).json(
+        new apiresponse(200, { valid: true }, "Password reset link is valid")
+    )
+})
+
+const resetPassword = asynchandler(async (req, res) => {
+    res.set("Cache-Control", "no-store")
+
+    const { token } = req.params
+    const { password } = req.body || {}
+
+    if (!isValidPasswordResetToken(token)) {
+        throw new ApiError(400, RESET_TOKEN_INVALID_MESSAGE)
+    }
+
+    if (typeof password !== "string" || password.length < PASSWORD_MIN_LENGTH) {
+        throw new ApiError(400, PASSWORD_ERROR_MESSAGE, [
+            { field: "password", message: PASSWORD_ERROR_MESSAGE }
+        ])
+    }
+
+    const tokenHash = hashPasswordResetToken(token)
+
+    // Check the token before doing expensive bcrypt work. The update below
+    // re-checks the token and a fresh expiry timestamp atomically, so a token
+    // that expires or is consumed during hashing still cannot be used.
+    const matchingUser = await user.findOne({
+        resetPasswordTokenHash: tokenHash,
+        resetPasswordExpires: { $gt: new Date() }
+    }).select("_id")
+
+    if (!matchingUser) {
+        throw new ApiError(400, RESET_TOKEN_INVALID_MESSAGE)
+    }
+
+    const hashedPassword = await hashPassword(password)
+    const passwordChangedAt = new Date()
+
+    const updatedUser = await user.findOneAndUpdate(
+        {
+            resetPasswordTokenHash: tokenHash,
+            resetPasswordExpires: { $gt: new Date() }
+        },
+        {
+            $set: {
+                password: hashedPassword,
+                passwordChangedAt
+            },
+            $unset: {
+                resetPasswordTokenHash: 1,
+                resetPasswordExpires: 1,
+                RefreshToken: 1
+            }
+        },
+        { new: true }
+    ).select("_id")
+
+    if (!updatedUser) {
+        throw new ApiError(400, RESET_TOKEN_INVALID_MESSAGE)
+    }
+
+    return res
+        .status(200)
+        .clearCookie("AccessToken", authCookieOptions)
+        .clearCookie("RefreshToken", authCookieOptions)
+        .json(
+            new apiresponse(200, {}, RESET_PASSWORD_SUCCESS_MESSAGE)
+        )
 })
 
 const getSafeUser = (User) => ({
@@ -293,4 +501,16 @@ const updateuserdetails = asynchandler(async (req, res) => {
 })
 
 
-export { registeruser, loginuser, logoutuser, refreshAccessToken, changepassword, getcurrentuser, updateuserdetails, updateavatar }
+export {
+    registeruser,
+    loginuser,
+    logoutuser,
+    refreshAccessToken,
+    changepassword,
+    forgotPassword,
+    getResetPasswordStatus,
+    resetPassword,
+    getcurrentuser,
+    updateuserdetails,
+    updateavatar
+}

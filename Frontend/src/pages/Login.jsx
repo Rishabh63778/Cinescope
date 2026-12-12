@@ -131,6 +131,10 @@ function Login() {
                     </div>
                 </label>
 
+                <p className="Auth-Forgot">
+                    <Link to="/forgot-password">Forgot Password?</Link>
+                </p>
+
                 <button
                     type="submit"
                     className="Button Button--primary Auth-Submit"

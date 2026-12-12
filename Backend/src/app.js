@@ -14,6 +14,13 @@ import { errorHandler, notFound } from "./middleware/error.middleware.js"
 
 const app = express()
 
+// Render terminates TLS at one trusted reverse proxy. This is required for
+// express-rate-limit to key requests by the real client IP in production.
+// Local development does not trust forwarded headers.
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1)
+}
+
 const allowedOrigins = process.env.CORS_ORIGIN
   .split(",")
   .map(origin => origin.trim().replace(/\/$/, ""));

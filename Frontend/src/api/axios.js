@@ -12,7 +12,9 @@ const api = axios.create({
 const AUTH_ENDPOINTS = [
     "/users/login",
     "/users/register",
-    "/users/refresh"
+    "/users/refresh",
+    "/users/forgot-password",
+    "/users/reset-password"
 ]
 
 let refreshPromise = null
