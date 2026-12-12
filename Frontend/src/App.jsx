@@ -5,6 +5,7 @@ import ForgotPassword from "./pages/ForgotPassword.jsx"
 import ResetPassword from "./pages/ResetPassword.jsx"
 import Home from "./pages/Home.jsx"
 import MovieDisplay from "./pages/MovieDisplay.jsx"
+import CollectionDetails from "./pages/CollectionDetails.jsx"
 import MovieListing from "./pages/MovieListing.jsx"
 import TvHome from "./pages/TvHome.jsx"
 import TvListing from "./pages/TvListing.jsx"
@@ -64,6 +65,7 @@ function App() {
           </ProtectedRoute>
         }></Route>
         <Route path="/movie/:id" element={<MovieDisplay />} />
+        <Route path="/collection/:collectionId" element={<CollectionDetails />} />
         <Route path="/person/:id" element={<Person />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

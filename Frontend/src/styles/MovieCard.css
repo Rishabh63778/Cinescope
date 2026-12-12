@@ -248,6 +248,19 @@
     text-overflow: ellipsis;
 }
 
+.Movie-Card-Overview {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+
+    margin-top: 0.42rem;
+
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    line-height: 1.5;
+}
+
 /* Scroller context — MovieRow sets the available width. */
 .Movie-Row-Track .Movie-Card {
     flex: 0 0 clamp(148px, 15vw, 196px);

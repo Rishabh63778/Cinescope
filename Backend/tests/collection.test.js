@@ -4,6 +4,8 @@ import {
     getCollectionDetails,
     getMovieDetails
 } from "../src/services/tmdb.service.js"
+import { getcollection } from "../src/controllers/collection.controller.js"
+import parseCollectionId from "../src/utils/collectionId.js"
 
 process.env.TMDB_ACCESS_TOKEN = "test-access-token"
 
@@ -28,7 +30,7 @@ const withMockedFetch = async (mockFetch, run) => {
     }
 }
 
-test("normalizes collection details and orders parts by release date", async () => {
+test("preserves TMDB collection part order and reports the release range", async () => {
     const collectionId = 930001
     const requestedUrls = []
 
@@ -77,7 +79,7 @@ test("normalizes collection details and orders parts by release date", async () 
     assert.match(result.posterUrl, /\/w500\/collection-poster\.jpg$/)
     assert.match(result.backdropUrl, /\/w1280\/collection-backdrop\.jpg$/)
     assert.equal(result.movieCount, 3)
-    assert.deepEqual(result.parts.map((part) => part.id), [1, 2, 3])
+    assert.deepEqual(result.parts.map((part) => part.id), [2, 1, 3])
     assert.equal(result.firstReleaseDate, "2012-05-04")
     assert.equal(result.lastReleaseDate, "2019-04-26")
     assert.equal(
@@ -238,4 +240,104 @@ test("keeps movie details usable when the collection lookup fails", async () => 
     assert.equal(result.title, "Standalone-safe Movie")
     assert.equal(result.collection, null)
     assert.equal(result.description, "No description available.")
+})
+
+test("validates collection ids before calling TMDB", () => {
+    assert.equal(parseCollectionId("645"), 645)
+    assert.equal(parseCollectionId(86311), 86311)
+
+    ;["", "abc", "0", "-3", "1.5", "99999999999999999999"].forEach((value) => {
+        assert.throws(
+            () => parseCollectionId(value),
+            (error) => {
+                assert.equal(error.statusCode, 400)
+                assert.equal(error.message, "Invalid collection id")
+                return true
+            }
+        )
+    })
+})
+
+test("controller returns the complete collection payload", async () => {
+    const collectionId = 930010
+    const received = {}
+    let resolveResponse
+    let rejectResponse
+
+    const responsePromise = new Promise((resolve, reject) => {
+        resolveResponse = resolve
+        rejectResponse = reject
+    })
+
+    const res = {
+        status(code) {
+            received.statusCode = code
+            return this
+        },
+        json(payload) {
+            received.payload = payload
+            resolveResponse()
+            return this
+        }
+    }
+
+    await withMockedFetch(
+        async (url) => {
+            assert.match(String(url), new RegExp(`/collection/${collectionId}`))
+
+            return jsonResponse({
+                id: collectionId,
+                name: "Endpoint Collection",
+                overview: "Complete payload.",
+                parts: [
+                    { id: 11, title: "Second Film", release_date: "2020-01-01" },
+                    { id: 10, title: "First Film", release_date: "2010-01-01" }
+                ]
+            })
+        },
+        async () => {
+            getcollection(
+                { params: { collectionId: String(collectionId) } },
+                res,
+                (error) => rejectResponse(error)
+            )
+
+            await responsePromise
+        }
+    )
+
+    assert.equal(received.statusCode, 200)
+    assert.equal(received.payload.success, true)
+    assert.equal(received.payload.message, "Collection found successfully")
+    assert.equal(received.payload.data.id, collectionId)
+    assert.equal(received.payload.data.movieCount, 2)
+    assert.deepEqual(
+        received.payload.data.parts.map((part) => part.id),
+        [11, 10]
+    )
+})
+
+test("controller rejects invalid collection ids without a TMDB request", async () => {
+    let fetchCalls = 0
+    let capturedError = null
+
+    await withMockedFetch(
+        async () => {
+            fetchCalls += 1
+            throw new Error("TMDB should not be called")
+        },
+        async () => {
+            await getcollection(
+                { params: { collectionId: "not-a-number" } },
+                {},
+                (error) => {
+                    capturedError = error
+                }
+            )
+        }
+    )
+
+    assert.equal(fetchCalls, 0)
+    assert.equal(capturedError?.statusCode, 400)
+    assert.equal(capturedError?.message, "Invalid collection id")
 })

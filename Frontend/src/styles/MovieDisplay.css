@@ -979,9 +979,22 @@ a.Detail-Crew-Card:focus-visible {
     opacity: 0.24;
 }
 
+.Detail-Collection-Overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+
+    border-radius: inherit;
+}
+
+.Detail-Collection-Overlay:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: -4px;
+}
+
 .Detail-Collection-Content {
     position: relative;
-    z-index: 1;
+    z-index: 3;
 
     display: flex;
     flex-direction: column;
@@ -989,6 +1002,8 @@ a.Detail-Crew-Card:focus-visible {
 
     min-height: 200px;
     padding: 1.15rem;
+
+    pointer-events: none;
 }
 
 .Detail-Collection-Eyebrow {
@@ -1025,14 +1040,21 @@ a.Detail-Crew-Card:focus-visible {
     line-height: 1.4;
 }
 
+.Detail-Collection-Actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.85rem;
+
+    margin-top: 0.45rem;
+}
+
 .Detail-Collection-Link {
     display: inline-flex;
     align-items: center;
-    align-self: flex-start;
     gap: 0.32rem;
 
     min-height: 32px;
-    margin-top: 0.5rem;
 
     color: var(--text-secondary);
     font-size: 0.72rem;
@@ -1048,11 +1070,46 @@ a.Detail-Crew-Card:focus-visible {
     transition: transform var(--transition-fast);
 }
 
-.Detail-Collection-Link:hover {
+.Detail-Collection:hover .Detail-Collection-Link {
     color: var(--accent);
 }
 
-.Detail-Collection-Link:hover svg {
+.Detail-Collection:hover .Detail-Collection-Link svg {
+    transform: translateX(2px);
+}
+
+.Detail-Collection-Tmdb {
+    position: relative;
+    z-index: 4;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+
+    min-height: 32px;
+
+    color: var(--text-dim);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+
+    pointer-events: auto;
+
+    transition: color var(--transition-fast);
+}
+
+.Detail-Collection-Tmdb svg {
+    width: 11px;
+    height: 11px;
+
+    transition: transform var(--transition-fast);
+}
+
+.Detail-Collection-Tmdb:hover {
+    color: var(--accent);
+}
+
+.Detail-Collection-Tmdb:hover svg {
     transform: translate(2px, -2px);
 }
 
@@ -1480,6 +1537,7 @@ a.Detail-Crew-Card:focus-visible {
     a.Detail-Crew-Card:focus-visible,
     .Detail-External-Link:hover svg,
     .Detail-Collection:hover .Detail-Collection-Image,
+    .Detail-Collection:hover .Detail-Collection-Link svg,
     .Detail-Collection-Link:hover svg {
         transform: none;
     }

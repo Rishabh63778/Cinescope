@@ -4,7 +4,7 @@ import FavouriteButton from "./FavouriteButton.jsx"
 import { PlayIcon, StarIcon } from "./Icons.jsx"
 import "../styles/MovieCard.css"
 
-function MovieCard({ movie, className = "", onFavouriteToggle }) {
+function MovieCard({ movie, className = "", onFavouriteToggle, showOverview = false }) {
     const [imageFailed, setImageFailed] = useState(false)
 
     const posterUrl = movie.poster?.url
@@ -84,6 +84,14 @@ function MovieCard({ movie, className = "", onFavouriteToggle }) {
                         )
                     }
                 </div>
+
+                {
+                    showOverview && movie.overview && (
+                        <p className="Movie-Card-Overview">
+                            {movie.overview}
+                        </p>
+                    )
+                }
             </div>
         </article>
     )
