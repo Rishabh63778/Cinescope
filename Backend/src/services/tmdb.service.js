@@ -353,6 +353,63 @@ const normalizeList = (payload = {}, genreMap = new Map()) => ({
     totalResults: payload.total_results || 0
 })
 
+const normalizeCollectionPart = (raw = {}) => {
+    const poster = getImage(raw.poster_path, "w342")
+
+    return {
+        id: raw.id,
+        title: raw.title || raw.original_title || "Untitled",
+        originalTitle: raw.original_title || null,
+        overview: raw.overview || "",
+        releaseDate: raw.release_date || null,
+        year: getYear(raw.release_date),
+        rating: getRating(raw.vote_average),
+        voteCount: raw.vote_count || 0,
+        poster,
+        posterUrl: poster?.url || null,
+        type: "movie"
+    }
+}
+
+const normalizeCollection = (raw = {}, fallback = {}) => {
+    const poster = getImage(raw.poster_path || fallback.poster_path, "w500")
+    const backdrop = getImage(raw.backdrop_path || fallback.backdrop_path, "w1280")
+    const parts = (Array.isArray(raw.parts) ? raw.parts : [])
+        .filter((part) => part?.id)
+        .map(normalizeCollectionPart)
+        .sort((a, b) => {
+            if (a.releaseDate && b.releaseDate) {
+                return a.releaseDate.localeCompare(b.releaseDate)
+            }
+
+            if (a.releaseDate) return -1
+            if (b.releaseDate) return 1
+
+            return (a.id || 0) - (b.id || 0)
+        })
+
+    const datedParts = parts.filter((part) => part.releaseDate)
+    const collectionId = raw.id || fallback.id || null
+
+    return {
+        id: collectionId,
+        name: raw.name || fallback.name || null,
+        overview: raw.overview || "",
+        poster,
+        backdrop,
+        posterUrl: poster?.url || null,
+        backdropUrl: backdrop?.url || null,
+        parts,
+        movieCount: parts.length,
+        firstReleaseDate: datedParts[0]?.releaseDate || null,
+        lastReleaseDate: datedParts[datedParts.length - 1]?.releaseDate || null,
+        tmdbUrl: collectionId
+            ? `https://www.themoviedb.org/collection/${collectionId}`
+            : null,
+        type: "collection"
+    }
+}
+
 const getGenreMap = async () => {
     if (genreCache && genreCache.expiresAt > Date.now()) {
         return genreCache.data
@@ -1274,6 +1331,26 @@ const normalizeVideo = (video) => ({
         : null
 })
 
+const getCollectionDetails = async (collectionId, fallback = {}) => {
+    let payload
+
+    try {
+        payload = await requestTmdb(
+            `/collection/${collectionId}`,
+            {},
+            DETAIL_TTL_MS
+        )
+    } catch (error) {
+        if (error?.statusCode === 404) {
+            throw new ApiError(404, "Collection not found")
+        }
+
+        throw error
+    }
+
+    return normalizeCollection(payload, fallback)
+}
+
 const getMovieDetails = async (movieId) => {
     let payload
     const genreMapPromise = getGenreMap()
@@ -1294,7 +1371,17 @@ const getMovieDetails = async (movieId) => {
         throw error
     }
 
-    const genreMap = await genreMapPromise
+    // Collection lookup is optional enrichment. A TMDB failure must never
+    // take down the movie details page, so the card is simply omitted.
+    const [genreMap, collection] = await Promise.all([
+        genreMapPromise,
+        payload.belongs_to_collection?.id
+            ? getCollectionDetails(
+                payload.belongs_to_collection.id,
+                payload.belongs_to_collection
+            ).catch(() => null)
+            : null
+    ])
 
     const movie = normalizeMovie(payload, genreMap)
     const cast = (payload.credits?.cast || []).slice(0, 20).map((member) => ({
@@ -1343,15 +1430,6 @@ const getMovieDetails = async (movieId) => {
     ) || videos.find(
         (video) => video.type === "Teaser"
     ) || null
-
-    const collection = payload.belongs_to_collection
-        ? {
-            id: payload.belongs_to_collection.id,
-            name: payload.belongs_to_collection.name,
-            poster: getImage(payload.belongs_to_collection.poster_path, "w500"),
-            backdrop: getImage(payload.belongs_to_collection.backdrop_path, "w1280")
-        }
-        : null
 
     return {
         ...movie,
@@ -2082,6 +2160,7 @@ export {
     discoverMoviesByGenre,
     getMovieDetails,
     getMovieSummary,
+    getCollectionDetails,
     getTvDetails,
     getTvSummary,
     getTvSeason,

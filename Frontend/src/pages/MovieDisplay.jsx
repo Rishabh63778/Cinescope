@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from "react-router-dom"
 import api from "../api/axios.js"
 import FavouriteButton from "../components/FavouriteButton.jsx"
 import MovieCard from "../components/MovieCard.jsx"
+import MovieCollectionCard from "../components/MovieCollectionCard.jsx"
 import Navbar from "../components/Navbar.jsx"
 import SiteFooter from "../components/SiteFooter.jsx"
 import {
@@ -714,34 +715,10 @@ function MovieDisplay() {
                                     )
                                 }
 
-                                {
-                                    movie.collection && (
-                                        <section className="Detail-Collection">
-                                            {
-                                                movie.collection.backdrop?.url && (
-                                                    <img
-                                                        src={movie.collection.backdrop.url}
-                                                        alt=""
-                                                        loading="lazy"
-                                                    />
-                                                )
-                                            }
-
-                                            <div>
-                                                <span>Part of the collection</span>
-                                                <h2>{movie.collection.name}</h2>
-                                                <a
-                                                    href={`https://www.themoviedb.org/collection/${movie.collection.id}`}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                >
-                                                    Explore on TMDB
-                                                    <ExternalLinkIcon />
-                                                </a>
-                                            </div>
-                                        </section>
-                                    )
-                                }
+                                <MovieCollectionCard
+                                    key={movie.collection?.id || "collection"}
+                                    collection={movie.collection}
+                                />
                             </aside>
                         </div>
 
