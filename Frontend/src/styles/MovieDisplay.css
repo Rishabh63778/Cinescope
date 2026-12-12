@@ -899,15 +899,27 @@ a.Detail-Crew-Card:focus-visible {
     isolation: isolate;
     overflow: hidden;
 
-    min-height: 190px;
+    min-height: 200px;
     margin-top: var(--space-4);
 
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-sm);
+
+    transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
 }
 
-.Detail-Collection > img {
+.Detail-Collection:hover,
+.Detail-Collection:focus-within {
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-md);
+}
+
+.Detail-Collection-Image {
     position: absolute;
     inset: 0;
     z-index: -2;
@@ -915,6 +927,13 @@ a.Detail-Crew-Card:focus-visible {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center 30%;
+
+    transition: transform 600ms var(--ease-out);
+}
+
+.Detail-Collection:hover .Detail-Collection-Image {
+    transform: scale(1.04);
 }
 
 .Detail-Collection::after {
@@ -924,20 +943,55 @@ a.Detail-Crew-Card:focus-visible {
     z-index: -1;
 
     background:
-        linear-gradient(0deg, rgba(5, 6, 8, 0.97) 4%, rgba(5, 6, 8, 0.42) 66%, rgba(5, 6, 8, 0.2)),
-        linear-gradient(90deg, rgba(5, 6, 8, 0.5), transparent 70%);
+        linear-gradient(
+            0deg,
+            rgba(5, 6, 8, 0.97) 0%,
+            rgba(5, 6, 8, 0.74) 42%,
+            rgba(5, 6, 8, 0.18) 78%,
+            rgba(5, 6, 8, 0.3) 100%
+        ),
+        linear-gradient(90deg, rgba(5, 6, 8, 0.62), transparent 82%);
+
+    pointer-events: none;
 }
 
-.Detail-Collection > div {
+.Detail-Collection--Fallback {
+    background:
+        radial-gradient(circle at 22% 16%, var(--accent-soft), transparent 55%),
+        linear-gradient(150deg, var(--surface-3), var(--bg-deep));
+}
+
+.Detail-Collection-Art {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--accent);
+}
+
+.Detail-Collection-Art svg {
+    width: 52px;
+    height: 52px;
+
+    opacity: 0.24;
+}
+
+.Detail-Collection-Content {
+    position: relative;
+    z-index: 1;
+
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
 
-    min-height: 190px;
+    min-height: 200px;
     padding: 1.15rem;
 }
 
-.Detail-Collection span {
+.Detail-Collection-Eyebrow {
     color: var(--accent);
     font-size: 0.59rem;
     font-weight: 800;
@@ -947,19 +1001,38 @@ a.Detail-Crew-Card:focus-visible {
 }
 
 .Detail-Collection h2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+
     margin-top: 0.28rem;
 
     color: var(--text);
-    font-size: 0.98rem;
+    font-size: 1rem;
+    font-weight: 750;
+    letter-spacing: -0.01em;
     line-height: 1.25;
 }
 
-.Detail-Collection a {
+.Detail-Collection-Meta {
+    margin-top: 0.28rem;
+
+    color: var(--text-muted);
+    font-size: 0.67rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.4;
+}
+
+.Detail-Collection-Link {
     display: inline-flex;
     align-items: center;
+    align-self: flex-start;
     gap: 0.32rem;
 
-    margin-top: 0.6rem;
+    min-height: 32px;
+    margin-top: 0.5rem;
 
     color: var(--text-secondary);
     font-size: 0.72rem;
@@ -968,13 +1041,19 @@ a.Detail-Crew-Card:focus-visible {
     transition: color var(--transition-fast);
 }
 
-.Detail-Collection a svg {
+.Detail-Collection-Link svg {
     width: 12px;
     height: 12px;
+
+    transition: transform var(--transition-fast);
 }
 
-.Detail-Collection a:hover {
+.Detail-Collection-Link:hover {
     color: var(--accent);
+}
+
+.Detail-Collection-Link:hover svg {
+    transform: translate(2px, -2px);
 }
 
 /* ------------------------------------------------------------
@@ -1302,7 +1381,7 @@ a.Detail-Crew-Card:focus-visible {
     }
 
     .Detail-Collection,
-    .Detail-Collection > div {
+    .Detail-Collection-Content {
         min-height: 170px;
     }
 
@@ -1399,7 +1478,9 @@ a.Detail-Crew-Card:focus-visible {
     .Detail-Cast-Card:focus-visible .Detail-Cast-Photo,
     a.Detail-Crew-Card:hover,
     a.Detail-Crew-Card:focus-visible,
-    .Detail-External-Link:hover svg {
+    .Detail-External-Link:hover svg,
+    .Detail-Collection:hover .Detail-Collection-Image,
+    .Detail-Collection-Link:hover svg {
         transform: none;
     }
 }
