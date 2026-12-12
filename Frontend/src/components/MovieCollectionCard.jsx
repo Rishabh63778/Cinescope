@@ -1,5 +1,10 @@
 import { useState } from "react"
-import { ExternalLinkIcon, FilmIcon } from "./Icons.jsx"
+import { Link } from "react-router-dom"
+import {
+    ArrowRightIcon,
+    ExternalLinkIcon,
+    FilmIcon
+} from "./Icons.jsx"
 
 const TMDB_COLLECTION_URL = "https://www.themoviedb.org/collection"
 
@@ -50,6 +55,8 @@ function MovieCollectionCard({ collection }) {
         }
     }
 
+    const collectionPath = `/collection/${collection.id}`
+
     return (
         <section
             className={`Detail-Collection${imageUrl ? "" : " Detail-Collection--Fallback"}`}
@@ -72,6 +79,12 @@ function MovieCollectionCard({ collection }) {
                 )
             }
 
+            <Link
+                to={collectionPath}
+                className="Detail-Collection-Overlay"
+                aria-label={`Explore ${collection.name}`}
+            />
+
             <div className="Detail-Collection-Content">
                 <span className="Detail-Collection-Eyebrow">
                     Part of the collection
@@ -83,15 +96,23 @@ function MovieCollectionCard({ collection }) {
 
                 {meta && <p className="Detail-Collection-Meta">{meta}</p>}
 
-                <a
-                    className="Detail-Collection-Link"
-                    href={`${TMDB_COLLECTION_URL}/${collection.id}`}
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    Explore on TMDB
-                    <ExternalLinkIcon />
-                </a>
+                <div className="Detail-Collection-Actions">
+                    <span className="Detail-Collection-Link" aria-hidden="true">
+                        Explore Collection
+                        <ArrowRightIcon />
+                    </span>
+
+                    <a
+                        className="Detail-Collection-Tmdb"
+                        href={`${TMDB_COLLECTION_URL}/${collection.id}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        View on TMDB
+                        <ExternalLinkIcon />
+                    </a>
+                </div>
             </div>
         </section>
     )

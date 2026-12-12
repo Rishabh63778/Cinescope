@@ -374,21 +374,16 @@ const normalizeCollectionPart = (raw = {}) => {
 const normalizeCollection = (raw = {}, fallback = {}) => {
     const poster = getImage(raw.poster_path || fallback.poster_path, "w500")
     const backdrop = getImage(raw.backdrop_path || fallback.backdrop_path, "w1280")
+    // TMDB controls the canonical collection order. Keep it untouched so the
+    // details page can present the saga in the same order as the source, while
+    // date-range metadata is derived from a separate sorted copy.
     const parts = (Array.isArray(raw.parts) ? raw.parts : [])
         .filter((part) => part?.id)
         .map(normalizeCollectionPart)
-        .sort((a, b) => {
-            if (a.releaseDate && b.releaseDate) {
-                return a.releaseDate.localeCompare(b.releaseDate)
-            }
 
-            if (a.releaseDate) return -1
-            if (b.releaseDate) return 1
-
-            return (a.id || 0) - (b.id || 0)
-        })
-
-    const datedParts = parts.filter((part) => part.releaseDate)
+    const datedParts = parts
+        .filter((part) => part.releaseDate)
+        .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate))
     const collectionId = raw.id || fallback.id || null
 
     return {
