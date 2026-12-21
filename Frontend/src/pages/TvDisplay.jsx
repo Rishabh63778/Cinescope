@@ -7,6 +7,7 @@ import Navbar from "../components/Navbar.jsx"
 import SeasonSelector from "../components/SeasonSelector.jsx"
 import SiteFooter from "../components/SiteFooter.jsx"
 import TvShowGrid from "../components/TvShowGrid.jsx"
+import WhereToWatch from "../components/WhereToWatch.jsx"
 import {
     ArrowRightIcon,
     BuildingIcon,
@@ -537,6 +538,12 @@ function TvDisplay() {
                                         </section>
                                     )
                                 }
+
+                                <WhereToWatch
+                                    mediaType="tv"
+                                    mediaId={show.id}
+                                    title={show.title}
+                                />
 
                                 {
                                     seasons.length > 0 && (

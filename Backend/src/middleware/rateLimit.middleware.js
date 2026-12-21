@@ -54,3 +54,11 @@ export const resetPasswordStatusLimiter = createLimiter({
     keyGenerator: getIpKey,
     message: RESET_PASSWORD_RATE_LIMIT_MESSAGE
 })
+
+// Watch-provider lookups are cached server-side, but a generous per-IP cap
+// still protects the shared TMDB quota from scripted traffic.
+export const watchProvidersLimiter = createLimiter({
+    limit: 600,
+    keyGenerator: getIpKey,
+    message: "Too many streaming availability requests. Please try again shortly."
+})
