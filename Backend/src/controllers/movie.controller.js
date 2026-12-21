@@ -3,6 +3,7 @@ import apiresponse from "../utils/apiresponse.js"
 import ApiError from "../utils/apierror.js"
 import parseMovieId from "../utils/movieId.js"
 import parsePage from "../utils/page.js"
+import { parseWatchProviderCountry } from "../utils/watchProviders.js"
 import {
     MOVIE_CATEGORIES,
     getGenres,
@@ -11,7 +12,8 @@ import {
     getMoviesByCategory,
     searchMovies,
     discoverMovies,
-    getMovieDetails
+    getMovieDetails,
+    getWatchProviders
 } from "../services/tmdb.service.js"
 
 const MIN_RELEASE_YEAR = 1888
@@ -119,6 +121,16 @@ const getmovie = asynchandler(async (req, res) => {
     )
 })
 
+const getmovieproviders = asynchandler(async (req, res) => {
+    const movieId = parseMovieId(req.params.movieId)
+    const country = parseWatchProviderCountry(req.query.country)
+    const providers = await getWatchProviders("movie", movieId, country)
+
+    return res.status(200).json(
+        new apiresponse(200, providers, "Watch providers fetched successfully")
+    )
+})
+
 const searchmovie = asynchandler(async (req, res) => {
     const query = typeof req.query.query === "string" ? req.query.query.trim() : ""
 
@@ -152,6 +164,7 @@ const getlanguages = asynchandler(async (req, res) => {
 export {
     getallmovies,
     getmovie,
+    getmovieproviders,
     searchmovie,
     getgenres,
     getlanguages

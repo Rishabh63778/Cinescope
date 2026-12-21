@@ -14,13 +14,15 @@ import {
     getTvEpisode,
     getTvCredits,
     getTvRecommendations,
-    getTvSimilar
+    getTvSimilar,
+    getWatchProviders
 } from "../services/tmdb.service.js"
 import {
     parseTvId,
     parseSeasonNumber,
     parseEpisodeNumber
 } from "../utils/tv.js"
+import { parseWatchProviderCountry } from "../utils/watchProviders.js"
 
 const validateCategory = (category) => {
     const normalized = String(category || "trending").trim().toLowerCase()
@@ -109,6 +111,16 @@ const gettv = asynchandler(async (req, res) => {
     )
 })
 
+const gettvproviders = asynchandler(async (req, res) => {
+    const tvId = parseTvId(req.params.tvId)
+    const country = parseWatchProviderCountry(req.query.country)
+    const providers = await getWatchProviders("tv", tvId, country)
+
+    return res.status(200).json(
+        new apiresponse(200, providers, "Watch providers fetched successfully")
+    )
+})
+
 const gettvcredits = asynchandler(async (req, res) => {
     const tvId = parseTvId(req.params.tvId)
     const credits = await getTvCredits(tvId)
@@ -170,6 +182,7 @@ export {
     gettvbygenre,
     searchtv,
     gettv,
+    gettvproviders,
     gettvcredits,
     gettvrecommendations,
     gettvsimilar,

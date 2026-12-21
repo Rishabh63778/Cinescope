@@ -12,12 +12,14 @@ import {
     gettvbygenre,
     searchtv,
     gettv,
+    gettvproviders,
     gettvcredits,
     gettvrecommendations,
     gettvsimilar,
     gettvseason,
     gettvepisode
 } from "../controllers/tv.controller.js"
+import { watchProvidersLimiter } from "../middleware/rateLimit.middleware.js"
 
 const router = Router()
 
@@ -36,6 +38,10 @@ router.route("/genre/:genreId").get(gettvbygenre)
 router.route("/:tvId/credits").get(gettvcredits)
 router.route("/:tvId/recommendations").get(gettvrecommendations)
 router.route("/:tvId/similar").get(gettvsimilar)
+router.route("/:tvId/watch-providers").get(
+    watchProvidersLimiter,
+    gettvproviders
+)
 router.route("/:tvId/season/:seasonNumber").get(gettvseason)
 router.route("/:tvId/season/:seasonNumber/episode/:episodeNumber").get(gettvepisode)
 router.route("/:tvId").get(gettv)

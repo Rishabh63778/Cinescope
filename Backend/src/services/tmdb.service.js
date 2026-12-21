@@ -1,4 +1,9 @@
 import ApiError from "../utils/apierror.js"
+import {
+    DEFAULT_WATCH_PROVIDER_COUNTRY,
+    getWatchProviderCountry,
+    parseWatchProviderCountry
+} from "../utils/watchProviders.js"
 import { getAwardsForWikidataId } from "./awards.service.js"
 
 const TMDB_API_BASE = (process.env.TMDB_BASE_URL || "https://api.themoviedb.org/3").replace(/\/$/, "")
@@ -9,7 +14,18 @@ const REQUEST_TIMEOUT_MS = 10000
 const LIST_TTL_MS = 5 * 60 * 1000
 const DETAIL_TTL_MS = 5 * 60 * 1000
 const GENRE_TTL_MS = 24 * 60 * 60 * 1000
+// Provider availability changes slowly. A longer TTL keeps country switching
+// instant and protects the TMDB quota without serving stale data for long.
+const WATCH_PROVIDER_TTL_MS = 6 * 60 * 60 * 1000
 const MAX_CACHE_ENTRIES = 250
+
+const WATCH_PROVIDER_ATTRIBUTION = "Streaming availability powered by JustWatch."
+
+const WATCH_PROVIDER_CATEGORIES = {
+    stream: "flatrate",
+    rent: "rent",
+    buy: "buy"
+}
 
 const MOVIE_CATEGORIES = {
     trending: "/trending/movie/week",
@@ -1957,6 +1973,151 @@ const safeHttpUrl = (value) => {
     }
 }
 
+// TMDB's watch-provider response is the only source of availability links.
+// Restricting the host to TMDB keeps a compromised/changed payload from
+// turning provider cards into an open redirect.
+const getWatchProviderLink = (value) => {
+    if (!value) return null
+
+    try {
+        const url = new URL(String(value))
+        const hostname = url.hostname.toLowerCase()
+
+        if (
+            url.protocol !== "https:"
+            || (
+                hostname !== "themoviedb.org"
+                && !hostname.endsWith(".themoviedb.org")
+            )
+        ) {
+            return null
+        }
+
+        return url.toString()
+    } catch {
+        return null
+    }
+}
+
+const normalizeWatchProvider = (raw = {}) => {
+    const id = Number(raw.provider_id)
+    const name = typeof raw.provider_name === "string"
+        ? raw.provider_name.trim()
+        : ""
+
+    if (!Number.isSafeInteger(id) || id < 1 || !name) {
+        return null
+    }
+
+    const logo = getImage(raw.logo_path, "w92")
+
+    return {
+        id,
+        name,
+        logo,
+        logoUrl: logo?.url || null,
+        displayPriority: Number.isFinite(Number(raw.display_priority))
+            ? Number(raw.display_priority)
+            : null
+    }
+}
+
+const normalizeWatchProviderList = (providers) => {
+    const seen = new Set()
+
+    return (Array.isArray(providers) ? providers : [])
+        .map(normalizeWatchProvider)
+        .filter((provider) => {
+            if (!provider || seen.has(provider.id)) return false
+
+            seen.add(provider.id)
+            return true
+        })
+        .sort((a, b) => {
+            const priorityA = a.displayPriority ?? Number.MAX_SAFE_INTEGER
+            const priorityB = b.displayPriority ?? Number.MAX_SAFE_INTEGER
+
+            if (priorityA !== priorityB) return priorityA - priorityB
+
+            return a.name.localeCompare(b.name)
+        })
+        .map(({ displayPriority, ...provider }) => provider)
+}
+
+const getWatchProviders = async (
+    mediaType,
+    mediaId,
+    countryCode = DEFAULT_WATCH_PROVIDER_COUNTRY
+) => {
+    if (mediaType !== "movie" && mediaType !== "tv") {
+        throw new ApiError(400, "Invalid media type. Use movie or tv")
+    }
+
+    const id = Number(mediaId)
+
+    if (!Number.isSafeInteger(id) || id < 1) {
+        throw new ApiError(400, "Invalid media id")
+    }
+
+    const country = getWatchProviderCountry(
+        parseWatchProviderCountry(countryCode)
+    )
+
+    let payload
+
+    try {
+        // Fetching all regions once lets every country switch reuse the same
+        // cached TMDB response instead of issuing one request per country.
+        payload = await requestTmdb(
+            `/${mediaType}/${id}/watch/providers`,
+            {},
+            WATCH_PROVIDER_TTL_MS
+        )
+    } catch (error) {
+        if (error?.statusCode === 404) {
+            throw new ApiError(
+                404,
+                `${mediaType === "tv" ? "TV show" : "Movie"} watch providers not found`
+            )
+        }
+
+        throw error
+    }
+
+    const results = payload?.results
+        && typeof payload.results === "object"
+        && !Array.isArray(payload.results)
+        ? payload.results
+        : {}
+
+    const region = results[country.code]
+        && typeof results[country.code] === "object"
+        && !Array.isArray(results[country.code])
+        ? results[country.code]
+        : null
+
+    const categories = Object.fromEntries(
+        Object.entries(WATCH_PROVIDER_CATEGORIES).map(([key, tmdbKey]) => [
+            key,
+            normalizeWatchProviderList(region?.[tmdbKey])
+        ])
+    )
+
+    const available = Object.values(categories).some(
+        (providers) => providers.length > 0
+    )
+
+    return {
+        mediaType,
+        mediaId: id,
+        country,
+        link: getWatchProviderLink(region?.link),
+        available,
+        categories,
+        attribution: WATCH_PROVIDER_ATTRIBUTION
+    }
+}
+
 const normalizeExternalIds = (raw = {}) => {
     const imdbId = raw.imdb_id || null
     const wikidataId = raw.wikidata_id || null
@@ -2164,6 +2325,7 @@ export {
     getTvRecommendations,
     getTvSimilar,
     getMediaSummary,
+    getWatchProviders,
     getPersonDetails,
     getPersonAwards
 }

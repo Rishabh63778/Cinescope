@@ -6,6 +6,7 @@ import MovieCard from "../components/MovieCard.jsx"
 import MovieCollectionCard from "../components/MovieCollectionCard.jsx"
 import Navbar from "../components/Navbar.jsx"
 import SiteFooter from "../components/SiteFooter.jsx"
+import WhereToWatch from "../components/WhereToWatch.jsx"
 import {
     ArrowRightIcon,
     BuildingIcon,
@@ -444,6 +445,12 @@ function MovieDisplay() {
                                         </section>
                                     )
                                 }
+
+                                <WhereToWatch
+                                    mediaType="movie"
+                                    mediaId={movie.id}
+                                    title={movie.title}
+                                />
 
                                 {
                                     cast.length > 0 && (
