@@ -391,7 +391,8 @@
     min-height: 48px;
 }
 
-.Detail-Actions .Favourite-Button--hero {
+.Detail-Actions .Favourite-Button--hero,
+.Detail-Actions .Watch-Button--hero {
     min-height: 48px;
 }
 
@@ -1403,7 +1404,8 @@ a.Detail-Crew-Card:focus-visible {
         min-height: 44px;
     }
 
-    .Detail-Actions .Favourite-Button--hero {
+    .Detail-Actions .Favourite-Button--hero,
+    .Detail-Actions .Watch-Button--hero {
         min-height: 44px;
     }
 
@@ -1473,7 +1475,8 @@ a.Detail-Crew-Card:focus-visible {
     }
 
     .Detail-Actions .Button,
-    .Detail-Actions .Favourite-Button {
+    .Detail-Actions .Favourite-Button,
+    .Detail-Actions .Watch-Button {
         flex: 1 1 auto;
         min-height: 44px;
         padding-inline: 0.85rem;
@@ -1507,7 +1510,8 @@ a.Detail-Crew-Card:focus-visible {
     }
 
     .Detail-Actions .Button,
-    .Detail-Actions .Favourite-Button {
+    .Detail-Actions .Favourite-Button,
+    .Detail-Actions .Watch-Button {
         width: 100%;
         flex: 0 0 auto;
     }

@@ -1,0 +1,31 @@
+/* Shared diary poster thumbnail */
+
+.Diary-Poster {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(circle at 30% 18%, rgba(103, 216, 201, 0.12), transparent 52%),
+        var(--surface-3);
+    border: 1px solid var(--border-subtle);
+
+    color: var(--text-muted);
+}
+
+.Diary-Poster img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.Diary-Poster svg {
+    width: 40%;
+    height: 40%;
+    min-width: 14px;
+    min-height: 14px;
+    opacity: 0.75;
+}

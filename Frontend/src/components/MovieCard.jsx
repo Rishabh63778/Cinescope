@@ -1,10 +1,11 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import FavouriteButton from "./FavouriteButton.jsx"
+import WatchButton from "./WatchButton.jsx"
 import { PlayIcon, StarIcon } from "./Icons.jsx"
 import "../styles/MovieCard.css"
 
-function MovieCard({ movie, className = "", onFavouriteToggle, showOverview = false }) {
+function MovieCard({ movie, className = "", onFavouriteToggle, onWatchChange, showOverview = false }) {
     const [imageFailed, setImageFailed] = useState(false)
 
     const posterUrl = movie.poster?.url
@@ -62,6 +63,18 @@ function MovieCard({ movie, className = "", onFavouriteToggle, showOverview = fa
                     showLabel={false}
                     className="Movie-Card-Favourite"
                     onToggled={onFavouriteToggle}
+                />
+
+                <WatchButton
+                    mediaId={movie.id}
+                    mediaType="movie"
+                    title={movie.title}
+                    posterUrl={posterUrl}
+                    releaseDate={movie.releaseDate}
+                    variant="icon"
+                    showLabel={false}
+                    className="Movie-Card-Watch"
+                    onChanged={onWatchChange}
                 />
             </div>
 

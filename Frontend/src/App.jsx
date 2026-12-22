@@ -14,6 +14,7 @@ import TvDisplay from "./pages/TvDisplay.jsx"
 import GenreHub from "./pages/GenreHub.jsx"
 import Person from "./pages/Person.jsx"
 import Favourites from "./pages/Favourites.jsx"
+import Diary from "./pages/Diary.jsx"
 import Profile from "./pages/Profile.jsx"
 import Search from "./pages/Search.jsx"
 import NotFound from "./pages/NotFound.jsx"
@@ -57,6 +58,11 @@ function App() {
         <Route path="/favourites" element={
           <ProtectedRoute>
             <Favourites />
+          </ProtectedRoute>
+        }></Route>
+        <Route path="/diary" element={
+          <ProtectedRoute>
+            <Diary />
           </ProtectedRoute>
         }></Route>
         <Route path="/profile" element={

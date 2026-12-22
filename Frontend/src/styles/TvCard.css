@@ -157,6 +157,27 @@
     height: 16px;
 }
 
+.Tv-Card-Watch {
+    position: absolute !important;
+    right: 0.55rem;
+    bottom: 0.55rem;
+    z-index: 4;
+
+    width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+}
+
+.Tv-Card-Watch .Watch-Button-Icon {
+    width: 16px;
+    height: 16px;
+}
+
+.Tv-Card-Watch .Watch-Button-Badge {
+    top: -5px;
+    right: -5px;
+}
+
 .Tv-Card-Info {
     min-width: 0;
     padding: 0.7rem 0.2rem 0;
@@ -253,6 +274,15 @@
     .Tv-Card-Favourite {
         top: 0.4rem;
         right: 0.4rem;
+
+        width: 34px !important;
+        height: 34px !important;
+        min-height: 34px !important;
+    }
+
+    .Tv-Card-Watch {
+        right: 0.4rem;
+        bottom: 0.4rem;
 
         width: 34px !important;
         height: 34px !important;

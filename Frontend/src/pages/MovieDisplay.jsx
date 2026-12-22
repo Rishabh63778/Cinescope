@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { Link, useLocation, useParams } from "react-router-dom"
 import api from "../api/axios.js"
 import FavouriteButton from "../components/FavouriteButton.jsx"
+import WatchButton from "../components/WatchButton.jsx"
 import MovieCard from "../components/MovieCard.jsx"
 import MovieCollectionCard from "../components/MovieCollectionCard.jsx"
 import Navbar from "../components/Navbar.jsx"
@@ -379,6 +380,16 @@ function MovieDisplay() {
                                         <FavouriteButton
                                             movieId={movie.id}
                                             title={movie.title}
+                                            variant="hero"
+                                            className="Detail-Action"
+                                        />
+
+                                        <WatchButton
+                                            mediaId={movie.id}
+                                            mediaType="movie"
+                                            title={movie.title}
+                                            posterUrl={movie.poster?.url}
+                                            releaseDate={movie.releaseDate}
                                             variant="hero"
                                             className="Detail-Action"
                                         />

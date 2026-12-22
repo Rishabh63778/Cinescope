@@ -276,3 +276,51 @@ export function TicketIcon({ className = "" }) {
         </svg>
     )
 }
+
+export function BookOpenIcon({ className = "" }) {
+    return (
+        <svg {...iconProps} className={className}>
+            <path d="M12 6.5C10.4 5.2 8.4 4.5 6 4.5H3v14h3c2.4 0 4.4.7 6 2 1.6-1.3 3.6-2 6-2h3v-14h-3c-2.4 0-4.4.7-6 2Z" />
+            <path d="M12 6.5v14" />
+        </svg>
+    )
+}
+
+export function PencilIcon({ className = "" }) {
+    return (
+        <svg {...iconProps} className={className}>
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+        </svg>
+    )
+}
+
+export function TrashIcon({ className = "" }) {
+    return (
+        <svg {...iconProps} className={className}>
+            <path d="M3 6h18" />
+            <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            <path d="M10 11v6M14 11v6" />
+        </svg>
+    )
+}
+
+export function BarChartIcon({ className = "" }) {
+    return (
+        <svg {...iconProps} className={className}>
+            <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+        </svg>
+    )
+}
+
+export function RewatchIcon({ className = "" }) {
+    return (
+        <svg {...iconProps} className={className}>
+            <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" />
+            <path d="M21 3v5h-5" />
+            <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" />
+            <path d="M3 21v-5h5" />
+        </svg>
+    )
+}

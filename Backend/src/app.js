@@ -10,6 +10,7 @@ import personRouter from "./routes/person.routes.js"
 import searchRouter from "./routes/search.routes.js"
 import favouriteRouter from "./routes/favourite.routes.js"
 import watchHistoryRouter from "./routes/watchHistory.routes.js"
+import diaryRouter from "./routes/diary.routes.js"
 import healthRouter from "./routes/health.routes.js"
 import { errorHandler, notFound } from "./middleware/error.middleware.js"
 import { requestId } from "./middleware/requestId.middleware.js"
@@ -50,6 +51,7 @@ app.use("/people", personRouter)
 app.use("/search", searchRouter)
 app.use("/favourites", favouriteRouter)
 app.use("/watch-history", watchHistoryRouter)
+app.use("/diary", diaryRouter)
 
 app.use(notFound)
 app.use(errorHandler)

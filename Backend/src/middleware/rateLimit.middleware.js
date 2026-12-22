@@ -62,3 +62,31 @@ export const watchProvidersLimiter = createLimiter({
     keyGenerator: getIpKey,
     message: "Too many streaming availability requests. Please try again shortly."
 })
+
+// Diary traffic is limited per authenticated account (falling back to IP),
+// so one signed-in user cannot exhaust the shared TMDB/database capacity.
+const getDiaryUserKey = (req) => {
+    const userId = req.user?._id
+
+    return userId
+        ? `diary:${String(userId)}`
+        : getIpKey(req)
+}
+
+export const diaryReadLimiter = createLimiter({
+    limit: 300,
+    keyGenerator: getDiaryUserKey,
+    message: "Too many diary requests. Please try again shortly."
+})
+
+export const diaryWriteLimiter = createLimiter({
+    limit: 120,
+    keyGenerator: getDiaryUserKey,
+    message: "Too many diary changes. Please try again shortly."
+})
+
+export const diaryStatsLimiter = createLimiter({
+    limit: 120,
+    keyGenerator: getDiaryUserKey,
+    message: "Too many diary statistics requests. Please try again shortly."
+})

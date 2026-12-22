@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import api from "../api/axios.js"
+import { fetchDiaryStats } from "../api/diary.js"
+import DiaryPoster from "../components/DiaryPoster.jsx"
 import ImageCropper from "../components/ImageCropper.jsx"
 import Navbar from "../components/Navbar.jsx"
 import ProfileAvatar from "../components/ProfileAvatar.jsx"
@@ -8,14 +10,20 @@ import SiteFooter from "../components/SiteFooter.jsx"
 import {
     ArrowLeftIcon,
     ArrowRightIcon,
+    BookOpenIcon,
     CalendarIcon,
     CameraIcon,
+    FilmIcon,
     HeartIcon,
     MailIcon,
+    RewatchIcon,
     SearchIcon,
+    TvIcon,
     UserIcon
 } from "../components/Icons.jsx"
 import { useAuth } from "../context/useAuth.js"
+import { getWatchBadgeLabel } from "../utils/diaryEntries.js"
+import { formatWatchedDateLocal, toWatchedDateInput } from "../utils/diaryDates.js"
 import { getAvatarUrl, getDisplayName } from "../utils/user.js"
 import "../styles/Profile.css"
 
@@ -46,9 +54,61 @@ function Profile() {
     const [uploadSuccess, setUploadSuccess] = useState("")
     const [cropSource, setCropSource] = useState(null)
 
+    const [diaryResult, setDiaryResult] = useState({ key: null, stats: null, error: "" })
+    const [diaryReloadToken, setDiaryReloadToken] = useState(0)
+
+    const userId = user?._id || null
+    const diaryRequestKey = userId ? `${userId}:${diaryReloadToken}` : null
+    const diaryIsCurrent = diaryRequestKey !== null && diaryResult.key === diaryRequestKey
+    const diaryLoading = Boolean(userId) && !diaryIsCurrent
+    const diaryStats = diaryIsCurrent ? diaryResult.stats : null
+    const diaryError = diaryIsCurrent ? diaryResult.error : ""
+
     useEffect(() => {
         refreshUser()
     }, [refreshUser])
+
+    useEffect(() => {
+        if (!diaryRequestKey) return undefined
+
+        let cancelled = false
+        const controller = new AbortController()
+
+        fetchDiaryStats({ signal: controller.signal })
+            .then((response) => {
+                if (cancelled) return
+
+                const data = response.data?.data
+
+                setDiaryResult({
+                    key: diaryRequestKey,
+                    stats: data && typeof data === "object" ? data : null,
+                    error: ""
+                })
+            })
+            .catch((error) => {
+                if (cancelled) return
+
+                if (
+                    error?.code === "ERR_CANCELED"
+                    || error?.name === "CanceledError"
+                ) {
+                    return
+                }
+
+                setDiaryResult({
+                    key: diaryRequestKey,
+                    stats: null,
+                    error: error.response?.data?.message
+                        || "Unable to load your diary summary."
+                })
+            })
+
+        return () => {
+            cancelled = true
+            controller.abort()
+        }
+    }, [diaryRequestKey])
 
     useEffect(() => () => {
         if (cropUrlRef.current) {
@@ -72,6 +132,10 @@ function Profile() {
     const email = user.email || "Not available"
     const username = user.username || "Not available"
     const memberSince = formatdate(user.createdAt)
+    const diaryTotalEntries = Number(diaryStats?.totalEntries) || 0
+    const diaryRecent = Array.isArray(diaryStats?.recentEntries)
+        ? diaryStats.recentEntries.slice(0, 5)
+        : []
 
     const handleAvatarChange = (event) => {
         const file = event.target.files?.[0]
@@ -214,6 +278,13 @@ function Profile() {
                                     <HeartIcon />
                                     My favourites
                                 </Link>
+                                <Link
+                                    to="/diary"
+                                    className="Button Button--ghost Profile-Diary-HeroLink"
+                                >
+                                    <BookOpenIcon />
+                                    My diary &amp; stats
+                                </Link>
                                 <Link to="/search" className="Button Button--ghost">
                                     <SearchIcon />
                                     Find something to watch
@@ -275,6 +346,262 @@ function Profile() {
                             this page.
                         </p>
                     </div>
+                </section>
+
+                <section
+                    className="Profile-Diary"
+                    aria-labelledby="profile-diary-title"
+                    aria-busy={diaryLoading}
+                >
+                    <div className="Profile-Diary-Header">
+                        <div>
+                            <span className="Eyebrow">Private viewing diary</span>
+                            <h2 id="profile-diary-title">Watched &amp; diary</h2>
+                            <p>
+                                Every viewing you log, from first watches to rewatches.
+                                Only you can see this.
+                            </p>
+                        </div>
+
+                        <Link
+                            to="/diary"
+                            className="Button Button--secondary Button--sm Profile-Diary-Open"
+                        >
+                            <BookOpenIcon />
+                            Open diary &amp; stats
+                            <ArrowRightIcon />
+                        </Link>
+                    </div>
+
+                    {
+                        diaryLoading && !diaryStats ? (
+                            <div
+                                className="Profile-Diary-Skeleton"
+                                aria-label="Loading diary summary"
+                            >
+                                <div className="Profile-Diary-Stats">
+                                    {
+                                        Array.from({ length: 5 }).map((_, index) => (
+                                            <div
+                                                className="Skeleton-Block Profile-Diary-Skeleton-Tile"
+                                                key={index}
+                                            />
+                                        ))
+                                    }
+                                </div>
+
+                                <div className="Profile-Diary-Recent">
+                                    <div className="Skeleton-Block Profile-Diary-Skeleton-Heading" />
+                                    {
+                                        Array.from({ length: 2 }).map((_, index) => (
+                                            <div
+                                                className="Profile-Diary-Skeleton-Row"
+                                                key={index}
+                                            >
+                                                <div className="Skeleton-Block Profile-Diary-Skeleton-Poster" />
+                                                <div className="Profile-Diary-Skeleton-Lines">
+                                                    <div className="Skeleton-Block Profile-Diary-Skeleton-Title" />
+                                                    <div className="Skeleton-Block Profile-Diary-Skeleton-Meta" />
+                                                </div>
+                                            </div>
+                                        ))
+                                    }
+                                </div>
+                            </div>
+                        ) : diaryError && !diaryStats ? (
+                            <div className="Profile-Diary-Error" role="alert">
+                                <p>{diaryError}</p>
+                                <button
+                                    type="button"
+                                    className="Button Button--ghost Button--sm"
+                                    onClick={() => setDiaryReloadToken((current) => current + 1)}
+                                >
+                                    Try again
+                                </button>
+                            </div>
+                        ) : diaryStats ? (
+                            <>
+                                <dl className="Profile-Diary-Stats">
+                                    <div className="Profile-Diary-Stat">
+                                        <dt className="Profile-Diary-Stat-Label">
+                                            <BookOpenIcon />
+                                            Total viewings
+                                        </dt>
+                                        <dd className="Profile-Diary-Stat-Value">
+                                            {Number(diaryStats.totalEntries) || 0}
+                                        </dd>
+                                        <dd className="Profile-Diary-Stat-Hint">
+                                            Logged entries
+                                        </dd>
+                                    </div>
+
+                                    <div className="Profile-Diary-Stat">
+                                        <dt className="Profile-Diary-Stat-Label">
+                                            <FilmIcon />
+                                            Movies
+                                        </dt>
+                                        <dd className="Profile-Diary-Stat-Value">
+                                            {Number(diaryStats.uniqueMovies) || 0}
+                                        </dd>
+                                        <dd className="Profile-Diary-Stat-Hint">
+                                            Unique films
+                                        </dd>
+                                    </div>
+
+                                    <div className="Profile-Diary-Stat">
+                                        <dt className="Profile-Diary-Stat-Label">
+                                            <TvIcon />
+                                            TV shows
+                                        </dt>
+                                        <dd className="Profile-Diary-Stat-Value">
+                                            {Number(diaryStats.uniqueTvShows) || 0}
+                                        </dd>
+                                        <dd className="Profile-Diary-Stat-Hint">
+                                            Unique series
+                                        </dd>
+                                    </div>
+
+                                    <div className="Profile-Diary-Stat">
+                                        <dt className="Profile-Diary-Stat-Label">
+                                            <RewatchIcon />
+                                            Rewatches
+                                        </dt>
+                                        <dd className="Profile-Diary-Stat-Value">
+                                            {Number(diaryStats.totalRewatches) || 0}
+                                        </dd>
+                                        <dd className="Profile-Diary-Stat-Hint">
+                                            Repeat viewings
+                                        </dd>
+                                    </div>
+
+                                    <div className="Profile-Diary-Stat">
+                                        <dt className="Profile-Diary-Stat-Label">
+                                            <CalendarIcon />
+                                            Viewing days
+                                        </dt>
+                                        <dd className="Profile-Diary-Stat-Value">
+                                            {Number(diaryStats.viewingDays) || 0}
+                                        </dd>
+                                        <dd className="Profile-Diary-Stat-Hint">
+                                            Days with a viewing
+                                        </dd>
+                                    </div>
+                                </dl>
+
+                                {
+                                    diaryError && (
+                                        <p className="Profile-Diary-Refresh" role="status">
+                                            Couldn&apos;t refresh your diary summary.{" "}
+                                            <button
+                                                type="button"
+                                                className="Profile-Diary-LinkButton"
+                                                onClick={() => setDiaryReloadToken((current) => current + 1)}
+                                            >
+                                                Try again
+                                            </button>
+                                        </p>
+                                    )
+                                }
+
+                                <div className="Profile-Diary-Recent">
+                                    <div className="Profile-Diary-Recent-Head">
+                                        <h3>Recently watched</h3>
+                                        {
+                                            diaryRecent.length > 0 && (
+                                                <span>Latest {diaryRecent.length}</span>
+                                            )
+                                        }
+                                    </div>
+
+                                    {
+                                        diaryRecent.length > 0 ? (
+                                            <ul className="Profile-Diary-Recent-List">
+                                                {
+                                                    diaryRecent.map((entry) => {
+                                                        const mediaType = entry.mediaType === "tv"
+                                                            ? "tv"
+                                                            : "movie"
+                                                        const path = mediaType === "tv"
+                                                            ? `/tv/${entry.tmdbId}`
+                                                            : `/movie/${entry.tmdbId}`
+                                                        const dateValue = entry.watchedDate
+                                                            || toWatchedDateInput(entry)
+
+                                                        return (
+                                                            <li key={entry.id}>
+                                                                <Link
+                                                                    to={path}
+                                                                    className="Profile-Diary-Recent-Item"
+                                                                >
+                                                                    <DiaryPoster
+                                                                        src={entry.posterUrl}
+                                                                        mediaType={mediaType}
+                                                                        className="Profile-Diary-Recent-Poster"
+                                                                    />
+
+                                                                    <span className="Profile-Diary-Recent-Body">
+                                                                        <span className="Profile-Diary-Recent-Title">
+                                                                            {entry.title || "Untitled"}
+                                                                        </span>
+
+                                                                        <span className="Profile-Diary-Recent-Meta">
+                                                                            <span>
+                                                                                {mediaType === "tv" ? "TV show" : "Movie"}
+                                                                            </span>
+                                                                            <span aria-hidden="true">·</span>
+                                                                            <span>
+                                                                                {formatWatchedDateLocal(dateValue)}
+                                                                            </span>
+                                                                            <span aria-hidden="true">·</span>
+                                                                            <span
+                                                                                className={
+                                                                                    entry.isRewatch
+                                                                                        ? "Profile-Diary-Recent-Badge is-rewatch"
+                                                                                        : "Profile-Diary-Recent-Badge"
+                                                                                }
+                                                                            >
+                                                                                {getWatchBadgeLabel(entry)}
+                                                                            </span>
+                                                                        </span>
+                                                                    </span>
+                                                                </Link>
+                                                            </li>
+                                                        )
+                                                    })
+                                                }
+                                            </ul>
+                                        ) : (
+                                            <div className="Profile-Diary-Empty">
+                                                <BookOpenIcon />
+                                                <div>
+                                                    <p>No viewings logged yet.</p>
+                                                    <span>
+                                                        {diaryTotalEntries > 0
+                                                            ? "Your latest viewings will appear here."
+                                                            : "Open any movie or TV show and choose “Mark watched” to start your private diary."}
+                                                    </span>
+                                                </div>
+                                                <div className="Profile-Diary-Empty-Actions">
+                                                    <Link
+                                                        to="/movies"
+                                                        className="Button Button--ghost Button--sm"
+                                                    >
+                                                        Browse movies
+                                                    </Link>
+                                                    <Link
+                                                        to="/tv"
+                                                        className="Button Button--ghost Button--sm"
+                                                    >
+                                                        Browse TV shows
+                                                    </Link>
+                                                </div>
+                                            </div>
+                                        )
+                                    }
+                                </div>
+                            </>
+                        ) : null
+                    }
                 </section>
             </main>
 

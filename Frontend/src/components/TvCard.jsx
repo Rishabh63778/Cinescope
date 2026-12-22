@@ -1,10 +1,11 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import FavouriteButton from "./FavouriteButton.jsx"
+import WatchButton from "./WatchButton.jsx"
 import { ArrowRightIcon, StarIcon, TvIcon } from "./Icons.jsx"
 import "../styles/TvCard.css"
 
-function TvCard({ show, className = "", onFavouriteToggle }) {
+function TvCard({ show, className = "", onFavouriteToggle, onWatchChange }) {
     const [imageFailed, setImageFailed] = useState(false)
 
     const posterUrl = show.poster?.url
@@ -64,6 +65,18 @@ function TvCard({ show, className = "", onFavouriteToggle }) {
                     showLabel={false}
                     className="Tv-Card-Favourite"
                     onToggled={onFavouriteToggle}
+                />
+
+                <WatchButton
+                    mediaId={show.id}
+                    mediaType="tv"
+                    title={show.title}
+                    posterUrl={posterUrl}
+                    releaseDate={show.firstAirDate || show.releaseDate}
+                    variant="icon"
+                    showLabel={false}
+                    className="Tv-Card-Watch"
+                    onChanged={onWatchChange}
                 />
             </div>
 

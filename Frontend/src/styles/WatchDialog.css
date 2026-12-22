@@ -1,0 +1,611 @@
+/* Diary / watched date dialog — portalled above the page */
+
+.Watch-Dialog-Overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1400;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 1rem;
+
+    background: rgba(3, 4, 6, 0.76);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+
+    animation: watchDialogFade 180ms var(--ease-out) both;
+}
+
+.Watch-Dialog {
+    display: flex;
+    flex-direction: column;
+
+    width: min(100%, 620px);
+    max-height: calc(100dvh - 2rem);
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(circle at 92% 0%, rgba(103, 216, 201, 0.09), transparent 34%),
+        linear-gradient(155deg, var(--surface-2), var(--surface-1) 60%, var(--bg-elevated));
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+
+    animation: watchDialogIn 240ms var(--ease-out) both;
+}
+
+.Watch-Dialog:focus {
+    outline: none;
+}
+
+/* Header */
+
+.Watch-Dialog-Header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.95rem;
+
+    padding: 1.25rem 1.35rem 1.15rem;
+
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.Watch-Dialog-Poster {
+    flex: 0 0 auto;
+
+    display: grid;
+    place-items: center;
+
+    width: 60px;
+    height: 86px;
+    overflow: hidden;
+
+    background: var(--surface-3);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+
+    color: var(--text-dim);
+}
+
+.Watch-Dialog-Poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.Watch-Dialog-Poster svg {
+    width: 24px;
+    height: 24px;
+}
+
+.Watch-Dialog-Heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.Watch-Dialog-Heading h2 {
+    margin-top: 0.45rem;
+
+    font-size: clamp(1.2rem, 2.6vw, 1.5rem);
+    line-height: 1.18;
+    letter-spacing: -0.03em;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.Watch-Dialog-Heading p {
+    margin-top: 0.4rem;
+
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    line-height: 1.5;
+}
+
+.Watch-Dialog-Close {
+    flex: 0 0 auto;
+
+    display: grid;
+    place-items: center;
+
+    width: 40px;
+    height: 40px;
+    padding: 0;
+
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    border-radius: 50%;
+
+    color: var(--text-muted);
+
+    transition:
+        background var(--transition-fast),
+        color var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.Watch-Dialog-Close svg {
+    width: 17px;
+    height: 17px;
+}
+
+.Watch-Dialog-Close:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: var(--border-strong);
+    color: var(--text);
+}
+
+.Watch-Dialog-Close:disabled {
+    opacity: 0.55;
+}
+
+/* Body */
+
+.Watch-Dialog-Body {
+    overflow-y: auto;
+    padding: 1.2rem 1.35rem 1.45rem;
+}
+
+.Watch-Dialog-Form {
+    padding: 0.95rem 1rem 1rem;
+
+    background: rgba(255, 255, 255, 0.028);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+}
+
+.Watch-Dialog-Field label,
+.Watch-Dialog-EditLabel {
+    display: block;
+
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.Watch-Dialog-DateRow {
+    display: flex;
+    align-items: stretch;
+    gap: 0.6rem;
+
+    margin-top: 0.55rem;
+}
+
+.Watch-Dialog-DateWrap {
+    position: relative;
+    flex: 1 1 190px;
+    min-width: 0;
+}
+
+.Watch-Dialog-DateWrap svg {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    z-index: 1;
+
+    width: 16px;
+    height: 16px;
+
+    transform: translateY(-50%);
+
+    color: rgba(103, 216, 201, 0.85);
+    pointer-events: none;
+}
+
+.Watch-Dialog input[type="date"] {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.55rem 0.75rem;
+
+    background: rgba(6, 8, 10, 0.62);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+
+    color: var(--text);
+    font-size: 0.88rem;
+    font-weight: 600;
+
+    transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.Watch-Dialog-DateWrap input[type="date"] {
+    padding-left: 2.35rem;
+}
+
+.Watch-Dialog input[type="date"]:hover:not(:disabled) {
+    border-color: rgba(103, 216, 201, 0.45);
+}
+
+.Watch-Dialog input[type="date"]:focus-visible {
+    outline: none;
+    border-color: rgba(103, 216, 201, 0.7);
+    box-shadow: 0 0 0 3px rgba(103, 216, 201, 0.16);
+}
+
+.Watch-Dialog input[type="date"][aria-invalid="true"] {
+    border-color: var(--danger-border);
+}
+
+.Watch-Dialog input[type="date"]:disabled {
+    opacity: 0.65;
+}
+
+.Watch-Dialog-Primary {
+    flex: 0 0 auto;
+    min-height: 46px;
+    padding-inline: 1.15rem;
+}
+
+.Watch-Dialog-Primary svg {
+    width: 16px;
+    height: 16px;
+}
+
+.Watch-Dialog-Error {
+    margin-top: 0.55rem;
+
+    color: #ffb3ba;
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.Watch-Dialog-Hint {
+    margin-top: 0.65rem;
+
+    color: var(--text-dim);
+    font-size: 0.72rem;
+    line-height: 1.55;
+}
+
+/* History */
+
+.Watch-Dialog-History {
+    margin-top: 1.25rem;
+}
+
+.Watch-Dialog-History-Head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+
+    margin-bottom: 0.65rem;
+}
+
+.Watch-Dialog-History-Head h3 {
+    font-size: 0.98rem;
+    letter-spacing: -0.015em;
+}
+
+.Watch-Dialog-History-Head span {
+    color: var(--text-dim);
+    font-size: 0.72rem;
+    font-weight: 650;
+}
+
+.Watch-Dialog-Empty {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+
+    padding: 0.95rem 1rem;
+
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.Watch-Dialog-Empty svg {
+    flex: 0 0 auto;
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    color: rgba(103, 216, 201, 0.75);
+}
+
+.Watch-Dialog-List {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.Watch-Dialog-Entry {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+
+    padding: 0.65rem 0.75rem 0.65rem 0.9rem;
+
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+}
+
+.Watch-Dialog-Entry.is-editing {
+    display: block;
+    background: rgba(103, 216, 201, 0.05);
+    border-color: rgba(103, 216, 201, 0.25);
+}
+
+.Watch-Dialog-EntryMain {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.65rem;
+
+    min-width: 0;
+}
+
+.Watch-Dialog-Badge {
+    display: inline-flex;
+    align-items: center;
+
+    min-height: 24px;
+    padding: 0.18rem 0.55rem;
+
+    background: rgba(232, 178, 92, 0.12);
+    border: 1px solid rgba(232, 178, 92, 0.3);
+    border-radius: var(--radius-pill);
+
+    color: #f2cd8f;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+}
+
+.Watch-Dialog-Badge.is-rewatch {
+    background: rgba(103, 216, 201, 0.13);
+    border-color: rgba(103, 216, 201, 0.38);
+    color: #a9efe4;
+}
+
+.Watch-Dialog-EntryDate {
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.Watch-Dialog-EntryActions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex: 0 0 auto;
+}
+
+.Watch-Dialog-Action {
+    display: grid;
+    place-items: center;
+
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+
+    color: var(--text-muted);
+
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.Watch-Dialog-Action svg {
+    width: 16px;
+    height: 16px;
+}
+
+.Watch-Dialog-Action:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: var(--border-subtle);
+    color: var(--text);
+}
+
+.Watch-Dialog-Action--danger:hover:not(:disabled) {
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+    color: #ffb3ba;
+}
+
+.Watch-Dialog-Action:disabled {
+    opacity: 0.5;
+}
+
+.Watch-Dialog-Confirm {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    flex: 1 1 auto;
+}
+
+.Watch-Dialog-Confirm span {
+    margin-right: auto;
+
+    color: #ffb3ba;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.Watch-Dialog-Edit {
+    min-width: 0;
+}
+
+.Watch-Dialog-EditRow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+
+    margin-top: 0.5rem;
+}
+
+.Watch-Dialog-EditRow input[type="date"] {
+    flex: 1 1 170px;
+    min-height: 40px;
+    font-size: 0.82rem;
+}
+
+.Watch-Dialog-EditRow .Button {
+    min-height: 40px;
+}
+
+/* Loading + error states */
+
+.Watch-Dialog-Skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.Watch-Dialog-Skeleton-Row {
+    width: 100%;
+    height: 68px;
+    border-radius: var(--radius-md);
+}
+
+.Watch-Dialog-Error-State {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+
+    padding: 1.5rem 1rem;
+
+    background: var(--danger-soft);
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-lg);
+
+    text-align: center;
+}
+
+.Watch-Dialog-Error-State p {
+    color: #ffc3c9;
+    font-size: 0.84rem;
+    line-height: 1.55;
+}
+
+@keyframes watchDialogFade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes watchDialogIn {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.975);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 600px) {
+    .Watch-Dialog-Overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .Watch-Dialog {
+        width: 100%;
+        max-height: 92dvh;
+
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        border-bottom: none;
+
+        animation-name: watchDialogSheet;
+    }
+
+    .Watch-Dialog-Header {
+        gap: 0.75rem;
+        padding: 1rem 1rem 0.9rem;
+    }
+
+    .Watch-Dialog-Poster {
+        width: 48px;
+        height: 70px;
+    }
+
+    .Watch-Dialog-Close {
+        width: 38px;
+        height: 38px;
+    }
+
+    .Watch-Dialog-Body {
+        padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+    }
+
+    .Watch-Dialog-Form {
+        padding: 0.85rem 0.85rem 0.9rem;
+        border-radius: var(--radius-md);
+    }
+
+    .Watch-Dialog-DateRow {
+        flex-direction: column;
+    }
+
+    .Watch-Dialog-Primary {
+        width: 100%;
+    }
+
+    .Watch-Dialog-Entry {
+        flex-wrap: wrap;
+    }
+
+    .Watch-Dialog-Confirm {
+        justify-content: flex-start;
+    }
+
+    .Watch-Dialog-Confirm span {
+        flex: 1 0 100%;
+        margin-right: 0;
+    }
+}
+
+@keyframes watchDialogSheet {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Watch-Dialog-Overlay,
+    .Watch-Dialog {
+        animation: none;
+    }
+}
