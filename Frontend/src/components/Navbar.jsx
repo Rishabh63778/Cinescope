@@ -6,6 +6,7 @@ import ProfileDropdown from "./ProfileDropdown.jsx"
 import ProfileAvatar from "./ProfileAvatar.jsx"
 import SearchAutocomplete from "./SearchAutocomplete.jsx"
 import {
+    BookOpenIcon,
     CloseIcon,
     HeartIcon,
     LogoutIcon,
@@ -19,7 +20,7 @@ const isListRoute = (pathname, keys) => (
     keys.some((key) => pathname === `/movies/${key}`)
 )
 
-const NAV_ITEMS = [
+const BASE_NAV_ITEMS = [
     {
         label: "Home",
         to: "/home",
@@ -59,6 +60,12 @@ const NAV_ITEMS = [
     }
 ]
 
+const DIARY_NAV_ITEM = {
+    label: "Diary",
+    to: "/diary",
+    isActive: (pathname) => pathname === "/diary"
+}
+
 function MobileNavigation() {
     const { user, loading, logout } = useAuth()
     const navigate = useNavigate()
@@ -72,6 +79,7 @@ function MobileNavigation() {
 
     const displayName = user ? getDisplayName(user) : ""
     const email = user?.email || ""
+    const navItems = user ? [...BASE_NAV_ITEMS, DIARY_NAV_ITEM] : BASE_NAV_ITEMS
 
     useEffect(() => {
         if (!menuOpen) return undefined
@@ -206,7 +214,7 @@ function MobileNavigation() {
 
                             <nav className="Nav-Mobile-Links" aria-label="Mobile navigation">
                                 {
-                                    NAV_ITEMS.map((item) => {
+                                    navItems.map((item) => {
                                         const active = item.isActive(location.pathname)
 
                                         return (
@@ -268,6 +276,15 @@ function MobileNavigation() {
                                                 My favourites
                                             </Link>
 
+                                            <Link
+                                                to="/diary"
+                                                className="Nav-Mobile-Action"
+                                                onClick={closeMenu}
+                                            >
+                                                <BookOpenIcon />
+                                                My diary &amp; stats
+                                            </Link>
+
                                             <button
                                                 type="button"
                                                 className="Nav-Mobile-Action Nav-Mobile-Action--danger"
@@ -316,6 +333,7 @@ function Navbar() {
     const location = useLocation()
 
     const [scrolled, setScrolled] = useState(false)
+    const navItems = user ? [...BASE_NAV_ITEMS, DIARY_NAV_ITEM] : BASE_NAV_ITEMS
 
     const searchQuery = location.pathname === "/search"
         ? new URLSearchParams(location.search).get("q") || ""
@@ -347,7 +365,7 @@ function Navbar() {
 
                     <nav className="Navbar-Links" aria-label="Main navigation">
                         {
-                            NAV_ITEMS.map((item) => {
+                            navItems.map((item) => {
                                 const active = item.isActive(location.pathname)
 
                                 return (

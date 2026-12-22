@@ -192,6 +192,27 @@
     height: 16px;
 }
 
+.Movie-Card-Watch {
+    position: absolute !important;
+    bottom: 0.55rem;
+    right: 0.55rem;
+    z-index: 4;
+
+    width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+}
+
+.Movie-Card-Watch .Watch-Button-Icon {
+    width: 16px;
+    height: 16px;
+}
+
+.Movie-Card-Watch .Watch-Button-Badge {
+    top: -5px;
+    right: -5px;
+}
+
 .Movie-Card-Body {
     min-width: 0;
     padding: 0.7rem 0.2rem 0;
@@ -297,6 +318,15 @@
     .Movie-Card-Favourite {
         top: 0.4rem;
         right: 0.4rem;
+    }
+
+    .Movie-Card-Watch {
+        bottom: 0.4rem;
+        right: 0.4rem;
+
+        width: 34px !important;
+        height: 34px !important;
+        min-height: 34px !important;
     }
 
     .Movie-Card-Body {

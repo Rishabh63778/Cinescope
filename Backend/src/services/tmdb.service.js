@@ -1952,6 +1952,131 @@ const getMediaSummary = async (mediaId, mediaType = "movie") => {
         : getMovieSummary(mediaId)
 }
 
+const sanitizeDiaryImagePath = (value) => {
+    if (typeof value !== "string") return null
+
+    const trimmed = value.trim()
+
+    if (
+        !trimmed
+        || trimmed.length > 255
+        || !trimmed.startsWith("/")
+        || trimmed.startsWith("//")
+    ) {
+        return null
+    }
+
+    return trimmed
+}
+
+const buildTmdbImageUrl = (path, size = "w500") => {
+    const safePath = sanitizeDiaryImagePath(path)
+
+    if (!safePath) return null
+
+    return getImage(safePath, size)?.url || null
+}
+
+const normalizeDiaryGenres = (rawGenres) => {
+    const seen = new Set()
+    const genres = []
+
+    ;(Array.isArray(rawGenres) ? rawGenres : []).forEach((genre) => {
+        const id = Number(genre?.id)
+        const name = typeof genre?.name === "string" ? genre.name.trim() : ""
+
+        if (!Number.isSafeInteger(id) || id < 1 || !name || seen.has(id)) {
+            return
+        }
+
+        seen.add(id)
+        genres.push({ id, name: name.slice(0, 100) })
+    })
+
+    return genres
+}
+
+const normalizeDiaryCast = (rawCast) => {
+    const seen = new Set()
+    const cast = []
+
+    const candidates = (Array.isArray(rawCast) ? rawCast : [])
+        .map((member, index) => {
+            const id = Number(member?.id)
+            const name = typeof member?.name === "string" ? member.name.trim() : ""
+
+            if (!Number.isSafeInteger(id) || id < 1 || !name) return null
+
+            const orderValue = Number(member?.order)
+
+            return {
+                id,
+                name: name.slice(0, 150),
+                profilePath: sanitizeDiaryImagePath(member?.profile_path),
+                order: Number.isFinite(orderValue) ? orderValue : index
+            }
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.order - b.order)
+
+    for (const member of candidates) {
+        if (seen.has(member.id)) continue
+
+        seen.add(member.id)
+        cast.push(member)
+
+        if (cast.length >= 10) break
+    }
+
+    return cast
+}
+
+// Captures the compact snapshot stored on diary entries. Credits are requested
+// in the same TMDB call so logging a title never needs extra follow-up lookups.
+const getDiaryMediaMetadata = async (tmdbId, mediaType = "movie") => {
+    const isTv = mediaType === "tv"
+    let payload
+
+    try {
+        payload = await requestTmdb(
+            `/${isTv ? "tv" : "movie"}/${tmdbId}`,
+            {
+                append_to_response: isTv ? "aggregate_credits" : "credits"
+            },
+            DETAIL_TTL_MS
+        )
+    } catch (error) {
+        if (error?.statusCode === 404) {
+            throw new ApiError(404, isTv ? "TV show not found" : "Movie not found")
+        }
+
+        throw error
+    }
+
+    const rawTitle = isTv
+        ? (payload.name || payload.original_name)
+        : (payload.title || payload.original_title)
+    const rawReleaseDate = isTv ? payload.first_air_date : payload.release_date
+    const rawCast = isTv
+        ? (payload.aggregate_credits?.cast || payload.credits?.cast)
+        : payload.credits?.cast
+
+    return {
+        tmdbId,
+        mediaType: isTv ? "tv" : "movie",
+        title: String(rawTitle || "Untitled").trim().slice(0, 300) || "Untitled",
+        posterPath: sanitizeDiaryImagePath(payload.poster_path),
+        releaseDate: (
+            typeof rawReleaseDate === "string"
+            && /^\d{4}-\d{2}-\d{2}$/.test(rawReleaseDate)
+        )
+            ? rawReleaseDate
+            : null,
+        genres: normalizeDiaryGenres(payload.genres),
+        cast: normalizeDiaryCast(rawCast)
+    }
+}
+
 const GENDER_LABELS = {
     0: null,
     1: "Female",
@@ -2325,6 +2450,8 @@ export {
     getTvRecommendations,
     getTvSimilar,
     getMediaSummary,
+    getDiaryMediaMetadata,
+    buildTmdbImageUrl,
     getWatchProviders,
     getPersonDetails,
     getPersonAwards

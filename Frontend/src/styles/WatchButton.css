@@ -1,0 +1,131 @@
+/* Personal watching / diary trigger — teal so it never reads as the rose favourite heart */
+
+.Watch-Button {
+    --watch-accent: #67d8c9;
+    --watch-soft: rgba(103, 216, 201, 0.14);
+    --watch-border: rgba(103, 216, 201, 0.42);
+
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+
+    min-height: 44px;
+    padding: 0.66rem 1.15rem;
+
+    background: rgba(13, 15, 18, 0.62);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+
+    color: var(--text);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+.Watch-Button:hover:not(:disabled) {
+    background: var(--watch-soft);
+    border-color: var(--watch-border);
+    transform: translateY(-1px);
+}
+
+.Watch-Button.is-active {
+    background: var(--watch-soft);
+    border-color: var(--watch-border);
+    color: #b6f1e8;
+}
+
+.Watch-Button.is-active:hover:not(:disabled) {
+    background: rgba(103, 216, 201, 0.2);
+    border-color: rgba(103, 216, 201, 0.62);
+}
+
+.Watch-Button:disabled {
+    opacity: 0.72;
+}
+
+.Watch-Button-IconWrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+}
+
+.Watch-Button-Icon {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+}
+
+.Watch-Button.is-active .Watch-Button-Icon {
+    color: var(--watch-accent);
+}
+
+.Watch-Button--icon {
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+
+    border-radius: 50%;
+
+    background: rgba(6, 7, 9, 0.62);
+    border-color: rgba(255, 255, 255, 0.18);
+
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+.Watch-Button--icon .Watch-Button-Icon {
+    width: 19px;
+    height: 19px;
+}
+
+.Watch-Button--icon.is-active {
+    background: rgba(8, 42, 38, 0.86);
+    border-color: rgba(103, 216, 201, 0.65);
+    color: #b6f1e8;
+}
+
+.Watch-Button--hero {
+    min-height: 48px;
+    padding: 0.78rem 1.35rem;
+}
+
+.Watch-Button-Badge {
+    position: absolute;
+    top: -7px;
+    right: -8px;
+
+    display: grid;
+    place-items: center;
+
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+
+    background: #1f6f66;
+    border: 1px solid rgba(103, 216, 201, 0.7);
+    border-radius: var(--radius-pill);
+
+    color: #e6fffb;
+    font-size: 0.58rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0;
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}

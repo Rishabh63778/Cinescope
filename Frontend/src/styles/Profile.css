@@ -376,6 +376,382 @@
 }
 
 /* ------------------------------------------------------------
+   Diary summary
+   ------------------------------------------------------------ */
+
+.Profile-Diary-HeroLink {
+    border-color: rgba(103, 216, 201, 0.3);
+    color: #b6f1e8;
+}
+
+.Profile-Diary-HeroLink:hover:not(:disabled) {
+    background: rgba(103, 216, 201, 0.12);
+    border-color: rgba(103, 216, 201, 0.5);
+    color: #dcfbf6;
+}
+
+.Profile-Diary {
+    --diary-accent: #67d8c9;
+    --diary-accent-strong: #a5efe4;
+    --diary-soft: rgba(103, 216, 201, 0.11);
+    --diary-border: rgba(103, 216, 201, 0.36);
+
+    margin-top: clamp(1.25rem, 3vw, 2rem);
+    padding: clamp(1.35rem, 3.5vw, 2.5rem);
+
+    background:
+        radial-gradient(circle at 100% 0%, rgba(103, 216, 201, 0.06), transparent 34%),
+        var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+}
+
+.Profile-Diary-Header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.9rem 1.5rem;
+}
+
+.Profile-Diary-Header h2 {
+    margin-top: 0.3rem;
+
+    font-size: var(--text-xl);
+    letter-spacing: -0.03em;
+}
+
+.Profile-Diary-Header p {
+    max-width: 60ch;
+    margin-top: 0.45rem;
+
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.65;
+}
+
+.Profile-Diary-Open {
+    flex: 0 0 auto;
+}
+
+.Profile-Diary-Stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.65rem;
+
+    margin: 1.25rem 0 0;
+    padding: 0;
+}
+
+.Profile-Diary-Stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.24rem;
+
+    min-width: 0;
+    padding: 0.85rem 1rem;
+
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+}
+
+.Profile-Diary-Stat-Label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+
+    color: var(--text-dim);
+    font-size: 0.63rem;
+    font-weight: 750;
+    letter-spacing: 0.07em;
+    line-height: 1.35;
+    text-transform: uppercase;
+}
+
+.Profile-Diary-Stat-Label svg {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    color: var(--diary-accent);
+}
+
+.Profile-Diary-Stat-Value {
+    margin: 0;
+
+    color: var(--text);
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+}
+
+.Profile-Diary-Stat-Hint {
+    margin: 0;
+
+    color: var(--text-dim);
+    font-size: 0.66rem;
+    line-height: 1.4;
+}
+
+.Profile-Diary-Recent {
+    margin-top: 1.35rem;
+    padding-top: 1.2rem;
+
+    border-top: 1px solid var(--border-subtle);
+}
+
+.Profile-Diary-Recent-Head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.Profile-Diary-Recent-Head h3 {
+    font-size: 0.98rem;
+    letter-spacing: -0.015em;
+}
+
+.Profile-Diary-Recent-Head > span {
+    color: var(--text-dim);
+    font-size: 0.62rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.Profile-Diary-Recent-List {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0.4rem 0.75rem;
+
+    margin: 0.85rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.Profile-Diary-Recent-Item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+
+    min-width: 0;
+    height: 100%;
+    padding: 0.45rem 0.55rem;
+
+    background: rgba(255, 255, 255, 0.018);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.Profile-Diary-Recent-Item:hover,
+.Profile-Diary-Recent-Item:focus-visible {
+    background: rgba(103, 216, 201, 0.07);
+    border-color: var(--diary-border);
+}
+
+.Profile-Diary-Recent-Poster {
+    width: 40px;
+    height: 58px;
+    border-radius: 6px;
+}
+
+.Profile-Diary-Recent-Body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+
+    flex: 1;
+    min-width: 0;
+}
+
+.Profile-Diary-Recent-Title {
+    overflow: hidden;
+
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.35;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.Profile-Diary-Recent-Meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.28rem 0.38rem;
+
+    color: var(--text-muted);
+    font-size: 0.67rem;
+    line-height: 1.45;
+}
+
+.Profile-Diary-Recent-Badge {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 0.1rem 0.42rem;
+
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-pill);
+
+    color: var(--accent-strong);
+    font-size: 0.6rem;
+    font-weight: 750;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.Profile-Diary-Recent-Badge.is-rewatch {
+    background: var(--diary-soft);
+    border-color: var(--diary-border);
+    color: var(--diary-accent-strong);
+}
+
+.Profile-Diary-Empty {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.7rem 0.9rem;
+
+    margin-top: 0.85rem;
+    padding: 0.95rem 1rem;
+
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md);
+
+    color: var(--text-muted);
+}
+
+.Profile-Diary-Empty > svg {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    color: var(--diary-accent);
+}
+
+.Profile-Diary-Empty > div:first-of-type {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.Profile-Diary-Empty p {
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.Profile-Diary-Empty span {
+    display: block;
+    margin-top: 0.15rem;
+
+    font-size: 0.72rem;
+    line-height: 1.55;
+}
+
+.Profile-Diary-Empty-Actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.Profile-Diary-Error {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+
+    margin-top: 1.25rem;
+    padding: 1rem 1.1rem;
+
+    background: var(--danger-soft);
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-md);
+
+    color: #ffb3ba;
+    font-size: var(--text-sm);
+    line-height: 1.6;
+}
+
+.Profile-Diary-Refresh {
+    margin-top: 0.8rem;
+
+    color: var(--text-muted);
+    font-size: 0.73rem;
+    line-height: 1.5;
+}
+
+.Profile-Diary-LinkButton {
+    padding: 0;
+
+    background: none;
+    border: none;
+
+    color: var(--diary-accent);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.Profile-Diary-LinkButton:hover {
+    color: var(--diary-accent-strong);
+}
+
+.Profile-Diary-Skeleton-Tile {
+    height: 100px;
+    border-radius: var(--radius-md);
+}
+
+.Profile-Diary-Skeleton-Heading {
+    width: 150px;
+    height: 16px;
+}
+
+.Profile-Diary-Skeleton-Row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+
+    margin-top: 0.75rem;
+}
+
+.Profile-Diary-Skeleton-Poster {
+    width: 40px;
+    height: 58px;
+    border-radius: 6px;
+}
+
+.Profile-Diary-Skeleton-Lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    flex: 1;
+}
+
+.Profile-Diary-Skeleton-Title {
+    width: 45%;
+    height: 11px;
+}
+
+.Profile-Diary-Skeleton-Meta {
+    width: 30%;
+    height: 9px;
+}
+
+/* ------------------------------------------------------------
    Responsive
    ------------------------------------------------------------ */
 
@@ -384,6 +760,10 @@
         flex-direction: column;
         align-items: flex-start;
         gap: 1.5rem;
+    }
+
+    .Profile-Diary-Header {
+        align-items: flex-start;
     }
 
     .Profile-Avatar-Editor,
@@ -408,6 +788,36 @@
 
     .Profile-Card {
         border-radius: var(--radius-lg);
+    }
+
+    .Profile-Diary {
+        padding: 1.15rem 1rem 1.35rem;
+        border-radius: var(--radius-lg);
+    }
+
+    .Profile-Diary-Stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .Profile-Diary-Stat {
+        padding: 0.75rem 0.8rem;
+    }
+
+    .Profile-Diary-Stat:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .Profile-Diary-Recent-List {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .Profile-Diary-Empty-Actions {
+        width: 100%;
+    }
+
+    .Profile-Diary-Empty-Actions .Button {
+        flex: 1 1 auto;
     }
 
     .Profile-Card-Hero {
@@ -459,6 +869,18 @@
     }
 
     .Profile-Hero-Actions .Button {
+        width: 100%;
+    }
+
+    .Profile-Diary-Stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .Profile-Diary-Stat:last-child:nth-child(odd) {
+        grid-column: auto;
+    }
+
+    .Profile-Diary-Open {
         width: 100%;
     }
 }

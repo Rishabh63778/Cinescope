@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from "react-router-dom"
 import api from "../api/axios.js"
 import EpisodeCard from "../components/EpisodeCard.jsx"
 import FavouriteButton from "../components/FavouriteButton.jsx"
+import WatchButton from "../components/WatchButton.jsx"
 import Navbar from "../components/Navbar.jsx"
 import SeasonSelector from "../components/SeasonSelector.jsx"
 import SiteFooter from "../components/SiteFooter.jsx"
@@ -472,6 +473,16 @@ function TvDisplay() {
                                             movieId={show.id}
                                             mediaType="tv"
                                             title={show.title}
+                                            variant="hero"
+                                            className="Detail-Action"
+                                        />
+
+                                        <WatchButton
+                                            mediaId={show.id}
+                                            mediaType="tv"
+                                            title={show.title}
+                                            posterUrl={show.poster?.url}
+                                            releaseDate={show.firstAirDate || show.releaseDate}
                                             variant="hero"
                                             className="Detail-Action"
                                         />
