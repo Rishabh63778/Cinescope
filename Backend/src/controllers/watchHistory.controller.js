@@ -4,6 +4,7 @@ import ApiError from "../utils/apierror.js"
 import parseMovieId from "../utils/movieId.js"
 import { watchHistory } from "../models/watchHistory.models.js"
 import { enrichLibraryEntries } from "../services/library.service.js"
+import { invalidateRecommendationCache } from "../services/recommendationCache.service.js"
 
 const MIN_PROGRESS = 0
 const MAX_PROGRESS = 100
@@ -114,6 +115,8 @@ const updatewatchhistory = asynchandler(async (req, res) => {
         }
     }
 
+    invalidateRecommendationCache(req.user._id)
+
     return res.status(200).json(
         new apiresponse(
             200,
@@ -138,6 +141,8 @@ const deletewatchhistory = asynchandler(async (req, res) => {
     if (!removed) {
         throw new ApiError(404, "Movie is not in watch history")
     }
+
+    invalidateRecommendationCache(req.user._id)
 
     return res.status(200).json(
         new apiresponse(200, { movieId }, "Movie removed from watch history")

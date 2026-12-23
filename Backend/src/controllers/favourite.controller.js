@@ -5,6 +5,7 @@ import parseMovieId from "../utils/movieId.js"
 import { favourite } from "../models/favourite.models.js"
 import { getMediaSummary } from "../services/tmdb.service.js"
 import { enrichLibraryEntries } from "../services/library.service.js"
+import { invalidateRecommendationCache } from "../services/recommendationCache.service.js"
 
 const MEDIA_TYPES = new Set(["movie", "tv"])
 
@@ -108,6 +109,8 @@ const addfavourite = asynchandler(async (req, res) => {
         }
     }
 
+    invalidateRecommendationCache(req.user._id)
+
     return res.status(200).json(
         new apiresponse(
             200,
@@ -137,6 +140,8 @@ const removefavourite = asynchandler(async (req, res) => {
             `${getMediaLabel(mediaType)} is not in favourites`
         )
     }
+
+    invalidateRecommendationCache(req.user._id)
 
     return res.status(200).json(
         new apiresponse(

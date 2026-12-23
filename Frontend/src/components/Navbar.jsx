@@ -12,6 +12,7 @@ import {
     LogoutIcon,
     MenuIcon,
     SearchIcon,
+    SparkleIcon,
     UserIcon
 } from "./Icons.jsx"
 import "../styles/Navbar.css"
@@ -66,6 +67,14 @@ const DIARY_NAV_ITEM = {
     isActive: (pathname) => pathname === "/diary"
 }
 
+const RECOMMENDATIONS_NAV_ITEM = {
+    label: "Recommendations",
+    to: "/recommendations",
+    isActive: (pathname) => pathname === "/recommendations"
+}
+
+const AUTHENTICATED_NAV_ITEMS = [DIARY_NAV_ITEM, RECOMMENDATIONS_NAV_ITEM]
+
 function MobileNavigation() {
     const { user, loading, logout } = useAuth()
     const navigate = useNavigate()
@@ -79,7 +88,9 @@ function MobileNavigation() {
 
     const displayName = user ? getDisplayName(user) : ""
     const email = user?.email || ""
-    const navItems = user ? [...BASE_NAV_ITEMS, DIARY_NAV_ITEM] : BASE_NAV_ITEMS
+    const navItems = user
+        ? [...BASE_NAV_ITEMS, ...AUTHENTICATED_NAV_ITEMS]
+        : BASE_NAV_ITEMS
 
     useEffect(() => {
         if (!menuOpen) return undefined
@@ -268,6 +279,15 @@ function MobileNavigation() {
                                             </Link>
 
                                             <Link
+                                                to="/recommendations"
+                                                className="Nav-Mobile-Action"
+                                                onClick={closeMenu}
+                                            >
+                                                <SparkleIcon />
+                                                Recommendations
+                                            </Link>
+
+                                            <Link
                                                 to="/favourites"
                                                 className="Nav-Mobile-Action"
                                                 onClick={closeMenu}
@@ -333,7 +353,9 @@ function Navbar() {
     const location = useLocation()
 
     const [scrolled, setScrolled] = useState(false)
-    const navItems = user ? [...BASE_NAV_ITEMS, DIARY_NAV_ITEM] : BASE_NAV_ITEMS
+    const navItems = user
+        ? [...BASE_NAV_ITEMS, ...AUTHENTICATED_NAV_ITEMS]
+        : BASE_NAV_ITEMS
 
     const searchQuery = location.pathname === "/search"
         ? new URLSearchParams(location.search).get("q") || ""

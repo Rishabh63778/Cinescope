@@ -1490,6 +1490,24 @@ const getMovieSummary = async (movieId) => {
     return normalizeMovie(payload, genreMap)
 }
 
+const getMovieRecommendations = async (movieId, page) => {
+    const [payload, genreMap] = await Promise.all([
+        requestTmdb(`/movie/${movieId}/recommendations`, { page }, DETAIL_TTL_MS),
+        getGenreMap()
+    ])
+
+    return normalizeList(payload, genreMap)
+}
+
+const getMovieSimilar = async (movieId, page) => {
+    const [payload, genreMap] = await Promise.all([
+        requestTmdb(`/movie/${movieId}/similar`, { page }, DETAIL_TTL_MS),
+        getGenreMap()
+    ])
+
+    return normalizeList(payload, genreMap)
+}
+
 const normalizeNetwork = (raw = {}) => {
     const logo = getImage(raw.logo_path, "w92")
 
@@ -1926,6 +1944,66 @@ const getTvCredits = async (tvId) => {
         cast: getAggregateCast({ aggregate_credits: payload }),
         crew: getAggregateCrew({ aggregate_credits: payload })
     }
+}
+
+const getActorMediaCredits = async (personId) => {
+    const id = Number(personId)
+
+    if (!Number.isSafeInteger(id) || id < 1) {
+        throw new ApiError(400, "Invalid person id")
+    }
+
+    let payload
+
+    try {
+        payload = await requestTmdb(
+            `/person/${id}/combined_credits`,
+            {},
+            DETAIL_TTL_MS
+        )
+    } catch (error) {
+        if (error?.statusCode === 404) {
+            throw new ApiError(404, "Person not found")
+        }
+
+        throw error
+    }
+
+    const [movieGenreMap, tvGenreMap] = await Promise.all([
+        getGenreMap(),
+        getTvGenreMap()
+    ])
+    const seen = new Set()
+    const credits = []
+
+    ;(Array.isArray(payload.cast) ? payload.cast : []).forEach((raw) => {
+        if (!raw?.id) return
+
+        const mediaType = raw.media_type === "tv"
+            ? "tv"
+            : (raw.media_type === "movie"
+                ? "movie"
+                : getCreditMediaType(raw))
+
+        if (raw.media_type && raw.media_type !== "movie" && raw.media_type !== "tv") {
+            return
+        }
+
+        const key = `${mediaType}:${raw.id}`
+
+        if (seen.has(key)) return
+        seen.add(key)
+
+        const normalized = mediaType === "tv"
+            ? normalizeTv(raw, tvGenreMap)
+            : normalizeMovie(raw, movieGenreMap)
+
+        if (normalized.adult) return
+
+        credits.push(normalized)
+    })
+
+    return credits
 }
 
 const getTvRecommendations = async (tvId, page) => {
@@ -2439,14 +2517,18 @@ export {
     searchSuggestions,
     discoverMovies,
     discoverMoviesByGenre,
+    discoverTv,
     getMovieDetails,
     getMovieSummary,
+    getMovieRecommendations,
+    getMovieSimilar,
     getCollectionDetails,
     getTvDetails,
     getTvSummary,
     getTvSeason,
     getTvEpisode,
     getTvCredits,
+    getActorMediaCredits,
     getTvRecommendations,
     getTvSimilar,
     getMediaSummary,

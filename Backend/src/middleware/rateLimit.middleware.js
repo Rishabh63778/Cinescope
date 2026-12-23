@@ -90,3 +90,18 @@ export const diaryStatsLimiter = createLimiter({
     keyGenerator: getDiaryUserKey,
     message: "Too many diary statistics requests. Please try again shortly."
 })
+
+// Recommendation requests fan out to several TMDB endpoints per section, so
+// they are capped per authenticated account while still leaving room for the
+// five sections of the recommendations page to load independently.
+export const recommendationsLimiter = createLimiter({
+    limit: 180,
+    keyGenerator: (req) => {
+        const userId = req.user?._id
+
+        return userId
+            ? `recommendations:${String(userId)}`
+            : getIpKey(req)
+    },
+    message: "Too many recommendation requests. Please try again shortly."
+})
