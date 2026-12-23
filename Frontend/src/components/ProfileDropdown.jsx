@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../context/useAuth.js"
 import { getDisplayName } from "../utils/user.js"
 import ProfileAvatar from "./ProfileAvatar.jsx"
-import { BookOpenIcon, ChevronDownIcon, HeartIcon, LogoutIcon, UserIcon } from "./Icons.jsx"
+import { BookOpenIcon, ChevronDownIcon, HeartIcon, LogoutIcon, SparkleIcon, UserIcon } from "./Icons.jsx"
 import "../styles/ProfileDropdown.css"
 
 function ProfileDropdown() {
@@ -102,6 +102,16 @@ function ProfileDropdown() {
                 >
                     <UserIcon className="Profile-Menu-Icon" />
                     <span>View profile</span>
+                </Link>
+
+                <Link
+                    to="/recommendations"
+                    className="Profile-Menu-Item"
+                    role="menuitem"
+                    onClick={() => setOpen(false)}
+                >
+                    <SparkleIcon className="Profile-Menu-Icon" />
+                    <span>Recommendations</span>
                 </Link>
 
                 <Link

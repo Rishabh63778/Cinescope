@@ -21,6 +21,7 @@ import {
     getMonthlyStats,
     getYearlyStats
 } from "../services/diary.service.js"
+import { invalidateRecommendationCache } from "../services/recommendationCache.service.js"
 
 const getMediaLabel = (mediaType) => (
     mediaType === "tv" ? "TV show" : "Movie"
@@ -51,6 +52,8 @@ const createDiaryEntry = asynchandler(async (req, res) => {
         tmdbId,
         watchedAt
     })
+
+    invalidateRecommendationCache(req.user._id)
 
     return res.status(201).json(
         new apiresponse(
@@ -134,6 +137,8 @@ const updateDiaryEntry = asynchandler(async (req, res) => {
         watchedAt
     )
 
+    invalidateRecommendationCache(req.user._id)
+
     return res.status(200).json(
         new apiresponse(
             200,
@@ -146,6 +151,8 @@ const updateDiaryEntry = asynchandler(async (req, res) => {
 const deleteDiaryEntry = asynchandler(async (req, res) => {
     const entryId = parseEntryId(req.params.entryId)
     const result = await deleteDiaryEntryForUser(req.user._id, entryId)
+
+    invalidateRecommendationCache(req.user._id)
 
     return res.status(200).json(
         new apiresponse(
