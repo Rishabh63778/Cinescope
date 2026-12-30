@@ -120,4 +120,8 @@ dist
 Backend/public/temp/**
 !Backend/public/temp/.gitkeep
 
+# Tests (kept local only)
+Backend/tests/
+Frontend/tests/
+
 # End of https://mrkandreev.name/snippets/gitignore-generator/#Node
